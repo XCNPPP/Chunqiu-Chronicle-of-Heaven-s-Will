@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; N1 灰盒独立工程（Godot 4.7+）。根目录 v0.2 原型的工程文件不参与本工程。
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -10,8 +15,8 @@ config/description="N1 灰盒：AI 国君 × 只读 2D 活地图。W2-01 2D 占�
 config/version="0.2.0-w2.01"
 run/main_scene="res://godot/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/show_image=false
 boot_splash/bg_color=Color(0.039, 0.071, 0.102, 1)
+boot_splash/show_image=false
 
 [display]
 
@@ -24,8 +29,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.039, 0.071, 0.102, 1)
-textures/default_filters/use_nearest_mipmap_filter=false
-textures/canvas_textures/default_texture_filter=0
