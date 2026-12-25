@@ -2,7 +2,27 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
-## [未发布] — N1 灰盒准备（仅清单、目录与工具，**无 N1 实现**）
+## [n1-w1] — 2026-12-26 — W1 工程底座与数据契约（N1 首个工作包）
+
+### 新增
+
+- N1 独立 Godot 工程：工程根 `N1_灰盒/`（`project.godot`，使 `res://` 覆盖 `data/` 与 `art/`），场景/脚本在 `N1_灰盒/godot/`；不引用、不修改根目录 v0.2。
+- 核心脚本（`N1_灰盒/godot/scripts/core/`）：`game_clock.gd`、`rng_streams.gd`、`state_store.gd`、`rules_core.gd`、`tick_engine.gd`、`schema_validator.gd`、`data_catalog.gd`、`save_store.gd`、`value_utils.gd`。
+- 时钟与 tick 契约：规则历 12 月 × 30 日 = 360 日/年；固定 `production → consumption → disaster → finance → officials → ai_decision → settlement → minutes → advance clock`；阶段失败不推进。
+- 状态写入总闸：`RulesCore.apply_effect` 注册键/类型/上下限钳制，拒绝也留痕；读取只返回深拷贝；官方注册表 W1 有意为空。
+- 确定性随机 7 个分域；RNG state 以字符串入档，读档后续抽样与未存档分支一致。
+- 14 份 JSON Schema（区域/地块/作物/畜禽/物资/工程/官职/官员/国策原子/事件/纪要/决策/效果/状态）+ 轻量校验器 + manifest。
+- 独立存档 `user://n1_greybox/`：原子临时文件 → 旧主档轮为 `.bak` → 主档；主档损坏自动回退备份，主备都坏则报错。
+- W1 启动页 `godot/main.tscn` + `boot_screen.gd`；取证截图 `N1_灰盒/docs/evidence/w1_boot.png`（1280×720）。
+- 测试：`tests/run_w1_tests.gd` + `w1_test_helpers.gd`，**176 通过 / 0 失败**；`tests/capture_w1_boot.gd` 产出启动画面。
+- 文档：`N1_灰盒/docs/04_W1_工程与数据契约.md`；`00/01/03` 状态更新；`决策记录/2026-12-26_D1-D10确认.md` 记录确认与工程根技术落点调整。
+
+### 未做
+
+- W2–W8 未开工：没有 2D 地图、经济/官员/国策/事件/AI 国君玩法，没有 N1 正式或占位美术；W1 启动页不是可玩 Demo。
+- **停在 W1，等用户验收/确认后再开始 W2。**
+
+## [n1-prep] — 2026-12-26 — N1 灰盒准备（仅清单、目录与工具，无 N1 实现）
 
 ### 新增
 
@@ -13,6 +33,7 @@
 - 写定 [`03_目录与命名约定.md`](N1_灰盒/docs/03_目录与命名约定.md)。
 - 规划文档对齐新方向：`正式版规划/06` 为最新修订，`07` 收录 164 项国策目录种子；更正 `07` 中“官员与教育 30 项起”为 33 项。
 - 本机安装 `aseprite-mcp-server@0.3.0`，配置并验证 Aseprite MCP（创建、绘制、导出各一次），确认 Aseprite 1.3.18.7 可脚本化。
+- 建立 Git 本地仓库，提交 v0.2 基线 `v0.2.0`。
 
 ### 未做（等用户确认）
 

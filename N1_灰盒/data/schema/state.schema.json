@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/state.schema.json",
+  "title": "运行状态最小快照（W1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "seed", "nation_id", "resources", "flags"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+    "nation_id": {"type": "string", "minLength": 1, "maxLength": 64},
+    "resources": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": -1000000000000, "maximum": 1000000000000}
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": {"type": "boolean"}
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/event.schema.json",
+  "title": "事件定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "layer", "scope", "trigger", "conditions", "weight", "cooldown_days", "effects", "narrative", "playable", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 48},
+    "layer": {"type": "string", "enum": ["economic", "official", "military", "diplomatic", "ritual", "world", "disaster"]},
+    "scope": {"type": "string", "enum": ["global", "nation", "region", "plot", "official"]},
+    "trigger": {"type": "string", "minLength": 1, "maxLength": 64},
+    "conditions": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+    "weight": {"type": "number", "minimum": 0},
+    "cooldown_days": {"type": "integer", "minimum": 0},
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "target"],
+        "properties": {
+          "kind": {"type": "string", "minLength": 1, "maxLength": 32},
+          "target": {"type": "string", "minLength": 1, "maxLength": 80},
+          "value": {"type": "number"},
+          "params": {"type": "object"}
+        }
+      }
+    },
+    "narrative": {"type": "string", "maxLength": 1200},
+    "playable": {"type": "boolean"},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}}
+  }
+}

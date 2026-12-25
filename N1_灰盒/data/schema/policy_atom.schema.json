@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/policy_atom.schema.json",
+  "title": "国策原子定义（07 总表条目）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "catalog_no", "name", "layer", "status", "domains", "seasons_allowed", "parameters", "prerequisites", "description", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"},
+    "catalog_no": {"type": "integer", "minimum": 1, "maximum": 164},
+    "name": {"type": "string", "minLength": 1, "maxLength": 48},
+    "layer": {"type": "string", "enum": ["economic", "official", "military", "diplomatic", "ritual", "world"]},
+    "status": {"type": "string", "enum": ["implemented", "available", "reserved", "not_open"]},
+    "domains": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["agriculture", "finance", "economy", "officials", "military", "diplomacy", "ritual", "disaster", "education", "engineering", "people"]}},
+    "seasons_allowed": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["春", "夏", "秋", "冬", "全年"]}},
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "type"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 32},
+          "type": {"type": "string", "enum": ["integer", "number", "boolean", "enum"]},
+          "min": {"type": "number"},
+          "max": {"type": "number"},
+          "default": {},
+          "options": {"type": "array", "items": {"type": ["string", "number", "boolean"]}}
+        }
+      }
+    },
+    "prerequisites": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"}},
+    "description": {"type": "string", "maxLength": 500},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}}
+  }
+}

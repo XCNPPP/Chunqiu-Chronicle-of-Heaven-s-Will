@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/official.schema.json",
+  "title": "官员定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "age", "origin", "office_id", "faction_id", "capabilities", "traits", "initial_trust", "health", "salary_grade", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 32},
+    "age": {"type": "integer", "minimum": 18, "maximum": 100},
+    "origin": {"type": "string", "enum": ["ducal", "clan", "shi", "commoner", "foreign"]},
+    "office_id": {"type": "string", "pattern": "^([A-Z][A-Z0-9_]{1,63})?$"},
+    "faction_id": {"type": "string", "pattern": "^([a-z][a-z0-9_]{1,63})?$"},
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["civil", "finance", "military", "engineering", "justice", "diplomacy", "culture"],
+      "properties": {
+        "civil": {"type": "integer", "minimum": 0, "maximum": 100},
+        "finance": {"type": "integer", "minimum": 0, "maximum": 100},
+        "military": {"type": "integer", "minimum": 0, "maximum": 100},
+        "engineering": {"type": "integer", "minimum": 0, "maximum": 100},
+        "justice": {"type": "integer", "minimum": 0, "maximum": 100},
+        "diplomacy": {"type": "integer", "minimum": 0, "maximum": 100},
+        "culture": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "traits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integrity", "diligence", "courage", "candor", "ambition"],
+      "properties": {
+        "integrity": {"type": "integer", "minimum": 0, "maximum": 100},
+        "diligence": {"type": "integer", "minimum": 0, "maximum": 100},
+        "courage": {"type": "integer", "minimum": 0, "maximum": 100},
+        "candor": {"type": "integer", "minimum": 0, "maximum": 100},
+        "ambition": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "initial_trust": {"type": "integer", "minimum": 0, "maximum": 100},
+    "health": {"type": "integer", "minimum": 0, "maximum": 100},
+    "salary_grade": {"type": "integer", "minimum": 0, "maximum": 20},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "bio": {"type": "string", "maxLength": 500}
+  }
+}

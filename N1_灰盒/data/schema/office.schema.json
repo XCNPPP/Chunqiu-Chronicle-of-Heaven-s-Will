@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/office.schema.json",
+  "title": "官职 / 官署定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "rank", "max_holders", "required_capability", "parent_office_id", "duties", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 32},
+    "category": {"type": "string", "enum": ["court", "field", "military", "ritual", "judicial", "financial", "works"]},
+    "rank": {"type": "integer", "minimum": 1, "maximum": 9},
+    "max_holders": {"type": "integer", "minimum": 1, "maximum": 100},
+    "required_capability": {"type": "string", "enum": ["civil", "finance", "military", "engineering", "justice", "diplomacy", "culture"]},
+    "parent_office_id": {"type": "string", "pattern": "^([A-Z][A-Z0-9_]{1,63})?$"},
+    "duties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "description": {"type": "string", "maxLength": 500}
+  }
+}

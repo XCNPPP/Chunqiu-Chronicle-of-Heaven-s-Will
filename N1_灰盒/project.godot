@@ -1,0 +1,31 @@
+; Engine configuration file.
+; N1 灰盒独立工程（Godot 4.7+）。根目录 v0.2 原型的工程文件不参与本工程。
+
+config_version=5
+
+[application]
+
+config/name="春秋·天意纪 N1 灰盒"
+config/description="N1 灰盒：AI 国君 × 只读 2D 活地图。W1 工程底座。"
+config/version="0.1.0-w1"
+run/main_scene="res://godot/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.039, 0.071, 0.102, 1)
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.039, 0.071, 0.102, 1)
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/canvas_textures/default_texture_filter=0
