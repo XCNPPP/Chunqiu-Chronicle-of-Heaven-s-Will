@@ -1,6 +1,8 @@
 extends RefCounted
 ## N1 规则内核（W1 最小集）：时间、随机流、状态写入闸、审计。
-## 模型/界面永远只拿到 get_view() 的副本，且不能调用本文件的写入方法。
+## 信任边界（重要）：GDScript 没有进程内私有/权限隔离。本对象是可信规则层；
+## 模型/UI 不得持有本对象或 _store 引用，只拿 get_view()/snapshot() 的副本，并提交 proposal。
+## 后续适配层不得把整个 rules 传给模型或界面。
 
 const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
 const GameClock = preload("res://godot/scripts/core/game_clock.gd")
@@ -10,9 +12,12 @@ const DataCatalog = preload("res://godot/scripts/core/data_catalog.gd")
 
 const SNAPSHOT_SCHEMA_VERSION := 1
 const MAX_SEED := 2147483647
+const MIN_RNG_BOUND := -2147483648
+const MAX_RNG_BOUND := 2147483647
 
 var _seed: int = 1
 var _nation_id: String = ""
+var _registry: Dictionary = {}
 var _clock: GameClock
 var _rng: RngStreams
 var _store: StateStore
@@ -46,6 +51,7 @@ static func create(seed_value: Variant, clock_config: Dictionary, raw_registry: 
 func _setup(seed_v: int, cfg_res: Dictionary, registry: Dictionary, nation_id: String) -> void:
 	_seed = seed_v
 	_nation_id = nation_id
+	_registry = registry.duplicate(true)
 	_clock = GameClock.new(int(cfg_res["start_year"]), int(cfg_res["end_year"]))
 	_rng = RngStreams.new(seed_v)
 	_store = StateStore.new(seed_v, nation_id, registry)
@@ -90,10 +96,17 @@ func advance_clock_day() -> Dictionary:
 func rng_int(domain: String, from_value: int, to_value: int) -> Dictionary:
 	if from_value > to_value:
 		return {"ok": false, "error": "from 不能大于 to"}
+	if from_value < MIN_RNG_BOUND or to_value > MAX_RNG_BOUND:
+		return {"ok": false, "error": "随机区间超出 ±2^31 限制"}
 	var stream: RandomNumberGenerator = _rng.get_stream(domain)
 	if stream == null:
 		return {"ok": false, "error": "未知随机域：%s" % domain}
 	return {"ok": true, "error": "", "value": stream.randi_range(from_value, to_value)}
+
+
+## 文档/后续阶段使用的别名；行为与 rng_int 完全相同。
+func roll_int(domain: String, from_value: int, to_value: int) -> Dictionary:
+	return rng_int(domain, from_value, to_value)
 
 
 func rng_float(domain: String) -> Dictionary:
@@ -139,6 +152,22 @@ func snapshot() -> Dictionary:
 	}
 
 
+## 事务式日推进用：把当前内核整体恢复到同一运行内的可信检查点（含 RNG/状态/审计/决策）。
+## 校验走完整的 from_snapshot 路径；任何失败都不改动当前对象。
+func restore_checkpoint(checkpoint: Dictionary) -> Dictionary:
+	var rebuilt: Dictionary = from_snapshot(checkpoint, _registry)
+	if not bool(rebuilt.get("ok", false)):
+		return {"ok": false, "error": str(rebuilt.get("error", "检查点恢复失败"))}
+	var other: RefCounted = rebuilt["rules"]
+	_seed = other._seed
+	_nation_id = other._nation_id
+	_clock = other._clock
+	_rng = other._rng
+	_store = other._store
+	_decision_log = other._decision_log
+	return {"ok": true, "error": ""}
+
+
 static func _normalize_decision(raw: Dictionary) -> Dictionary:
 	var out: Dictionary = raw.duplicate(true)
 	if out.has("seq") and ValueUtils.is_integral(out["seq"]):
@@ -150,6 +179,50 @@ static func _normalize_decision(raw: Dictionary) -> Dictionary:
 				tick[f] = int(tick[f])
 		out["tick"] = tick
 	return out
+
+
+## 校验一个 tick/时钟快照：字段集合固定、日期与 days_elapsed 自洽、起止年与当前运行一致、且不得晚于当前时钟。
+static func _validate_tick_record(raw: Variant, current_clock: Dictionary) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "tick 必须是字典"}
+	var tick: Dictionary = raw as Dictionary
+	if tick.size() != 7:
+		return {"ok": false, "error": "tick 字段集合必须恰为时钟快照七字段"}
+	for key in ["start_year", "end_year", "year", "month", "day", "days_elapsed"]:
+		if not tick.has(key) or not ValueUtils.is_integral(tick[key]):
+			return {"ok": false, "error": "tick.%s 必须为整数" % key}
+	if typeof(tick.get("finished", null)) != TYPE_BOOL:
+		return {"ok": false, "error": "tick.finished 必须为布尔值"}
+	var sy: int = int(tick["start_year"])
+	var ey: int = int(tick["end_year"])
+	var y: int = int(tick["year"])
+	var m: int = int(tick["month"])
+	var d: int = int(tick["day"])
+	var elapsed: int = int(tick["days_elapsed"])
+	var fin: bool = bool(tick["finished"])
+	if sy > ey:
+		return {"ok": false, "error": "tick 起止年非法"}
+	if sy != int(current_clock.get("start_year", 0)) or ey != int(current_clock.get("end_year", -1)):
+		return {"ok": false, "error": "tick 起止年与当前运行不一致"}
+	if m < 1 or m > 12 or d < 1 or d > 30:
+		return {"ok": false, "error": "tick 月/日越界"}
+	var total: int = (ey - sy + 1) * 360
+	if elapsed < 0 or elapsed > total:
+		return {"ok": false, "error": "tick.days_elapsed 越界"}
+	var exp_year: int = sy + int(elapsed / 360)
+	var rem: int = elapsed % 360
+	var exp_month: int = int(rem / 30) + 1
+	var exp_day: int = (rem % 30) + 1
+	if y != exp_year or m != exp_month or d != exp_day:
+		return {"ok": false, "error": "tick 日期与 days_elapsed 不一致"}
+	if fin != (elapsed == total):
+		return {"ok": false, "error": "tick.finished 与 days_elapsed 不一致"}
+	if elapsed > int(current_clock.get("days_elapsed", -1)):
+		return {"ok": false, "error": "tick 晚于当前时钟（来自未来）"}
+	return {"ok": true, "error": "", "tick": {
+		"start_year": sy, "end_year": ey, "year": y, "month": m,
+		"day": d, "days_elapsed": elapsed, "finished": fin,
+	}}
 
 
 ## 从存档快照恢复。所有字段/类型/schema/连续性都校验；失败不返回半成品。
@@ -193,15 +266,16 @@ static func from_snapshot(data: Dictionary, raw_registry: Dictionary) -> Diction
 		if not bool(ledger_check.get("ok", false)):
 			return {"ok": false, "error": "ledger[%d] schema 校验失败：%s" % [i, "; ".join(ledger_check.get("errors", []))]}
 
-	var restored_state: Dictionary = core._store.restore_state(data["state"], data["ledger"])
-	if not bool(restored_state.get("ok", false)):
-		return restored_state
 	var restored_clock: Dictionary = core._clock.restore(data["clock"])
 	if not bool(restored_clock.get("ok", false)):
 		return restored_clock
-	var restored_rng: Dictionary = core._rng.restore(data["rng"])
-	if not bool(restored_rng.get("ok", false)):
-		return restored_rng
+	var current_clock: Dictionary = core._clock.snapshot()
+
+	# 审计记录与决策记录的 tick 必须是真实、已到达、与时钟配置一致的历史日期。
+	for i in range((data["ledger"] as Array).size()):
+		var ledger_tick_check: Dictionary = _validate_tick_record((data["ledger"] as Array)[i].get("tick", null), current_clock)
+		if not bool(ledger_tick_check.get("ok", false)):
+			return {"ok": false, "error": "ledger[%d].tick 非法：%s" % [i, str(ledger_tick_check.get("error", ""))]}
 
 	var decisions: Array = []
 	for i in range((data["decisions"] as Array).size()):
@@ -214,6 +288,17 @@ static func from_snapshot(data: Dictionary, raw_registry: Dictionary) -> Diction
 		var dec: Dictionary = _normalize_decision(raw_dec)
 		if int(dec["seq"]) != i + 1:
 			return {"ok": false, "error": "decisions[%d].seq 不连续" % i}
+		var dec_tick_check: Dictionary = _validate_tick_record(dec.get("tick", null), current_clock)
+		if not bool(dec_tick_check.get("ok", false)):
+			return {"ok": false, "error": "decisions[%d].tick 非法：%s" % [i, str(dec_tick_check.get("error", ""))]}
+		dec["tick"] = (dec_tick_check["tick"] as Dictionary).duplicate(true)
 		decisions.append(dec)
+
+	var restored_rng: Dictionary = core._rng.restore(data["rng"])
+	if not bool(restored_rng.get("ok", false)):
+		return restored_rng
+	var restored_state: Dictionary = core._store.restore_state(data["state"], data["ledger"])
+	if not bool(restored_state.get("ok", false)):
+		return restored_state
 	core._decision_log = decisions
 	return {"ok": true, "error": "", "rules": core}

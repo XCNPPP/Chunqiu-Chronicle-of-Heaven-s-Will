@@ -52,27 +52,76 @@ func _context(clock: Dictionary) -> Dictionary:
 	}
 
 
-## 推进一个游戏日。任何阶段返回 {"ok": false, ...} 时中止且不推进时钟。
+func _rollback(checkpoint: Dictionary) -> Dictionary:
+	return _rules.restore_checkpoint(checkpoint)
+
+
+## 推进一个游戏日（事务语义）：整日成功才提交；任何阶段失败/返回违约/推进失败都恢复日内检查点。
+## 处理器自身的外部副作用不归规则内核管；处理器不得自行推钟或把 rules 外泄给模型/UI。
 func run_day() -> Dictionary:
 	var before: Dictionary = _rules.clock_snapshot()
 	if bool(before.get("finished", false)):
 		return {"ok": false, "error": "本局已结束：不能推进", "days_run": _days_run}
+	var checkpoint: Dictionary = _rules.snapshot()
 	var ctx: Dictionary = _context(before)
 	for stage in STAGES:
 		if _handlers.has(stage):
 			var handler: Callable = _handlers[stage]
 			var result: Variant = handler.call(_rules, ctx)
-			if typeof(result) == TYPE_DICTIONARY and not bool((result as Dictionary).get("ok", true)):
+			if typeof(result) != TYPE_DICTIONARY:
+				var rollback_nd: Dictionary = _rollback(checkpoint)
+				return {
+					"ok": false,
+					"error": "阶段 %s 未返回契约字典（必须显式返回含布尔 ok 的字典；不得返回 null/标量）" % stage,
+					"stage": stage,
+					"rolled_back": bool(rollback_nd.get("ok", false)),
+					"rollback_error": str(rollback_nd.get("error", "")),
+					"days_run": _days_run,
+				}
+			var result_dict: Dictionary = result
+			# 关键：不能把 {} 当成功。GDScript 的带返回类型函数若运行时出错，
+			# 会返回该类型的默认值（Dictionary 为 {}），默认值绝不能和成功混淆。
+			if not result_dict.has("ok") or typeof(result_dict.get("ok")) != TYPE_BOOL:
+				var rollback_badok: Dictionary = _rollback(checkpoint)
+				return {
+					"ok": false,
+					"error": "阶段 %s 未按契约返回显式布尔 ok 字段（必须显式返回 ok=true 或 ok=false 的字典；空字典与默认返回值不视为成功）" % stage,
+					"stage": stage,
+					"rolled_back": bool(rollback_badok.get("ok", false)),
+					"rollback_error": str(rollback_badok.get("error", "")),
+					"days_run": _days_run,
+				}
+			if not bool(result_dict.get("ok", false)):
+				var rollback_fail: Dictionary = _rollback(checkpoint)
 				return {
 					"ok": false,
 					"error": "阶段 %s 返回失败" % stage,
 					"stage": stage,
-					"detail": (result as Dictionary).duplicate(true),
+					"detail": result_dict.duplicate(true),
+					"rolled_back": bool(rollback_fail.get("ok", false)),
+					"rollback_error": str(rollback_fail.get("error", "")),
 					"days_run": _days_run,
 				}
+	# 处理器不得自己推进/改写时钟；发现就整日回滚，防止“推进两日/天数少计”。
+	if _rules.clock_snapshot() != before:
+		var rollback_clock_guard: Dictionary = _rollback(checkpoint)
+		return {
+			"ok": false,
+			"error": "阶段处理器不得自行推进或修改时钟（只能由 run_day 在八阶段成功后统一推进）",
+			"rolled_back": bool(rollback_clock_guard.get("ok", false)),
+			"rollback_error": str(rollback_clock_guard.get("error", "")),
+			"days_run": _days_run,
+		}
 	var advance: Dictionary = _rules.advance_clock_day()
 	if not bool(advance.get("ok", false)):
-		return {"ok": false, "error": str(advance.get("error", "时钟推进失败")), "days_run": _days_run}
+		var rollback_clock: Dictionary = _rollback(checkpoint)
+		return {
+			"ok": false,
+			"error": str(advance.get("error", "时钟推进失败")),
+			"rolled_back": bool(rollback_clock.get("ok", false)),
+			"rollback_error": str(rollback_clock.get("error", "")),
+			"days_run": _days_run,
+		}
 	_days_run += 1
 	return {
 		"ok": true,

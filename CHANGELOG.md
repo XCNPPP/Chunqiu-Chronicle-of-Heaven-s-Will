@@ -14,8 +14,16 @@
 - 14 份 JSON Schema（区域/地块/作物/畜禽/物资/工程/官职/官员/国策原子/事件/纪要/决策/效果/状态）+ 轻量校验器 + manifest。
 - 独立存档 `user://n1_greybox/`：原子临时文件 → 旧主档轮为 `.bak` → 主档；主档损坏自动回退备份，主备都坏则报错。
 - W1 启动页 `godot/main.tscn` + `boot_screen.gd`；取证截图 `N1_灰盒/docs/evidence/w1_boot.png`（1280×720）。
-- 测试：`tests/run_w1_tests.gd` + `w1_test_helpers.gd`，**176 通过 / 0 失败**；`tests/capture_w1_boot.gd` 产出启动画面。
+- 测试：`tests/run_w1_tests.gd` + `w1_test_helpers.gd`，**223 通过 / 0 失败**（含独立 QA 加固回归）；`tests/capture_w1_boot.gd` 产出启动画面。
 - 文档：`N1_灰盒/docs/04_W1_工程与数据契约.md`；`00/01/03` 状态更新；`决策记录/2026-12-26_D1-D10确认.md` 记录确认与工程根技术落点调整。
+
+### 加固（独立 QA 复审后）
+
+- `TickEngine.run_day()` 增加整日事务检查点：阶段返回失败、非字典或非法 `ok` 字段时整日回滚，时钟/天数/资源/账本/决策/RNG 不动。
+- `RulesCore.from_snapshot` 复核时钟、种子、RNG 派生/状态、固定域集合、账本回放与 tick 合法性。
+- 存档保存前用注册表预检，临时文件回读校验；损坏主档不顶掉旧备份并保留 `.corrupt.json`，拒绝 Windows 保留设备名槽名，避免覆盖未初始化 RNG。
+- schema 校验器严格区分 bool 与数字、支持 enum/const，遇到未知关键字报错；minutes 增加 model 字段、effect_record tick 固定七字段。
+- **第二轮独立 QA 后的 P1/P2 修复**：阶段处理器必须显式返回布尔 `ok`，空字典 `{}`（含带返回类型的 GDScript 处理器运行时错误默认返回值）判违约并回滚；处理器不得自行推进时钟，发现时钟变动整日回滚；被拒写入的非法 `value` 不再原样写入账本 `requested`，改为 `requested=null` + 有界 `requested_summary`，并增加“批量非法值→账本→快照→读档/保存→后续回滚”回归，避免一次被正确拒绝的坏写入毒化整档。
 
 ### 未做
 

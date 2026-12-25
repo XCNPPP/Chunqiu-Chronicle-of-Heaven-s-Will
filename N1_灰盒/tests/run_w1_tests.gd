@@ -12,6 +12,7 @@ const DataCatalog = preload("res://godot/scripts/core/data_catalog.gd")
 const RulesCore = preload("res://godot/scripts/core/rules_core.gd")
 const TickEngine = preload("res://godot/scripts/core/tick_engine.gd")
 const SaveStore = preload("res://godot/scripts/core/save_store.gd")
+const SchemaValidator = preload("res://godot/scripts/core/schema_validator.gd")
 
 const SCHEMA_KEYS := [
 	"state", "effect_record", "decision_record", "region", "plot", "crop", "livestock",
@@ -32,6 +33,7 @@ func _initialize() -> void:
 	_test_tick_engine()
 	_test_save_store()
 	_test_canonical_empty_years()
+	_test_qa_hardening()
 	print("")
 	print("== W1 合计：%d 通过，%d 失败 ==" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -464,10 +466,10 @@ func _test_save_store() -> void:
 	core_a.record_decision("court", "SAVE_TEST", "第一次存档前的决策", {"tag": "a"})
 	var snap_a: Dictionary = core_a.snapshot()
 
-	_check_rejected(store.save_snapshot("../evil", snap_a), "拒绝路径穿越槽名", "非法存档槽名")
+	_check_rejected(store.save_snapshot("../evil", snap_a, Helpers.test_registry()), "拒绝路径穿越槽名", "非法存档槽名")
 	_check_rejected(store.load_snapshot("bad slot", Helpers.test_registry()), "读档同样拒绝非法槽名", "非法存档槽名")
 
-	var save_a: Dictionary = store.save_snapshot("slot_a", snap_a)
+	var save_a: Dictionary = store.save_snapshot("slot_a", snap_a, Helpers.test_registry())
 	_check(bool(save_a.get("ok", false)) and FileAccess.file_exists(ProjectSettings.globalize_path(store.path_for("slot_a"))), "第一次保存写出主档")
 	_check(not FileAccess.file_exists(ProjectSettings.globalize_path("%s/slot_a.tmp.json" % tmp_dir)), "保存成功后不遗留 .tmp 临时文件")
 	var raw_text: String = FileAccess.get_file_as_string(ProjectSettings.globalize_path(store.path_for("slot_a")))
@@ -491,7 +493,7 @@ func _test_save_store() -> void:
 	core_a.apply_effect({"source_id": "SAVE_TEST", "bucket": "resource", "key": "coin", "op": "add", "value": 2})
 	TickEngine.new(core_a).run_days(30)
 	var snap_b: Dictionary = core_a.snapshot()
-	_check(bool(store.save_snapshot("slot_a", snap_b).get("ok", false)), "第二次保存成功（主档变 B）")
+	_check(bool(store.save_snapshot("slot_a", snap_b, Helpers.test_registry()).get("ok", false)), "第二次保存成功（主档变 B）")
 	_check(FileAccess.file_exists(ProjectSettings.globalize_path("%s/slot_a.bak.json" % tmp_dir)), "第二次保存把旧主档轮为备份")
 	var main_b: Dictionary = store.load_snapshot("slot_a", Helpers.test_registry())
 	_check(bool(main_b.get("ok", false)) and str(main_b.get("source", "")) == "main" and main_b["rules"].snapshot() == snap_b, "正常读取到最新 B")
@@ -511,13 +513,258 @@ func _test_save_store() -> void:
 	_check(not bool(store.load_snapshot("no_such_slot", Helpers.test_registry()).get("ok", true)), "不存在的槽位读档失败")
 
 	# 首次保存（无备份）后主档损坏 → 失败且不崩
-	_check(bool(store.save_snapshot("slot_b", snap_a).get("ok", false)), "新槽首次保存成功（无旧备份）")
+	_check(bool(store.save_snapshot("slot_b", snap_a, Helpers.test_registry()).get("ok", false)), "新槽首次保存成功（无旧备份）")
 	Helpers.write_text(ProjectSettings.globalize_path(store.path_for("slot_b")), "broken")
 	var b_bad: Dictionary = store.load_snapshot("slot_b", Helpers.test_registry())
 	_check_rejected(b_bad, "无备份的损坏主档读档失败", "主存档")
 
 	Helpers.remove_tree(tmp_abs)
 	print("  INFO  临时存档目录已清理")
+
+
+# ---------------------------------------------------------------- QA 回归加固
+
+func _test_qa_hardening() -> void:
+	_begin("QA 回归：事务回滚、坏处理器、篡改、损坏档、schema 严格性")
+	var base: RefCounted = _core(101)
+	var before: Dictionary = base.snapshot()
+	var eng: RefCounted = TickEngine.new(base)
+	eng.register_stage("production", func(rules: RefCounted, _ctx: Dictionary) -> Dictionary:
+		var res: Dictionary = rules.apply_effect({
+			"source_id": "QA_TX", "source_kind": "rule", "bucket": "resource",
+			"key": "grain", "op": "add", "value": 3, "note": "事务测试",
+		})
+		rules.record_decision("test", "QA_TX", "事务测试", {})
+		return res
+	)
+	eng.register_stage("finance", func(_rules: RefCounted, _ctx: Dictionary) -> Dictionary:
+		return {"ok": false, "error": "模拟财政阶段失败"}
+	)
+	var failed_day: Dictionary = eng.run_day()
+	_check(not bool(failed_day.get("ok", true)) and str(failed_day.get("stage", "")) == "finance"
+		and bool(failed_day.get("rolled_back", false)) and str(failed_day.get("rollback_error", "x")) == ""
+		and int(eng.days_run()) == 0 and base.snapshot() == before,
+		"日中后段阶段失败：整日回滚（含资源/账本/决策/时钟/RNG），days_run 不增加",
+		str(failed_day) + " diff=" + _first_diff(before, base.snapshot()))
+	eng.clear_stage("finance")
+	var ok_day: Dictionary = eng.run_day()
+	_check(bool(ok_day.get("ok", false)) and int(eng.days_run()) == 1
+		and int(base.get_view()["resources"]["grain"]) == 13
+		and int(base.get_view()["effect_count"]) == 1
+		and int(base.get_view()["decision_count"]) == 1
+		and int(base.clock_snapshot()["days_elapsed"]) == 1,
+		"修复失败阶段后重跑：效果只生效一次，时钟推进 1 天", str(ok_day))
+
+	# 阶段处理器违约：返回 null / 非布尔 ok / ok=false，都必须回滚且不崩。
+	var r_null: RefCounted = _core(102)
+	var before_null: Dictionary = r_null.snapshot()
+	var e_null: RefCounted = TickEngine.new(r_null)
+	e_null.register_stage("production", func(_rules, _ctx): return null)
+	var out_null: Dictionary = e_null.run_day()
+	_check(not bool(out_null.get("ok", true)) and bool(out_null.get("rolled_back", false))
+		and str(out_null.get("error", "")).contains("契约字典") and r_null.snapshot() == before_null,
+		"处理器返回 null：判失败并回滚，不崩溃", str(out_null))
+	e_null.register_stage("production", func(_rules, _ctx): return {"ok": "false"})
+	var out_badok: Dictionary = e_null.run_day()
+	_check(not bool(out_badok.get("ok", true)) and bool(out_badok.get("rolled_back", false))
+		and str(out_badok.get("error", "")).contains("显式布尔 ok") and r_null.snapshot() == before_null,
+		"处理器 ok 字段为字符串：判失败并回滚", str(out_badok))
+	e_null.register_stage("production", func(_rules, _ctx): return {"ok": false})
+	var out_false: Dictionary = e_null.run_day()
+	_check(not bool(out_false.get("ok", true)) and bool(out_false.get("rolled_back", false))
+		and r_null.snapshot() == before_null and int(e_null.days_run()) == 0,
+		"处理器返回 ok=false：判失败并回滚，时钟不动", str(out_false))
+	# 关键回归（QA P1）：带返回类型的处理器运行时出错时 GDScript 会返回 {@code {}}；
+	# 空字典绝不能被当成成功，否则半写日会被静默提交。
+	e_null.register_stage("production", func(_rules, _ctx) -> Dictionary: return {})
+	var out_empty: Dictionary = e_null.run_day()
+	_check(not bool(out_empty.get("ok", true)) and bool(out_empty.get("rolled_back", false))
+		and str(out_empty.get("error", "")).contains("显式布尔 ok") and r_null.snapshot() == before_null
+		and int(e_null.days_run()) == 0,
+		"处理器返回空字典 {}：绝不视为成功，判契约违约并回滚", str(out_empty))
+
+	# 处理器不得自己推进时钟（QA P3）：发现时钟被改动就整日回滚，避免“推进两日/天数少计”。
+	var r_clock: RefCounted = _core(104)
+	var before_clock_guard: Dictionary = r_clock.snapshot()
+	var e_clock: RefCounted = TickEngine.new(r_clock)
+	e_clock.register_stage("production", func(rules: RefCounted, _ctx: Dictionary) -> Dictionary:
+		rules.apply_effect({"source_id": "QA_CLOCK", "bucket": "resource", "key": "grain", "op": "add", "value": 2})
+		var adv: Dictionary = rules.advance_clock_day()
+		return {"ok": bool(adv.get("ok", false))}
+	)
+	var out_clock: Dictionary = e_clock.run_day()
+	_check(not bool(out_clock.get("ok", true)) and bool(out_clock.get("rolled_back", false))
+		and str(out_clock.get("error", "")).contains("不得自行推进") and r_clock.snapshot() == before_clock_guard
+		and int(e_clock.days_run()) == 0,
+		"处理器自行调用 advance_clock_day：判违约并整日回滚（时钟/资源/账本不动）", str(out_clock))
+
+	# 被拒写入的非法 value 不能在账本里留下不可序列化的 requested（QA P2）。
+	# String / Array / Dict / NaN / Inf 都必须只留摘要，且此后的快照可 from_snapshot / 存档 / 回滚。
+	var r_poison: RefCounted = _core(105)
+	var poison_before: Dictionary = r_poison.snapshot()
+	var bad_values: Array = ["5", [1, 2, 3], {"nested": "x"}, NAN, INF]
+	for bad_val in bad_values:
+		var resp_bad: Dictionary = r_poison.apply_effect({
+			"source_id": "QA_POISON", "bucket": "resource", "key": "grain",
+			"op": "add", "value": bad_val,
+		})
+		var rec_bad: Dictionary = resp_bad.get("record", {})
+		var schema_bad: Dictionary = DataCatalog.validate("effect_record", rec_bad)
+		_check(not bool(resp_bad.get("ok", true)) and int(r_poison.get_view()["resources"]["grain"]) == 10
+			and rec_bad.get("requested") == null and typeof(rec_bad.get("requested_summary", null)) == TYPE_STRING
+			and bool(schema_bad.get("ok", false)),
+			"非法请求值 %s：被拒、状态不变、requested 不毒化 schema（改存 requested_summary）" % type_string(typeof(bad_val)),
+			str(resp_bad) + " schema=" + str(schema_bad))
+	_check(int(r_poison.get_view()["effect_count"]) == bad_values.size() and int(poison_before["state"]["resources"]["grain"]) == 10,
+		"毒化回归：五次非法写入全被拒，状态仍原样")
+	var poison_snapshot: Dictionary = r_poison.snapshot()
+	var poison_rebuilt: Dictionary = RulesCore.from_snapshot(poison_snapshot, Helpers.test_registry())
+	_check(bool(poison_rebuilt.get("ok", false)) and poison_rebuilt.get("rules") != null
+		and poison_rebuilt["rules"].snapshot() == poison_snapshot,
+		"毒化回归：被拒写入后整份快照仍能通过 from_snapshot 校验", str(poison_rebuilt.get("error", "")))
+	# 毒化账本之后，第二天阶段失败仍能正常回滚（上一轮 P2 的级联问题）。
+	r_poison.advance_clock_day()
+	var before_poison_day: Dictionary = r_poison.snapshot()
+	var e_poison: RefCounted = TickEngine.new(r_poison)
+	e_poison.register_stage("production", func(rules: RefCounted, _ctx: Dictionary) -> Dictionary:
+		rules.apply_effect({"source_id": "QA_POISON_TX", "bucket": "resource", "key": "grain", "op": "add", "value": 1})
+		return {"ok": false, "error": "boom after poison"}
+	)
+	var poison_day: Dictionary = e_poison.run_day()
+	_check(not bool(poison_day.get("ok", true)) and bool(poison_day.get("rolled_back", false))
+		and str(poison_day.get("rollback_error", "x")) == "" and r_poison.snapshot() == before_poison_day
+		and int(e_poison.days_run()) == 0,
+		"毒化回归：被拒写入不破坏后续 TickEngine 失败回滚", str(poison_day))
+	# 毒化快照可正常落盘并读回。
+	var tmp_poison_dir: String = "user://n1_greybox_poison_%d_%d" % [Time.get_ticks_usec(), randi() % 100000]
+	var tmp_poison_abs: String = ProjectSettings.globalize_path(tmp_poison_dir)
+	Helpers.remove_tree(tmp_poison_abs)
+	var poison_store: RefCounted = SaveStore.new(tmp_poison_dir)
+	var poison_save: Dictionary = poison_store.save_snapshot("slot_p", poison_snapshot, Helpers.test_registry())
+	var poison_load: Dictionary = poison_store.load_snapshot("slot_p", Helpers.test_registry())
+	_check(bool(poison_save.get("ok", false)) and bool(poison_load.get("ok", false))
+		and poison_load.get("rules") != null and poison_load["rules"].snapshot() == poison_snapshot,
+		"毒化回归：含被拒请求摘要的快照可正常保存并读回", str(poison_save) + " / " + str(poison_load.get("error", "")))
+	Helpers.remove_tree(tmp_poison_abs)
+
+	# RNG 区间边界与未知域。
+	var rr: RefCounted = _core(103)
+	var extreme: Dictionary = rr.rng_int("weather", -2147483648, 2147483647)
+	_check(bool(extreme.get("ok", false)) and int(extreme.get("value", 0)) >= -2147483648 and int(extreme.get("value", 0)) <= 2147483647,
+		"rng_int 接受 ±2^31 端点，返回值在区间内", str(extreme))
+	_check_rejected(rr.rng_int("weather", -2147483649, 0), "rng_int 拒绝下界超出 int32", "±2^31")
+	_check_rejected(rr.rng_int("weather", 0, 2147483648), "rng_int 拒绝上界超出 int32", "±2^31")
+	_check_rejected(rr.rng_int("not_a_domain", 0, 10), "rng_int 拒绝未知随机域", "未知随机域")
+	_check_rejected(rr.rng_float("not_a_domain"), "rng_float 拒绝未知随机域", "未知随机域")
+
+	# 快照篡改必须被拒绝（不能半成品加载）。
+	var r7: RefCounted = _core(7)
+	r7.apply_effect({"source_id": "QA_SNAP", "bucket": "resource", "key": "grain", "op": "add", "value": 2})
+	r7.advance_clock_day()
+	r7.rng_int("weather", 0, 10)
+	var s7: Dictionary = r7.snapshot()
+	var t_bad_tick: Dictionary = s7.duplicate(true)
+	t_bad_tick["ledger"][0]["tick"].erase("day")
+	_check_rejected(RulesCore.from_snapshot(t_bad_tick, Helpers.test_registry()), "快照拒绝缺少字段的 ledger tick")
+	t_bad_tick = s7.duplicate(true)
+	t_bad_tick["ledger"][0]["tick"]["extra"] = 1
+	_check_rejected(RulesCore.from_snapshot(t_bad_tick, Helpers.test_registry()), "快照拒绝多字段的 ledger tick")
+	var r2: RefCounted = _core(7)
+	r2.advance_clock_day()
+	r2.advance_clock_day()
+	var t_future_tick: Dictionary = s7.duplicate(true)
+	t_future_tick["ledger"][0]["tick"] = r2.clock_snapshot()
+	_check_rejected(RulesCore.from_snapshot(t_future_tick, Helpers.test_registry()), "快照拒绝来自未来的 ledger tick", "未来")
+	var t_rng_seed: Dictionary = s7.duplicate(true)
+	t_rng_seed["rng"]["weather"]["seed"] = int(t_rng_seed["rng"]["weather"]["seed"]) + 1
+	_check_rejected(RulesCore.from_snapshot(t_rng_seed, Helpers.test_registry()), "快照拒绝 RNG 派生种子不一致", "派生值")
+	var t_rng_state: Dictionary = s7.duplicate(true)
+	t_rng_state["rng"]["weather"]["state"] = "not-a-number"
+	_check_rejected(RulesCore.from_snapshot(t_rng_state, Helpers.test_registry()), "快照拒绝非法 RNG state", "非数字")
+	var t_rng_unknown: Dictionary = s7.duplicate(true)
+	t_rng_unknown["rng"].erase("misc")
+	t_rng_unknown["rng"]["hacked"] = {"seed": "1", "state": "1"}
+	_check_rejected(RulesCore.from_snapshot(t_rng_unknown, Helpers.test_registry()), "快照拒绝未知随机域替换已知域", "未知随机域")
+	var t_rng_missing: Dictionary = s7.duplicate(true)
+	t_rng_missing["rng"].erase("weather")
+	_check_rejected(RulesCore.from_snapshot(t_rng_missing, Helpers.test_registry()), "快照拒绝缺失随机域", "7 个")
+	var t_state_seed: Dictionary = s7.duplicate(true)
+	t_state_seed["state"]["seed"] = 8
+	_check_rejected(RulesCore.from_snapshot(t_state_seed, Helpers.test_registry()), "快照拒绝 state.seed 与运行不一致", "seed")
+	var t_clock: Dictionary = s7.duplicate(true)
+	t_clock["clock"]["days_elapsed"] = 999
+	_check_rejected(RulesCore.from_snapshot(t_clock, Helpers.test_registry()), "快照拒绝时钟 days_elapsed 与日期不一致")
+	var t_ledger_after: Dictionary = s7.duplicate(true)
+	t_ledger_after["ledger"][0]["after"] = 999
+	_check_rejected(RulesCore.from_snapshot(t_ledger_after, Helpers.test_registry()), "快照拒绝账本 after 与状态回放不一致")
+	var t_ledger_fail: Dictionary = s7.duplicate(true)
+	t_ledger_fail["ledger"][0]["ok"] = false
+	t_ledger_fail["ledger"][0]["error"] = "伪造失败"
+	_check_rejected(RulesCore.from_snapshot(t_ledger_fail, Helpers.test_registry()), "快照拒绝账本成功记录被伪造成失败")
+
+	# 存档：非法快照不能覆盖好档；损坏主档时轮转不毁掉旧备份；Windows 保留名拒绝。
+	var tmp_dir: String = "user://n1_greybox_qa_%d_%d" % [Time.get_ticks_usec(), randi() % 100000]
+	var tmp_abs: String = ProjectSettings.globalize_path(tmp_dir)
+	Helpers.remove_tree(tmp_abs)
+	var store: RefCounted = SaveStore.new(tmp_dir)
+	var ca: RefCounted = _core(201)
+	ca.apply_effect({"source_id": "QA_SAVE", "bucket": "resource", "key": "grain", "op": "add", "value": 1})
+	ca.advance_clock_day()
+	var snap_a: Dictionary = ca.snapshot()
+	_check(bool(store.save_snapshot("slot_a", snap_a, Helpers.test_registry()).get("ok", false)), "QA 存档：首次保存 A 成功")
+	ca.advance_clock_day()
+	ca.apply_effect({"source_id": "QA_SAVE", "bucket": "resource", "key": "coin", "op": "add", "value": 2})
+	var snap_b: Dictionary = ca.snapshot()
+	_check(bool(store.save_snapshot("slot_a", snap_b, Helpers.test_registry()).get("ok", false)), "QA 存档：第二次保存 B 成功（A 成为备份）")
+	var main_abs: String = ProjectSettings.globalize_path(store.path_for("slot_a"))
+	var bak_abs: String = ProjectSettings.globalize_path("%s/slot_a.bak.json" % tmp_dir)
+	var main_before: String = FileAccess.get_file_as_string(main_abs)
+	var bak_before: String = FileAccess.get_file_as_string(bak_abs)
+	var bad_snap: Dictionary = snap_b.duplicate(true)
+	bad_snap["state"]["resources"]["grain"] = 999
+	var refused_save: Dictionary = store.save_snapshot("slot_a", bad_snap, Helpers.test_registry())
+	_check(not bool(refused_save.get("ok", true)), "QA 存档：快照状态越界时 save_snapshot 预检拒绝", str(refused_save))
+	_check(FileAccess.get_file_as_string(main_abs) == main_before and FileAccess.get_file_as_string(bak_abs) == bak_before,
+		"QA 存档：被拒保存不改写主档与备份")
+	_check_rejected(store.save_snapshot("CON", snap_a, Helpers.test_registry()), "拒绝 Windows 保留设备名 CON", "非法存档槽名")
+	_check_rejected(store.save_snapshot("nul", snap_a, Helpers.test_registry()), "拒绝 Windows 保留设备名 nul（小写）", "非法存档槽名")
+	# 把主档弄坏以后保存 C：坏主档不能顶掉原备份 A。
+	Helpers.write_text(main_abs, "{坏档")
+	ca.advance_clock_day()
+	ca.apply_effect({"source_id": "QA_SAVE", "bucket": "resource", "key": "grain", "op": "add", "value": 1})
+	var snap_c: Dictionary = ca.snapshot()
+	var save_c: Dictionary = store.save_snapshot("slot_a", snap_c, Helpers.test_registry())
+	_check(bool(save_c.get("ok", false)) and FileAccess.file_exists(main_abs), "QA 存档：主档损坏时仍可保存新档 C", str(save_c))
+	var main_c: Dictionary = store.load_snapshot("slot_a", Helpers.test_registry())
+	_check(bool(main_c.get("ok", false)) and main_c.get("rules") != null and main_c["rules"].snapshot() == snap_c, "QA 存档：新主档是 C")
+	# 再看备份是否仍是旧 A：把主档 C 也弄坏，读响应回落 A。
+	Helpers.write_text(main_abs, "{又坏档")
+	var fallback: Dictionary = store.load_snapshot("slot_a", Helpers.test_registry())
+	_check(bool(fallback.get("ok", false)) and bool(fallback.get("recovered_from_backup", false))
+		and fallback.get("rules") != null and fallback["rules"].snapshot() == snap_a,
+		"QA 存档：损坏主档不顶掉原备份 A，回读仍得到 A",
+		"got=%s" % str(fallback.get("source", "")))
+	_check(FileAccess.file_exists(ProjectSettings.globalize_path("%s/slot_a.corrupt.json" % tmp_dir)),
+		"QA 存档：被替换的坏主档留作 .corrupt.json 便于排查")
+	Helpers.remove_tree(tmp_abs)
+
+	# schema 严格性：bool 不能冒充 1/0；未知关键字报错；tick 七字段；minutes 必须有 model。
+	var validator: RefCounted = SchemaValidator.new()
+	var errs_enum: Array = validator.validate({"enum": [1]}, true)
+	_check(errs_enum.size() > 0, "schema enum 严格比较：true 不等于 1", str(errs_enum))
+	var errs_const: Array = validator.validate({"const": 0}, false)
+	_check(errs_const.size() > 0, "schema const 严格比较：false 不等于 0", str(errs_const))
+	var errs_unknown_kw: Array = validator.validate({"type": "string", "unknownKeyword": 1}, "x")
+	_check(errs_unknown_kw.size() > 0, "schema 对未知关键字报错（避免拼错规则被静默忽略）", str(errs_unknown_kw))
+	var samples: Dictionary = Helpers.valid_samples()
+	var bad_minutes: Dictionary = (samples["minutes"] as Dictionary).duplicate(true)
+	bad_minutes.erase("model")
+	var mins_res: Dictionary = DataCatalog.validate("minutes", bad_minutes)
+	_check(not bool(mins_res.get("ok", true)) and str(mins_res.get("errors", "")).contains("model"), "minutes schema 要求 model 字段")
+	var tick_sample: Dictionary = (samples["effect_record"] as Dictionary).duplicate(true)
+	(tick_sample["tick"] as Dictionary).erase("day")
+	var tick_res: Dictionary = DataCatalog.validate("effect_record", tick_sample)
+	_check(not bool(tick_res.get("ok", true)), "effect_record schema 要求 ledger tick 七字段齐全")
 
 
 func _first_diff(a: Variant, b: Variant, path: String = "$") -> String:

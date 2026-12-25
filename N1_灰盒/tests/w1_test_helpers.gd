@@ -148,7 +148,7 @@ static func valid_samples() -> Dictionary:
 		"id": "MIN_001", "nation_id": "QIN", "ruler_id": "ruler_test", "year": -770,
 		"season": "春", "kind": "court", "goals": [], "judgments": [], "tradeoffs": [],
 		"expectations": [], "actuals": [], "mood": [], "next_plans": [], "public_summary": "",
-		"raw_summary": "", "discrepancies": [], "source_engine": "test", "tick": t.duplicate(true),
+		"raw_summary": "", "discrepancies": [], "source_engine": "test", "model": "test", "tick": t.duplicate(true),
 		"edited": false,
 	}
 	samples["state"] = {

@@ -38,6 +38,9 @@ static func validate_config(clock_config: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "start_year 不能大于 end_year"}
 	if abs(sy) > 100000 or abs(ey) > 100000:
 		return {"ok": false, "error": "年份超出允许范围（±100000）"}
+	for key in ["days_per_month", "months_per_year"]:
+		if clock_config.has(key) and not ValueUtils.is_integral(clock_config[key]):
+			return {"ok": false, "error": "时钟配置 %s 必须为整数" % key}
 	if clock_config.has("days_per_month") and int(clock_config["days_per_month"]) != DAYS_PER_MONTH:
 		return {"ok": false, "error": "W1 历法固定为每月 30 日"}
 	if clock_config.has("months_per_year") and int(clock_config["months_per_year"]) != MONTHS_PER_YEAR:

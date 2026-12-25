@@ -27,7 +27,16 @@ func _is_valid_slot(slot: String) -> bool:
 	var rx: RegEx = RegEx.new()
 	if rx.compile("^[A-Za-z0-9_-]+$") != OK:
 		return false
-	return rx.search(slot) != null
+	if rx.search(slot) == null:
+		return false
+	# Windows 保留设备名不能作为文件名（大小写不敏感）。
+	var lowered: String = slot.to_lower()
+	if lowered in ["con", "prn", "aux", "nul"]:
+		return false
+	for prefix in ["com", "lpt"]:
+		if lowered.length() == 4 and lowered.begins_with(prefix) and lowered.substr(3, 1) >= "1" and lowered.substr(3, 1) <= "9":
+			return false
+	return true
 
 
 func path_for(slot: String) -> String:
@@ -42,13 +51,21 @@ func _temp_for(slot: String) -> String:
 	return "%s/%s.tmp.json" % [_base_dir, slot]
 
 
+func _corrupt_for(slot: String) -> String:
+	return "%s/%s.corrupt.json" % [_base_dir, slot]
+
+
 func _abs(path: String) -> String:
 	return ProjectSettings.globalize_path(path)
 
 
-func save_snapshot(slot: String, snapshot: Dictionary) -> Dictionary:
+func save_snapshot(slot: String, snapshot: Dictionary, raw_registry: Dictionary = {}) -> Dictionary:
 	if not _is_valid_slot(slot):
 		return {"ok": false, "error": "非法存档槽名（只允许字母/数字/_/-，1..64 字符）"}
+	# 先校验快照本身；坏快照绝不写盘，也绝不碰现有主档/备份。
+	var precheck: Dictionary = RulesCore.from_snapshot(snapshot, raw_registry)
+	if not bool(precheck.get("ok", false)):
+		return {"ok": false, "error": "拒绝保存非法快照：%s" % str(precheck.get("error", "快照校验失败"))}
 	var dir_abs: String = _abs(_base_dir)
 	if not DirAccess.dir_exists_absolute(dir_abs):
 		var mk: int = DirAccess.make_dir_recursive_absolute(dir_abs)
@@ -73,15 +90,34 @@ func save_snapshot(slot: String, snapshot: Dictionary) -> Dictionary:
 	f.close()
 	if not FileAccess.file_exists(tmp_abs):
 		return {"ok": false, "error": "临时存档未落盘"}
-
-	# 旧主档 → 备份；如果这一步失败，保留原主档，清理临时文件。
-	if FileAccess.file_exists(main_abs):
-		if FileAccess.file_exists(bak_abs):
-			DirAccess.remove_absolute(bak_abs)
-		var to_bak: int = DirAccess.rename_absolute(main_abs, bak_abs)
-		if to_bak != OK:
+	# 在轮换旧主档/备份之前，先确认临时文件可被完整解析并通过快照校验。
+	var tmp_check: Dictionary = _try_load_file(tmp_abs, raw_registry)
+	if not bool(tmp_check.get("ok", false)):
+		if FileAccess.file_exists(tmp_abs):
 			DirAccess.remove_absolute(tmp_abs)
-			return {"ok": false, "error": "旧主档转为备份失败（错误码 %d）" % to_bak}
+		return {"ok": false, "error": "临时存档校验失败，保留旧主档：%s" % str(tmp_check.get("error", "未知错误"))}
+
+	# 旧主档只有在自身有效时才轮为备份；坏主档不能覆盖可能仍可用的旧备份。
+	if FileAccess.file_exists(main_abs):
+		var main_valid: Dictionary = _try_load_file(main_abs, raw_registry)
+		if bool(main_valid.get("ok", false)):
+			if FileAccess.file_exists(bak_abs):
+				DirAccess.remove_absolute(bak_abs)
+			var to_bak: int = DirAccess.rename_absolute(main_abs, bak_abs)
+			if to_bak != OK:
+				DirAccess.remove_absolute(tmp_abs)
+				return {"ok": false, "error": "旧主档转为备份失败（错误码 %d）" % to_bak}
+		else:
+			# 主档已坏但旧备份可能仍好：只把坏主档挪到诊断文件，绝不动备份。
+			var corrupt_abs: String = _abs(_corrupt_for(slot))
+			if FileAccess.file_exists(corrupt_abs):
+				DirAccess.remove_absolute(corrupt_abs)
+			var to_corrupt: int = DirAccess.rename_absolute(main_abs, corrupt_abs)
+			if to_corrupt != OK:
+				var rm_bad: int = DirAccess.remove_absolute(main_abs)
+				if rm_bad != OK:
+					DirAccess.remove_absolute(tmp_abs)
+					return {"ok": false, "error": "无法移走已损坏的旧主档（错误码 %d）" % rm_bad}
 	var to_main: int = DirAccess.rename_absolute(tmp_abs, main_abs)
 	if to_main != OK:
 		# 尽量恢复旧主档，避免因为本次写失败而失去可读档。

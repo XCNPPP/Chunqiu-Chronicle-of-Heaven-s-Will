@@ -4,7 +4,7 @@
   "title": "国君议政纪要 / 祭祀纪要",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "nation_id", "ruler_id", "year", "season", "kind", "goals", "judgments", "tradeoffs", "expectations", "actuals", "mood", "next_plans", "public_summary", "raw_summary", "discrepancies", "source_engine", "tick", "edited"],
+  "required": ["id", "nation_id", "ruler_id", "year", "season", "kind", "goals", "judgments", "tradeoffs", "expectations", "actuals", "mood", "next_plans", "public_summary", "raw_summary", "discrepancies", "source_engine", "model", "tick", "edited"],
   "properties": {
     "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,79}$"},
     "nation_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$"},
@@ -23,6 +23,7 @@
     "raw_summary": {"type": "string", "maxLength": 3000},
     "discrepancies": {"type": "array", "items": {"type": "string", "maxLength": 300}},
     "source_engine": {"type": "string", "maxLength": 120},
+    "model": {"type": "string", "maxLength": 160},
     "tick": {
       "type": "object",
       "additionalProperties": false,
