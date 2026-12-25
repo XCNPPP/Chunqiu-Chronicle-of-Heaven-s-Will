@@ -6,8 +6,8 @@ config_version=5
 [application]
 
 config/name="春秋·天意纪 N1 灰盒"
-config/description="N1 灰盒：AI 国君 × 只读 2D 活地图。W1 工程底座。"
-config/version="0.1.0-w1"
+config/description="N1 灰盒：AI 国君 × 只读 2D 活地图。W2-01 2D 占位地图与镜头自测。"
+config/version="0.2.0-w2.01"
 run/main_scene="res://godot/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/show_image=false

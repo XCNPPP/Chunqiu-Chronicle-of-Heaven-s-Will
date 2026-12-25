@@ -2,6 +2,23 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
+## [n1-w2-dev] — 2026-12-26 — W2-01 只读 2D 地图预览（W2 进行中，未验收）
+
+### 新增
+
+- `godot/main.tscn` 暂时切到 W2-01 只读地图预览页；W1 启动页归档到 `godot/scenes/w1_boot.tscn`（原 W1 脚本未改）。
+- 2D 相机 `godot/scripts/ui/map/map_camera.gd`：32px tile 世界坐标、视口尺寸、整数 1×/2×/3× 缩放、四边夹紧、世界小于视口居中、光标锚定缩放（边界夹紧时允许偏移）、屏幕↔世界坐标、`snapshot_state`/`restore_state`（仅内存 UI 状态）、`view_changed`。
+- 地图视口 `godot/scripts/ui/map/map_view.gd`：单 Control `_draw()` 批量绘制 56×32 占位色块（非正式地图/夹具）；左键 >4px 拖动平移，≤4px 松开为点击；滚轮在地图内缩放；WASD/方向键平移；失焦/隐藏取消拖动、回页保留相机；信号 `map_clicked`、`map_hovered`、`view_changed`；不接规则、存档、网络。
+- 只读预览页 `godot/scripts/ui/map_preview_screen.gd`：标题栏、地图视口、右上图例（`MOUSE_FILTER_STOP` 拦截事件）、缩放/中心/悬停/点击只读状态条；无任何治理操作按钮；W2-04 将由 GameShell 接管入口。
+- 测试：`tests/run_w2_01_tests.gd`（60 通过/0 失败，含 unicode-only WASD 兜底回归）；W1 回归仍 **223 通过/0 失败**。
+- 验收证据：`N1_灰盒/docs/W2_2D灰盒地图与只读界面/steps/W2-01_2D地图与镜头.md` 结果区；`evidence/` 下三档缩放截图与 Windows-MCP 真实桌面鼠标/滚轮/点击/方向键截图（960×540 纯游戏窗口裁剪，见 `evidence/README.md`）。
+- 实测：Windows-MCP 真实左键拖动（中心 (896,512)→(716,402)）、滚轮 1×→2×→3×→2×、点击只发坐标、图例悬停不触发地图交互、方向键 ↑/← 平移；UIA SendKeys 单字母 w/W 未使当前 Godot 平移（工具限制，物理 WASD 仍由单测覆盖，残余风险记录在案）。真实物理 WASD 的后续补测留给 W2-05/06。
+
+### 状态
+
+- **W2-01 完成实现与自测，等独立子代理验收结果 / 用户抽检；W2-02 未开工。** 未打 `n1-w2` 验收标签，未 push、未合并 `main`。
+- 项目版本 `0.2.0-w2.01`；不触碰根目录 v0.2、W1 核心数据/规则/存档。
+
 ## [n1-w1] — 2026-12-26 — W1 工程底座与数据契约（N1 首个工作包）
 
 ### 新增
