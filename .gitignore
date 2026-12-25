@@ -1,0 +1,46 @@
+# ---- Godot 缓存与导入产物 ----
+.godot/
+N1_灰盒/godot/.godot/
+*.translation
+
+# ---- 本地预览、测试临时文件与备份 ----
+.preview/
+*.log
+*.tmp
+*.bak
+*.orig
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 归档工具过程日志（不进版本库） ----
+.design_history.txt
+
+# ---- 构建产物（保留空目录占位） ----
+N1_灰盒/build/*
+!N1_灰盒/build/.gitkeep
+
+# ---- 本机机密/配置 ----
+.env
+.env.*
+*.secret
+secrets.json
+*.key
+*.pem
+N1_灰盒/**/model_settings.local.json
+
+# ---- Python / Node 本机依赖 ----
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+.venv/
+
+# ---- 大型参考仓库/解压工具（不纳入本游戏版本库） ----
+参考文件/
+tools/w64devkit/
+
+# ---- 本地运行缓存/存档（不应出现在工程树内） ----
+*.save
+local_save/
