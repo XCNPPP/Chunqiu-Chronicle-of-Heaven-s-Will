@@ -94,3 +94,4 @@ $n1 = 'D:\AI做游戏\春秋战略游戏\N1_灰盒'
 - 修复：`w2_view_model.schema.json` 顶层 required/properties 增加 `generated_note`（string，8–240 字）；`generate_w2_fixtures.py` 写入固定非正式说明并重生成两夹具；`run_w2_02_tests.gd` 增加“两夹具含 generated_note”正测与“缺少 generated_note 被 schema 拒绝”负测。
 - 最终本地回归：W1 **223/0**、W2-01 **60/0**、W2-02 **99/0**。`generated_note` 不影响渲染，§4/§5 截图仍为相同最终代码/夹具有效视觉证据。
 - 已知非阻断边界（P2，记录在案，不在 W2-02 扩修）：provider 尚未拒绝重复 faction id、锚点环或 anchor 指向错误 kind；schema/provider 未单独拒绝纯空白 label；图例字号与遮挡留 W2-06。文档不再把这些表述为“全覆盖语义校验”。
+- 第三轮独立复核 `qa-w2-02`：**最终 PASS**；复跑 W1 223/0、W2-01 60/0、W2-02 99/0；无 P0/P1，上述 P2 保持记录。W2-02 已提交 `a7fc6c3`，未打 `n1-w2` 标签，等用户抽检后再关闭本步/继续 W2-03。

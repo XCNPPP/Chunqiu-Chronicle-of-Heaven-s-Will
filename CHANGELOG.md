@@ -12,7 +12,7 @@
 - 新增 `godot/scripts/ui/map/map_layer_renderer.gd`：11 层固定顺序绘制（地形/水系/道路/势力/经济/聚落/工程/流动/军事/季候/标注），视口外剔除；`map_view.gd` 接入只读地图数据与本地图层可见性；`map_preview_screen.gd` 图例含图层开关、季候色、标记图例、占位/数据源徽标；四季覆盖色与左下天气徽标用夹具副本驱动，无玩家改季控件。
 - 测试与证据：`tests/run_w2_02_tests.gd` **99 通过/0 失败**；W2-01 **60/0**、W1 **223/0**；`tests/capture_w2_02.gd` 生成 normal 1×/2×、四季、stress 1×/关闭对比截图；`tests/tools/windows_mcp_w2_02_driver.py` 真实桌面点击水系/标注开关并恢复（960×540 纯游戏窗口证据）。详见 `N1_灰盒/docs/W2_2D灰盒地图与只读界面/steps/W2-02_地图图层占位.md` 与 `evidence/README.md` §4–§6。
 - 首轮独立复核 `qa-w2-02`：FAIL（无 P0；3 个 P1）。已修复：全实体显式 `layer`（两夹具 116/116、236/236）；provider 真实执行 kinds/pages 唯一、实体 id/kind/layer/anchor/owner 引用、固定层序校验；渲染器按 canonical 层序与实体 `layer` 绘制；季节色对齐红线（春青绿/夏浓绿/秋橙黄/冬浅蓝灰）；补齐 provider 拒绝/层序/深拷贝等回归测试，重出截图与 Windows-MCP 四张真实点击证据。图例小字号留 W2-06 最终可读性处理。
-- 第二轮独立复核 `qa-w2-02`：首轮 3 个 P1 确认已修复；新发现 1 个 P1（schema/生成器/夹具缺红线要求的 `generated_note`）已修复：schema 顶层必填 `generated_note`（8–240 字）、生成器写固定非正式说明、两夹具已重生成、测试补正向/缺字段拒绝；W2-02 自测 99/0。P2 已知边界（重复 faction id、锚点环/目标类型、空白标签）与图例字号不阻断本轮，记录到 evidence README §8。第三轮独立复核 `qa-w2-02` 最终 PASS（复跑 W1 223/0、W2-01 60/0、W2-02 99/0，无 P0/P1）。
+- 第二轮独立复核 `qa-w2-02`：首轮 3 个 P1 确认已修复；新发现 1 个 P1（schema/生成器/夹具缺红线要求的 `generated_note`）已修复：schema 顶层必填 `generated_note`（8–240 字）、生成器写固定非正式说明、两夹具已重生成、测试补正向/缺字段拒绝；W2-02 自测 99/0。P2 已知边界（重复 faction id、锚点环/目标类型、空白标签）与图例字号不阻断本轮，记录到 evidence README §8。第三轮独立复核 `qa-w2-02` 最终 PASS（复跑 W1 223/0、W2-01 60/0、W2-02 99/0，无 P0/P1）。**已提交 `a7fc6c3`，待用户抽检；未验收、未开始 W2-03。**
 
 ### W2-01（已由用户抽检关闭）
 
