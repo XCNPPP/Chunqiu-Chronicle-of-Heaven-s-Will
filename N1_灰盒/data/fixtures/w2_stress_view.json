@@ -1,0 +1,7615 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "read_only": true,
+  "generated_note": "W2-02 确定性占位夹具：由 tests/tools/generate_w2_fixtures.py 生成；非正式数据、非规则来源，仅用于只读图层与界面验证。",
+  "label": "W2 占位数据（stress 236 标记）· 非正式规则/地图/数字",
+  "notice": "手写界面占位夹具，不是正式规则、存档或历史地理；所有数值、名称与进度仅供 W2 只读界面开发与验收。",
+  "map": {
+    "id": "w2_stress_placeholder",
+    "title": "压力占位沙盘（236 标记）",
+    "cols": 56,
+    "rows": 32,
+    "tile_px": 32,
+    "season": "spring",
+    "default_view": {
+      "center_x": 896,
+      "center_y": 512,
+      "zoom_level": 1
+    },
+    "terrain_palette": {
+      "m": {
+        "id": "mountain",
+        "name": "山地",
+        "color": "#5d5951"
+      },
+      "h": {
+        "id": "hills",
+        "name": "丘陵",
+        "color": "#6a634f"
+      },
+      "p": {
+        "id": "plain",
+        "name": "原野",
+        "color": "#4b634b"
+      },
+      "f": {
+        "id": "forest",
+        "name": "林地",
+        "color": "#2f4d3c"
+      },
+      "g": {
+        "id": "grass",
+        "name": "草泽",
+        "color": "#456148"
+      }
+    },
+    "water_palette": {
+      "r": {
+        "id": "river",
+        "name": "河流",
+        "color": "#2f637e",
+        "bank_color": "#9db6b3"
+      },
+      "l": {
+        "id": "lake",
+        "name": "湖沼",
+        "color": "#2b5871",
+        "bank_color": "#8daaa9"
+      }
+    },
+    "road_palette": {
+      "d": {
+        "id": "road",
+        "name": "道路",
+        "color": "#a38a5f",
+        "width_px": 3.2
+      },
+      "b": {
+        "id": "bridge",
+        "name": "桥梁",
+        "color": "#cfb07a",
+        "width_px": 4.5
+      }
+    },
+    "factions": [
+      {
+        "id": "Q",
+        "name": "秦（占位）",
+        "color": "#c25a4a"
+      },
+      {
+        "id": "J",
+        "name": "晋（占位）",
+        "color": "#d2a35b"
+      },
+      {
+        "id": "G",
+        "name": "齐（占位）",
+        "color": "#4f9a95"
+      },
+      {
+        "id": "C",
+        "name": "楚（占位）",
+        "color": "#8c78c4"
+      }
+    ],
+    "seasons": {
+      "spring": {
+        "label": "春",
+        "name": "春耕",
+        "weather": "微雨",
+        "weather_symbol": "雨",
+        "overlay_color": "#7fc8a9",
+        "overlay_alpha": 0.07
+      },
+      "summer": {
+        "label": "夏",
+        "name": "盛夏",
+        "weather": "燥热",
+        "weather_symbol": "暑",
+        "overlay_color": "#4fa36b",
+        "overlay_alpha": 0.08
+      },
+      "autumn": {
+        "label": "秋",
+        "name": "秋收",
+        "weather": "清霜",
+        "weather_symbol": "霜",
+        "overlay_color": "#d9a25b",
+        "overlay_alpha": 0.09
+      },
+      "winter": {
+        "label": "冬",
+        "name": "冬藏",
+        "weather": "细雪",
+        "weather_symbol": "雪",
+        "overlay_color": "#b9d4e6",
+        "overlay_alpha": 0.13
+      }
+    },
+    "ferries": [
+      {
+        "id": "ferry_west",
+        "name": "西渡（占位）",
+        "grid_x": 28,
+        "grid_y": 10
+      },
+      {
+        "id": "ferry_mid",
+        "name": "中渡（占位）",
+        "grid_x": 33,
+        "grid_y": 18
+      },
+      {
+        "id": "ferry_south",
+        "name": "南渡（占位）",
+        "grid_x": 32,
+        "grid_y": 26
+      }
+    ],
+    "terrain_rows": [
+      "hpghpphpphpphpphgphppppgpgppppppgppppppgpffpfffpffppffpf",
+      "pphgphpphpphgphpphpgppppppgpgppppppgppppfpffppffpfffpffp",
+      "phpphhhhmmmhhhhghpphppgppppppgpgppppppgpffpfffpffppffpff",
+      "hphhmmmmmmmmmmmhhphpphpppgppppppgpgppppppffppffpfffpffpg",
+      "phmmmmmmmmmmmmmmmhpphgppppppgppppppgpgppfpfffpffppffpfff",
+      "hhmmmmmmmmmmmmmmmhhhpphpgppppppgppppppgpffppffpfffpffpgf",
+      "hmmmmmmmmmmmmmmmmmhpghpppppgppppppgppppppfffpffppffpfffp",
+      "hhmmmmmmmmmmmmmmmhhphgpgppppppgppppppgppfppffpfffpffpgff",
+      "phmmmmmmmmmmmmmmmhphpphpgpgppppppgppppppfffpffpgffpfffpf",
+      "hphhmmmmmmmmmmmhhphpghpppppgpgppppppgpppppffpfffpffpgffp",
+      "gphphhhhmmmhhhhpghpphppgppppppgpgppppppgffpffpgffpfffgff",
+      "phpghpphpphpghpphpphppppppgppppppgpgpppppffpfffpffppffpf",
+      "hpphpphpphpphgphpphpppgppppppgppppppgpgpfpffpgffpfffgffp",
+      "ppgpphpphgphpphpgpgppppppgppppppgppppppgpgppppppgppppppg",
+      "pppppgppppppgppppppgpgppppppgfpppfpgfpppppgpgppppppgpppp",
+      "pgppppppgppppppgppppppgpgppppfpgfpppppgfpppppgpgppppppgp",
+      "ppgpgppppppgppppppgppppppgpgfpppppgfppfppgppppppgpgppppp",
+      "pppppgpgppppppgppppppgppppppgpgfppfppgfpppppgppppppgpgpp",
+      "pgppppppgpgppppppgppppppgpppppfgpgfppfppgppppppgppppppgp",
+      "ppppgppppppgpgppppppgppppppgppfppfgpgppppppgppppppgppppp",
+      "gppppppgppppppgpgppppppgpppppfgpppppfgpfppppppgppppppgpp",
+      "pppgppppppgppppfpgpgppppppgppppppgppppppgpgppppppgpppppp",
+      "ppppppgppfpppgpppfppgpgppppppgppppppgppppppgpgppppppgppp",
+      "gpgpppppfgpfppppgppppppgpgppppppgppppppgppppppgpgppppppg",
+      "pppgpgppppfpgfpppppgppppppgpgppppppgppppppgppppppgpgpppp",
+      "ppppppgpgpppfppfppppppgppppppgpgppppppgppppppgppppppgpgp",
+      "ppgppppppgpgppfppfgppppppgppppppgpgppppppgppppppgppppppg",
+      "pppppgppfpppgpgpfppppgppppppgppppppgpgppppppgppppppgpppp",
+      "pgppppppgpfppppgpgppppppgppppppgppppppgpgppppppgppppppgp",
+      "ppppgppppppgppppppgpgppppppgppppppgppppppgpgppppppgppppp",
+      "gppppppgppppppgppppppgpgppppppgppppppgppppppgpgppppppgpp",
+      "pgpgppppppgppppppgppppppgpgppppppgppppppgppppppgpgpppppp"
+    ],
+    "water_rows": [
+      "............................rrr.........................",
+      ".............................rrr........................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "..............................rrr...........lllll.......",
+      ".............................rrr..........lllllllll.....",
+      ".............................rrr.........lllllllllll....",
+      "............................rrr..........lllllllllll....",
+      "...........................rrr...........lllllllllll....",
+      "...........................rrr............lllllllll.....",
+      "...........................rrr..............lllll.......",
+      "............................rrr.........................",
+      "............................rrr.........................",
+      ".............................rrrr.......................",
+      "..............................rrrr......................",
+      "...............................rrrr.....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrr.....................",
+      "...............................rrr......................",
+      "...............................rrr......................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "...............................rrr......................",
+      "................................rrr.....................",
+      ".................................rrr....................",
+      "..................................rrr...................",
+      "...................................rrr..................",
+      ".....................................rrr................"
+    ],
+    "road_rows": [
+      "........................................................",
+      "........................................................",
+      ".....................d..................................",
+      ".....................d..................................",
+      "....................dd..................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "...................dd...................................",
+      "...................d....................................",
+      "...................d....................................",
+      "..................dd....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      ".................dd.....................................",
+      ".............ddddddddddd..............ddddddddddd.......",
+      "..........dddd...d.....ddd.........bddd.........dddd....",
+      "...dddddddd......dd......dddddddbbbb...............dd...",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................dd....................................",
+      "...................d....................................",
+      "...................d....................................",
+      "...................dd...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................dd..................................",
+      ".....................d..................................",
+      "........................................................"
+    ],
+    "territory_rows": [
+      "QQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCJJJJJJJJJJJJJJJJCCCCCJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCJJJJJJJJJJJJCCCCCCCCCJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCJJJJJJJJJCCCCCCCCCCCCJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCJJJJJCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG"
+    ]
+  },
+  "status_strip": {
+    "nation": "秦（占位）",
+    "year_label": "公元前 770 年 · 春（占位）",
+    "season_label": "春 · 微雨（占位）",
+    "summary": "占位读数：仓廪、口户、田亩、工坊均未接入真实规则；仅演示只读状态带。",
+    "metrics": [
+      {
+        "label": "仓廪",
+        "value": "46",
+        "unit": "石（占位）",
+        "trend": "持平"
+      },
+      {
+        "label": "田亩",
+        "value": "72",
+        "unit": "块（占位）",
+        "trend": "上升"
+      },
+      {
+        "label": "工坊",
+        "value": "5",
+        "unit": "处（占位）",
+        "trend": "持平"
+      },
+      {
+        "label": "戍卒",
+        "value": "2",
+        "unit": "支（占位）",
+        "trend": "下降"
+      }
+    ]
+  },
+  "pages": {
+    "default": "overview",
+    "items": [
+      {
+        "id": "overview",
+        "title": "国势总览",
+        "status": "W2 占位",
+        "summary": "占位总览：跨页读数与正式骨架留 W2-04；本页不自称真实规则。"
+      },
+      {
+        "id": "map",
+        "title": "地图",
+        "status": "W2 占位",
+        "summary": "占位地图：W2-02 的图层与图例；真实数据适配尚未接入。"
+      },
+      {
+        "id": "granary",
+        "title": "粮仓 / 田亩",
+        "status": "W2 占位",
+        "summary": "占位页：粮仓/田亩数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "finance",
+        "title": "财政",
+        "status": "W2 占位",
+        "summary": "占位页：财政数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "officials",
+        "title": "官员",
+        "status": "W2 占位",
+        "summary": "占位页：官员数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "council",
+        "title": "国策与议政",
+        "status": "W2 占位",
+        "summary": "占位页：国策与议政纪要未接入，不展示真实数值。"
+      },
+      {
+        "id": "history",
+        "title": "国史 / 秘录",
+        "status": "W2 占位",
+        "summary": "占位页：国史/秘录未接入，不展示真实内容。"
+      },
+      {
+        "id": "settings",
+        "title": "设置",
+        "status": "W2 占位",
+        "summary": "占位设置入口：模型/API Key 等配置不在 W2-02 范围。"
+      }
+    ]
+  },
+  "legend": {
+    "title": "图例与图层（占位）",
+    "note": "标记用形状 + 颜色双编码；图层开关只改本地显示。底图/标记均非正式数据。",
+    "layers": [
+      {
+        "id": "terrain",
+        "label": "地形"
+      },
+      {
+        "id": "water",
+        "label": "水系"
+      },
+      {
+        "id": "roads",
+        "label": "道路"
+      },
+      {
+        "id": "factions",
+        "label": "势力"
+      },
+      {
+        "id": "economy",
+        "label": "经济"
+      },
+      {
+        "id": "settlements",
+        "label": "聚落"
+      },
+      {
+        "id": "projects",
+        "label": "工程"
+      },
+      {
+        "id": "flows",
+        "label": "流动"
+      },
+      {
+        "id": "military",
+        "label": "军务"
+      },
+      {
+        "id": "season",
+        "label": "季候"
+      },
+      {
+        "id": "labels",
+        "label": "标注"
+      }
+    ],
+    "kinds": [
+      {
+        "kind": "region",
+        "label": "疆域",
+        "symbol": "域",
+        "color": "#d8b36a"
+      },
+      {
+        "kind": "town",
+        "label": "城邑",
+        "symbol": "邑",
+        "color": "#e9c37a"
+      },
+      {
+        "kind": "village",
+        "label": "聚落",
+        "symbol": "村",
+        "color": "#d7d2c2"
+      },
+      {
+        "kind": "field",
+        "label": "田地",
+        "symbol": "田",
+        "color": "#c9c45e"
+      },
+      {
+        "kind": "project",
+        "label": "工程",
+        "symbol": "工",
+        "color": "#f0944f"
+      },
+      {
+        "kind": "mine",
+        "label": "矿点",
+        "symbol": "矿",
+        "color": "#aebcc8"
+      },
+      {
+        "kind": "workshop",
+        "label": "作坊",
+        "symbol": "坊",
+        "color": "#db917c"
+      },
+      {
+        "kind": "pasture",
+        "label": "牧苑",
+        "symbol": "牧",
+        "color": "#8bc17a"
+      },
+      {
+        "kind": "convoy",
+        "label": "粮车",
+        "symbol": "粮",
+        "color": "#e8d18a"
+      },
+      {
+        "kind": "caravan",
+        "label": "商旅",
+        "symbol": "商",
+        "color": "#72b7b3"
+      },
+      {
+        "kind": "army",
+        "label": "军务",
+        "symbol": "军",
+        "color": "#e06a5a"
+      },
+      {
+        "kind": "official",
+        "label": "官吏",
+        "symbol": "吏",
+        "color": "#9eb9d8"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "region_stress_00",
+      "kind": "region",
+      "layer": "factions",
+      "name": "压力疆域 01（占位）",
+      "grid_x": 14,
+      "grid_y": 17,
+      "detail": {
+        "title": "压力疆域 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：压力疆域 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "秦·压力"
+    },
+    {
+      "id": "region_stress_01",
+      "kind": "region",
+      "layer": "factions",
+      "name": "压力疆域 02（占位）",
+      "grid_x": 26,
+      "grid_y": 21,
+      "detail": {
+        "title": "压力疆域 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：压力疆域 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "晋·压力"
+    },
+    {
+      "id": "region_stress_02",
+      "kind": "region",
+      "layer": "factions",
+      "name": "压力疆域 03（占位）",
+      "grid_x": 11,
+      "grid_y": 7,
+      "detail": {
+        "title": "压力疆域 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：压力疆域 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "齐·压力"
+    },
+    {
+      "id": "region_stress_03",
+      "kind": "region",
+      "layer": "factions",
+      "name": "压力疆域 04（占位）",
+      "grid_x": 20,
+      "grid_y": 20,
+      "detail": {
+        "title": "压力疆域 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：压力疆域 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "楚·压力"
+    },
+    {
+      "id": "town_stress_00",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 01（占位）",
+      "grid_x": 19,
+      "grid_y": 7,
+      "detail": {
+        "title": "压力城邑 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑01"
+    },
+    {
+      "id": "town_stress_01",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 02（占位）",
+      "grid_x": 13,
+      "grid_y": 15,
+      "detail": {
+        "title": "压力城邑 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑02"
+    },
+    {
+      "id": "town_stress_02",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 03（占位）",
+      "grid_x": 10,
+      "grid_y": 21,
+      "detail": {
+        "title": "压力城邑 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑03"
+    },
+    {
+      "id": "town_stress_03",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 04（占位）",
+      "grid_x": 21,
+      "grid_y": 17,
+      "detail": {
+        "title": "压力城邑 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑04"
+    },
+    {
+      "id": "town_stress_04",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 05（占位）",
+      "grid_x": 14,
+      "grid_y": 24,
+      "detail": {
+        "title": "压力城邑 05（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 05（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑05"
+    },
+    {
+      "id": "town_stress_05",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "压力城邑 06（占位）",
+      "grid_x": 21,
+      "grid_y": 19,
+      "detail": {
+        "title": "压力城邑 06（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：压力城邑 06（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "邑06"
+    },
+    {
+      "id": "village_stress_00",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落01（压力占位）",
+      "grid_x": 25,
+      "grid_y": 9,
+      "detail": {
+        "title": "聚落01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_01",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落02（压力占位）",
+      "grid_x": 15,
+      "grid_y": 23,
+      "detail": {
+        "title": "聚落02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_02",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落03（压力占位）",
+      "grid_x": 11,
+      "grid_y": 23,
+      "detail": {
+        "title": "聚落03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_03",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落04（压力占位）",
+      "grid_x": 15,
+      "grid_y": 24,
+      "detail": {
+        "title": "聚落04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_04",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落05（压力占位）",
+      "grid_x": 23,
+      "grid_y": 8,
+      "detail": {
+        "title": "聚落05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_05",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落06（压力占位）",
+      "grid_x": 16,
+      "grid_y": 17,
+      "detail": {
+        "title": "聚落06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_06",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落07（压力占位）",
+      "grid_x": 19,
+      "grid_y": 19,
+      "detail": {
+        "title": "聚落07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_07",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落08（压力占位）",
+      "grid_x": 16,
+      "grid_y": 20,
+      "detail": {
+        "title": "聚落08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_08",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落09（压力占位）",
+      "grid_x": 20,
+      "grid_y": 14,
+      "detail": {
+        "title": "聚落09（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落09（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_09",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落10（压力占位）",
+      "grid_x": 14,
+      "grid_y": 11,
+      "detail": {
+        "title": "聚落10（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落10（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_10",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落11（压力占位）",
+      "grid_x": 23,
+      "grid_y": 20,
+      "detail": {
+        "title": "聚落11（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落11（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_11",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落12（压力占位）",
+      "grid_x": 34,
+      "grid_y": 10,
+      "detail": {
+        "title": "聚落12（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落12（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_12",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落13（压力占位）",
+      "grid_x": 23,
+      "grid_y": 11,
+      "detail": {
+        "title": "聚落13（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落13（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_13",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落14（压力占位）",
+      "grid_x": 28,
+      "grid_y": 22,
+      "detail": {
+        "title": "聚落14（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落14（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_14",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落15（压力占位）",
+      "grid_x": 21,
+      "grid_y": 11,
+      "detail": {
+        "title": "聚落15（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落15（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "village_stress_15",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "聚落16（压力占位）",
+      "grid_x": 13,
+      "grid_y": 21,
+      "detail": {
+        "title": "聚落16（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：聚落16（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_00",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块01（压力占位）",
+      "grid_x": 35,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_01",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块02（压力占位）",
+      "grid_x": 26,
+      "grid_y": 20,
+      "detail": {
+        "title": "田块02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_02",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块03（压力占位）",
+      "grid_x": 13,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_03",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块04（压力占位）",
+      "grid_x": 17,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_04",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块05（压力占位）",
+      "grid_x": 16,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_05",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块06（压力占位）",
+      "grid_x": 17,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_06",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块07（压力占位）",
+      "grid_x": 34,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_07",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块08（压力占位）",
+      "grid_x": 22,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_08",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块09（压力占位）",
+      "grid_x": 16,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块09（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块09（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_09",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块10（压力占位）",
+      "grid_x": 20,
+      "grid_y": 23,
+      "detail": {
+        "title": "田块10（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块10（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_10",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块11（压力占位）",
+      "grid_x": 24,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块11（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块11（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_11",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块12（压力占位）",
+      "grid_x": 19,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块12（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块12（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_12",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块13（压力占位）",
+      "grid_x": 16,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块13（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块13（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_13",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块14（压力占位）",
+      "grid_x": 19,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块14（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块14（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_14",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块15（压力占位）",
+      "grid_x": 15,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块15（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块15（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_15",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块16（压力占位）",
+      "grid_x": 13,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块16（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块16（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_16",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块17（压力占位）",
+      "grid_x": 12,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块17（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块17（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_17",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块18（压力占位）",
+      "grid_x": 15,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块18（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块18（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_18",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块19（压力占位）",
+      "grid_x": 27,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块19（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块19（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_19",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块20（压力占位）",
+      "grid_x": 23,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块20（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块20（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_20",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块21（压力占位）",
+      "grid_x": 26,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块21（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块21（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_21",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块22（压力占位）",
+      "grid_x": 23,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块22（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块22（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_22",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块23（压力占位）",
+      "grid_x": 16,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块23（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块23（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_23",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块24（压力占位）",
+      "grid_x": 10,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块24（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块24（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_24",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块25（压力占位）",
+      "grid_x": 20,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块25（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块25（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_25",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块26（压力占位）",
+      "grid_x": 22,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块26（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块26（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_26",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块27（压力占位）",
+      "grid_x": 21,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块27（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块27（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_27",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块28（压力占位）",
+      "grid_x": 34,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块28（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块28（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_28",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块29（压力占位）",
+      "grid_x": 21,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块29（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块29（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_29",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块30（压力占位）",
+      "grid_x": 21,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块30（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块30（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_30",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块31（压力占位）",
+      "grid_x": 19,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块31（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块31（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_31",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块32（压力占位）",
+      "grid_x": 24,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块32（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块32（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_32",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块33（压力占位）",
+      "grid_x": 12,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块33（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块33（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_33",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块34（压力占位）",
+      "grid_x": 27,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块34（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块34（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_34",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块35（压力占位）",
+      "grid_x": 22,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块35（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块35（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_35",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块36（压力占位）",
+      "grid_x": 17,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块36（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块36（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_36",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块37（压力占位）",
+      "grid_x": 14,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块37（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块37（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_37",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块38（压力占位）",
+      "grid_x": 25,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块38（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块38（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_38",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块39（压力占位）",
+      "grid_x": 13,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块39（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块39（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_39",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块40（压力占位）",
+      "grid_x": 20,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块40（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块40（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_40",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块41（压力占位）",
+      "grid_x": 32,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块41（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块41（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_41",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块42（压力占位）",
+      "grid_x": 13,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块42（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块42（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_42",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块43（压力占位）",
+      "grid_x": 23,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块43（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块43（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_43",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块44（压力占位）",
+      "grid_x": 17,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块44（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块44（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_44",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块45（压力占位）",
+      "grid_x": 11,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块45（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块45（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_45",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块46（压力占位）",
+      "grid_x": 35,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块46（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块46（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_46",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块47（压力占位）",
+      "grid_x": 10,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块47（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块47（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_47",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块48（压力占位）",
+      "grid_x": 24,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块48（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块48（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_48",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块49（压力占位）",
+      "grid_x": 18,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块49（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块49（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_49",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块50（压力占位）",
+      "grid_x": 23,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块50（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块50（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_50",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块51（压力占位）",
+      "grid_x": 15,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块51（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块51（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_51",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块52（压力占位）",
+      "grid_x": 18,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块52（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块52（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_52",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块53（压力占位）",
+      "grid_x": 20,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块53（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块53（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_53",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块54（压力占位）",
+      "grid_x": 22,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块54（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块54（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_54",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块55（压力占位）",
+      "grid_x": 19,
+      "grid_y": 23,
+      "detail": {
+        "title": "田块55（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块55（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_55",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块56（压力占位）",
+      "grid_x": 10,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块56（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块56（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_56",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块57（压力占位）",
+      "grid_x": 29,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块57（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块57（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_57",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块58（压力占位）",
+      "grid_x": 16,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块58（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块58（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_58",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块59（压力占位）",
+      "grid_x": 20,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块59（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块59（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_59",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块60（压力占位）",
+      "grid_x": 17,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块60（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块60（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_60",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块61（压力占位）",
+      "grid_x": 17,
+      "grid_y": 24,
+      "detail": {
+        "title": "田块61（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块61（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_61",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块62（压力占位）",
+      "grid_x": 17,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块62（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块62（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_62",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块63（压力占位）",
+      "grid_x": 30,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块63（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块63（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_63",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块64（压力占位）",
+      "grid_x": 11,
+      "grid_y": 20,
+      "detail": {
+        "title": "田块64（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块64（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_64",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块65（压力占位）",
+      "grid_x": 11,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块65（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块65（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_65",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块66（压力占位）",
+      "grid_x": 32,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块66（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块66（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_66",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块67（压力占位）",
+      "grid_x": 18,
+      "grid_y": 20,
+      "detail": {
+        "title": "田块67（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块67（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_67",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块68（压力占位）",
+      "grid_x": 21,
+      "grid_y": 21,
+      "detail": {
+        "title": "田块68（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块68（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_68",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块69（压力占位）",
+      "grid_x": 35,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块69（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块69（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_69",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块70（压力占位）",
+      "grid_x": 22,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块70（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块70（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_70",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块71（压力占位）",
+      "grid_x": 12,
+      "grid_y": 24,
+      "detail": {
+        "title": "田块71（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块71（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_71",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块72（压力占位）",
+      "grid_x": 27,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块72（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块72（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_72",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块73（压力占位）",
+      "grid_x": 34,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块73（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块73（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_73",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块74（压力占位）",
+      "grid_x": 20,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块74（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块74（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_74",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块75（压力占位）",
+      "grid_x": 33,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块75（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块75（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_75",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块76（压力占位）",
+      "grid_x": 26,
+      "grid_y": 24,
+      "detail": {
+        "title": "田块76（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块76（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_76",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块77（压力占位）",
+      "grid_x": 29,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块77（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块77（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_77",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块78（压力占位）",
+      "grid_x": 15,
+      "grid_y": 20,
+      "detail": {
+        "title": "田块78（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块78（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_78",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块79（压力占位）",
+      "grid_x": 22,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块79（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块79（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_79",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块80（压力占位）",
+      "grid_x": 10,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块80（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块80（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_80",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块81（压力占位）",
+      "grid_x": 13,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块81（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块81（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_81",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块82（压力占位）",
+      "grid_x": 10,
+      "grid_y": 23,
+      "detail": {
+        "title": "田块82（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块82（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_82",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块83（压力占位）",
+      "grid_x": 24,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块83（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块83（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_83",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块84（压力占位）",
+      "grid_x": 34,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块84（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块84（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_84",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块85（压力占位）",
+      "grid_x": 18,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块85（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块85（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_85",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块86（压力占位）",
+      "grid_x": 28,
+      "grid_y": 17,
+      "detail": {
+        "title": "田块86（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块86（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_86",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块87（压力占位）",
+      "grid_x": 13,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块87（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块87（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_87",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块88（压力占位）",
+      "grid_x": 18,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块88（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块88（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_88",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块89（压力占位）",
+      "grid_x": 24,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块89（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块89（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_89",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块90（压力占位）",
+      "grid_x": 12,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块90（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块90（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_90",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块91（压力占位）",
+      "grid_x": 21,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块91（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块91（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_91",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块92（压力占位）",
+      "grid_x": 21,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块92（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块92（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_92",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块93（压力占位）",
+      "grid_x": 19,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块93（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块93（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_93",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块94（压力占位）",
+      "grid_x": 18,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块94（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块94（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_94",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块95（压力占位）",
+      "grid_x": 27,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块95（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块95（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_95",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块96（压力占位）",
+      "grid_x": 32,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块96（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块96（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_96",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块97（压力占位）",
+      "grid_x": 21,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块97（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块97（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_97",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块98（压力占位）",
+      "grid_x": 10,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块98（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块98（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_98",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块99（压力占位）",
+      "grid_x": 26,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块99（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块99（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_99",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块100（压力占位）",
+      "grid_x": 34,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块100（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块100（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_100",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块101（压力占位）",
+      "grid_x": 13,
+      "grid_y": 9,
+      "detail": {
+        "title": "田块101（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块101（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_101",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块102（压力占位）",
+      "grid_x": 10,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块102（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块102（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_102",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块103（压力占位）",
+      "grid_x": 28,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块103（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块103（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_103",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块104（压力占位）",
+      "grid_x": 24,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块104（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块104（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_104",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块105（压力占位）",
+      "grid_x": 22,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块105（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块105（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_105",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块106（压力占位）",
+      "grid_x": 35,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块106（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块106（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_106",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块107（压力占位）",
+      "grid_x": 21,
+      "grid_y": 24,
+      "detail": {
+        "title": "田块107（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块107（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_107",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块108（压力占位）",
+      "grid_x": 16,
+      "grid_y": 23,
+      "detail": {
+        "title": "田块108（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块108（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_108",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块109（压力占位）",
+      "grid_x": 25,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块109（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块109（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_109",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块110（压力占位）",
+      "grid_x": 35,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块110（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块110（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_110",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块111（压力占位）",
+      "grid_x": 15,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块111（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块111（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_111",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块112（压力占位）",
+      "grid_x": 16,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块112（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块112（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_112",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块113（压力占位）",
+      "grid_x": 35,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块113（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块113（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_113",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块114（压力占位）",
+      "grid_x": 22,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块114（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块114（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_114",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块115（压力占位）",
+      "grid_x": 24,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块115（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块115（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_115",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块116（压力占位）",
+      "grid_x": 20,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块116（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块116（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_116",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块117（压力占位）",
+      "grid_x": 17,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块117（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块117（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_117",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块118（压力占位）",
+      "grid_x": 12,
+      "grid_y": 10,
+      "detail": {
+        "title": "田块118（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块118（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_118",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块119（压力占位）",
+      "grid_x": 25,
+      "grid_y": 12,
+      "detail": {
+        "title": "田块119（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块119（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_119",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块120（压力占位）",
+      "grid_x": 12,
+      "grid_y": 23,
+      "detail": {
+        "title": "田块120（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块120（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_120",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块121（压力占位）",
+      "grid_x": 16,
+      "grid_y": 7,
+      "detail": {
+        "title": "田块121（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块121（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_121",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块122（压力占位）",
+      "grid_x": 10,
+      "grid_y": 22,
+      "detail": {
+        "title": "田块122（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块122（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_122",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块123（压力占位）",
+      "grid_x": 25,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块123（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块123（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_123",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块124（压力占位）",
+      "grid_x": 26,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块124（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块124（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_124",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块125（压力占位）",
+      "grid_x": 13,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块125（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块125（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_125",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块126（压力占位）",
+      "grid_x": 24,
+      "grid_y": 11,
+      "detail": {
+        "title": "田块126（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块126（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_126",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块127（压力占位）",
+      "grid_x": 17,
+      "grid_y": 15,
+      "detail": {
+        "title": "田块127（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块127（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_127",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块128（压力占位）",
+      "grid_x": 33,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块128（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块128（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_128",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块129（压力占位）",
+      "grid_x": 12,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块129（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块129（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_129",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块130（压力占位）",
+      "grid_x": 19,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块130（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块130（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_130",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块131（压力占位）",
+      "grid_x": 22,
+      "grid_y": 8,
+      "detail": {
+        "title": "田块131（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块131（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_131",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块132（压力占位）",
+      "grid_x": 23,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块132（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块132（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_132",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块133（压力占位）",
+      "grid_x": 26,
+      "grid_y": 19,
+      "detail": {
+        "title": "田块133（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块133（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_133",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块134（压力占位）",
+      "grid_x": 29,
+      "grid_y": 16,
+      "detail": {
+        "title": "田块134（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块134（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_134",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块135（压力占位）",
+      "grid_x": 27,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块135（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块135（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_135",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块136（压力占位）",
+      "grid_x": 12,
+      "grid_y": 14,
+      "detail": {
+        "title": "田块136（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块136（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_136",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块137（压力占位）",
+      "grid_x": 21,
+      "grid_y": 20,
+      "detail": {
+        "title": "田块137（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块137（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_137",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块138（压力占位）",
+      "grid_x": 26,
+      "grid_y": 18,
+      "detail": {
+        "title": "田块138（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块138（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_138",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块139（压力占位）",
+      "grid_x": 18,
+      "grid_y": 24,
+      "detail": {
+        "title": "田块139（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块139（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "field_stress_139",
+      "kind": "field",
+      "layer": "economy",
+      "name": "田块140（压力占位）",
+      "grid_x": 13,
+      "grid_y": 13,
+      "detail": {
+        "title": "田块140（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：田块140（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "project_stress_00",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程01（压力占位）",
+      "grid_x": 26,
+      "grid_y": 10,
+      "detail": {
+        "title": "工程01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "11",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程01（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 11.0
+    },
+    {
+      "id": "project_stress_01",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程02（压力占位）",
+      "grid_x": 23,
+      "grid_y": 13,
+      "detail": {
+        "title": "工程02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "28",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程02（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 28.0
+    },
+    {
+      "id": "project_stress_02",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程03（压力占位）",
+      "grid_x": 25,
+      "grid_y": 22,
+      "detail": {
+        "title": "工程03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "45",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程03（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 45.0
+    },
+    {
+      "id": "project_stress_03",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程04（压力占位）",
+      "grid_x": 20,
+      "grid_y": 21,
+      "detail": {
+        "title": "工程04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "62",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程04（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 62.0
+    },
+    {
+      "id": "project_stress_04",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程05（压力占位）",
+      "grid_x": 13,
+      "grid_y": 19,
+      "detail": {
+        "title": "工程05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "79",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程05（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 79.0
+    },
+    {
+      "id": "project_stress_05",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程06（压力占位）",
+      "grid_x": 18,
+      "grid_y": 12,
+      "detail": {
+        "title": "工程06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "5",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程06（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 5.0
+    },
+    {
+      "id": "project_stress_06",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程07（压力占位）",
+      "grid_x": 14,
+      "grid_y": 12,
+      "detail": {
+        "title": "工程07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "22",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程07（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 22.0
+    },
+    {
+      "id": "project_stress_07",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程08（压力占位）",
+      "grid_x": 13,
+      "grid_y": 17,
+      "detail": {
+        "title": "工程08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "39",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程08（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 39.0
+    },
+    {
+      "id": "project_stress_08",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程09（压力占位）",
+      "grid_x": 19,
+      "grid_y": 13,
+      "detail": {
+        "title": "工程09（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "56",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程09（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 56.0
+    },
+    {
+      "id": "project_stress_09",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程10（压力占位）",
+      "grid_x": 12,
+      "grid_y": 19,
+      "detail": {
+        "title": "工程10（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "73",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程10（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 73.0
+    },
+    {
+      "id": "project_stress_10",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程11（压力占位）",
+      "grid_x": 34,
+      "grid_y": 23,
+      "detail": {
+        "title": "工程11（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "90",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程11（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 90.0
+    },
+    {
+      "id": "project_stress_11",
+      "kind": "project",
+      "layer": "projects",
+      "name": "工程12（压力占位）",
+      "grid_x": 11,
+      "grid_y": 18,
+      "detail": {
+        "title": "工程12（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "16",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：工程12（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "progress": 16.0
+    },
+    {
+      "id": "mine_stress_00",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点01（压力占位）",
+      "grid_x": 25,
+      "grid_y": 10,
+      "detail": {
+        "title": "矿点01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_01",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点02（压力占位）",
+      "grid_x": 25,
+      "grid_y": 15,
+      "detail": {
+        "title": "矿点02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_02",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点03（压力占位）",
+      "grid_x": 17,
+      "grid_y": 23,
+      "detail": {
+        "title": "矿点03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_03",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点04（压力占位）",
+      "grid_x": 33,
+      "grid_y": 24,
+      "detail": {
+        "title": "矿点04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_04",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点05（压力占位）",
+      "grid_x": 29,
+      "grid_y": 23,
+      "detail": {
+        "title": "矿点05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_05",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点06（压力占位）",
+      "grid_x": 11,
+      "grid_y": 9,
+      "detail": {
+        "title": "矿点06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_06",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点07（压力占位）",
+      "grid_x": 32,
+      "grid_y": 13,
+      "detail": {
+        "title": "矿点07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_07",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点08（压力占位）",
+      "grid_x": 27,
+      "grid_y": 15,
+      "detail": {
+        "title": "矿点08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_08",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点09（压力占位）",
+      "grid_x": 31,
+      "grid_y": 21,
+      "detail": {
+        "title": "矿点09（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点09（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "mine_stress_09",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "矿点10（压力占位）",
+      "grid_x": 32,
+      "grid_y": 7,
+      "detail": {
+        "title": "矿点10（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：矿点10（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_00",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊01（压力占位）",
+      "grid_x": 17,
+      "grid_y": 19,
+      "detail": {
+        "title": "作坊01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_01",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊02（压力占位）",
+      "grid_x": 17,
+      "grid_y": 8,
+      "detail": {
+        "title": "作坊02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_02",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊03（压力占位）",
+      "grid_x": 15,
+      "grid_y": 12,
+      "detail": {
+        "title": "作坊03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_03",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊04（压力占位）",
+      "grid_x": 21,
+      "grid_y": 13,
+      "detail": {
+        "title": "作坊04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_04",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊05（压力占位）",
+      "grid_x": 14,
+      "grid_y": 10,
+      "detail": {
+        "title": "作坊05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_05",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊06（压力占位）",
+      "grid_x": 35,
+      "grid_y": 21,
+      "detail": {
+        "title": "作坊06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_06",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊07（压力占位）",
+      "grid_x": 31,
+      "grid_y": 10,
+      "detail": {
+        "title": "作坊07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_07",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊08（压力占位）",
+      "grid_x": 33,
+      "grid_y": 12,
+      "detail": {
+        "title": "作坊08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_08",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊09（压力占位）",
+      "grid_x": 19,
+      "grid_y": 17,
+      "detail": {
+        "title": "作坊09（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊09（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "workshop_stress_09",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "作坊10（压力占位）",
+      "grid_x": 26,
+      "grid_y": 12,
+      "detail": {
+        "title": "作坊10（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：作坊10（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_00",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑01（压力占位）",
+      "grid_x": 11,
+      "grid_y": 19,
+      "detail": {
+        "title": "牧苑01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_01",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑02（压力占位）",
+      "grid_x": 33,
+      "grid_y": 14,
+      "detail": {
+        "title": "牧苑02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_02",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑03（压力占位）",
+      "grid_x": 26,
+      "grid_y": 11,
+      "detail": {
+        "title": "牧苑03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_03",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑04（压力占位）",
+      "grid_x": 19,
+      "grid_y": 24,
+      "detail": {
+        "title": "牧苑04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_04",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑05（压力占位）",
+      "grid_x": 25,
+      "grid_y": 23,
+      "detail": {
+        "title": "牧苑05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_05",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑06（压力占位）",
+      "grid_x": 31,
+      "grid_y": 9,
+      "detail": {
+        "title": "牧苑06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_06",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑07（压力占位）",
+      "grid_x": 24,
+      "grid_y": 23,
+      "detail": {
+        "title": "牧苑07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "pasture_stress_07",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "牧苑08（压力占位）",
+      "grid_x": 16,
+      "grid_y": 19,
+      "detail": {
+        "title": "牧苑08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：牧苑08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_00",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车01（压力占位）",
+      "grid_x": 28,
+      "grid_y": 18,
+      "detail": {
+        "title": "粮车01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_01",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车02（压力占位）",
+      "grid_x": 28,
+      "grid_y": 15,
+      "detail": {
+        "title": "粮车02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_02",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车03（压力占位）",
+      "grid_x": 16,
+      "grid_y": 24,
+      "detail": {
+        "title": "粮车03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_03",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车04（压力占位）",
+      "grid_x": 11,
+      "grid_y": 10,
+      "detail": {
+        "title": "粮车04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_04",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车05（压力占位）",
+      "grid_x": 12,
+      "grid_y": 11,
+      "detail": {
+        "title": "粮车05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_05",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车06（压力占位）",
+      "grid_x": 29,
+      "grid_y": 15,
+      "detail": {
+        "title": "粮车06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_06",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车07（压力占位）",
+      "grid_x": 14,
+      "grid_y": 13,
+      "detail": {
+        "title": "粮车07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "convoy_stress_07",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "粮车08（压力占位）",
+      "grid_x": 20,
+      "grid_y": 19,
+      "detail": {
+        "title": "粮车08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：粮车08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_00",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅01（压力占位）",
+      "grid_x": 31,
+      "grid_y": 18,
+      "detail": {
+        "title": "商旅01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅01（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_01",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅02（压力占位）",
+      "grid_x": 34,
+      "grid_y": 11,
+      "detail": {
+        "title": "商旅02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅02（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_02",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅03（压力占位）",
+      "grid_x": 18,
+      "grid_y": 7,
+      "detail": {
+        "title": "商旅03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅03（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_03",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅04（压力占位）",
+      "grid_x": 30,
+      "grid_y": 18,
+      "detail": {
+        "title": "商旅04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅04（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_04",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅05（压力占位）",
+      "grid_x": 31,
+      "grid_y": 12,
+      "detail": {
+        "title": "商旅05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅05（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_05",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅06（压力占位）",
+      "grid_x": 25,
+      "grid_y": 18,
+      "detail": {
+        "title": "商旅06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅06（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_06",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅07（压力占位）",
+      "grid_x": 12,
+      "grid_y": 15,
+      "detail": {
+        "title": "商旅07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅07（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "caravan_stress_07",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "商旅08（压力占位）",
+      "grid_x": 22,
+      "grid_y": 7,
+      "detail": {
+        "title": "商旅08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：商旅08（压力占位） 的近期变化尚未接入规则。[占位]"
+      }
+    },
+    {
+      "id": "army_stress_00",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务01（压力占位）",
+      "grid_x": 20,
+      "grid_y": 12,
+      "detail": {
+        "title": "军务01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务01（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": true
+    },
+    {
+      "id": "army_stress_01",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务02（压力占位）",
+      "grid_x": 12,
+      "grid_y": 9,
+      "detail": {
+        "title": "军务02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务02（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": false
+    },
+    {
+      "id": "army_stress_02",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务03（压力占位）",
+      "grid_x": 28,
+      "grid_y": 20,
+      "detail": {
+        "title": "军务03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务03（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": false
+    },
+    {
+      "id": "army_stress_03",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务04（压力占位）",
+      "grid_x": 27,
+      "grid_y": 8,
+      "detail": {
+        "title": "军务04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务04（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": true
+    },
+    {
+      "id": "army_stress_04",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务05（压力占位）",
+      "grid_x": 21,
+      "grid_y": 23,
+      "detail": {
+        "title": "军务05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务05（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": false
+    },
+    {
+      "id": "army_stress_05",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务06（压力占位）",
+      "grid_x": 14,
+      "grid_y": 20,
+      "detail": {
+        "title": "军务06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务06（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": false
+    },
+    {
+      "id": "army_stress_06",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务07（压力占位）",
+      "grid_x": 24,
+      "grid_y": 12,
+      "detail": {
+        "title": "军务07（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务07（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": true
+    },
+    {
+      "id": "army_stress_07",
+      "kind": "army",
+      "layer": "military",
+      "name": "军务08（压力占位）",
+      "grid_x": 31,
+      "grid_y": 17,
+      "detail": {
+        "title": "军务08（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：军务08（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "alert": false
+    },
+    {
+      "id": "official_stress_00",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏01（压力占位）",
+      "grid_x": 25,
+      "grid_y": 21,
+      "detail": {
+        "title": "官吏01（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏01（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_00"
+    },
+    {
+      "id": "official_stress_01",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏02（压力占位）",
+      "grid_x": 12,
+      "grid_y": 21,
+      "detail": {
+        "title": "官吏02（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏02（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_01"
+    },
+    {
+      "id": "official_stress_02",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏03（压力占位）",
+      "grid_x": 28,
+      "grid_y": 21,
+      "detail": {
+        "title": "官吏03（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏03（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_02"
+    },
+    {
+      "id": "official_stress_03",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏04（压力占位）",
+      "grid_x": 25,
+      "grid_y": 16,
+      "detail": {
+        "title": "官吏04（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏04（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_03"
+    },
+    {
+      "id": "official_stress_04",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏05（压力占位）",
+      "grid_x": 22,
+      "grid_y": 13,
+      "detail": {
+        "title": "官吏05（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏05（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_04"
+    },
+    {
+      "id": "official_stress_05",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "官吏06（压力占位）",
+      "grid_x": 19,
+      "grid_y": 11,
+      "detail": {
+        "title": "官吏06（压力占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：官吏06（压力占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_stress_05"
+    }
+  ]
+}

@@ -15,6 +15,7 @@
     "official": "official.schema.json",
     "policy_atom": "policy_atom.schema.json",
     "event": "event.schema.json",
-    "minutes": "minutes.schema.json"
+    "minutes": "minutes.schema.json",
+    "w2_view_model": "w2_view_model.schema.json"
   }
 }

@@ -79,7 +79,13 @@ func _test_catalog() -> void:
 	var reg: Dictionary = DataCatalog.load_state_registry()
 	_check(bool(reg.get("ok", false)) and typeof(reg["data"].get("resources", null)) == TYPE_DICTIONARY and (reg["data"]["resources"] as Dictionary).is_empty(), "state_buckets.json 读取（W1 官方注册表为空，等待 W3–W5 填键）")
 	var man: Dictionary = DataCatalog.load_schema_manifest()
-	_check(bool(man.get("ok", false)) and (man["data"]["schemas"] as Dictionary).size() == 14, "schema manifest 登记 14 份契约")
+	# W2-02 起 manifest 会追加新的只读视图契约；W1 的 14 份契约仍必须全部在册。
+	var manifest_schemas: Dictionary = man["data"]["schemas"] as Dictionary if bool(man.get("ok", false)) else {}
+	var all_w1_present: bool = manifest_schemas.size() >= 14
+	for w1_key in SCHEMA_KEYS:
+		if not manifest_schemas.has(w1_key):
+			all_w1_present = false
+	_check(all_w1_present, "schema manifest 含 W1 的 14 份契约（当前共 %d 份）" % manifest_schemas.size())
 	var samples: Dictionary = Helpers.valid_samples()
 	for key in SCHEMA_KEYS:
 		var sr: Dictionary = DataCatalog.load_schema(key)

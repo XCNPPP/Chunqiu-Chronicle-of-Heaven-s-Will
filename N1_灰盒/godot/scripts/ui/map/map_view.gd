@@ -4,6 +4,7 @@ extends Control
 ## 后续 W2-02/03 会接入正式图层渲染与拾取；这里的地形色块仅为 W2-01 的视觉占位。
 
 const MapCamera = preload("res://godot/scripts/ui/map/map_camera.gd")
+const MapLayerRenderer = preload("res://godot/scripts/ui/map/map_layer_renderer.gd")
 
 const TILE_PX: int = 32
 const PLACEHOLDER_COLS: int = 56
@@ -39,6 +40,8 @@ signal map_hovered(screen_pos: Vector2, world_pos: Vector2)
 signal view_changed()
 
 var camera
+var _view_data: Dictionary = {}
+var _layer_renderer = null
 var _press_active: bool = false
 var _dragging: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
@@ -77,6 +80,87 @@ func set_camera(new_camera) -> void:
 	camera.set_viewport_size(size)
 	queue_redraw()
 	view_changed.emit()
+
+
+## W2-02：接入只读视图模型（夹具/适配层产物）。reset_camera=true 时按夹具 default_view 重置相机。
+func set_view_data(view_data: Dictionary, reset_camera: bool = true) -> void:
+	_view_data = view_data.duplicate(true)
+	_layer_renderer = MapLayerRenderer.new(_view_data)
+	if reset_camera:
+		var map: Dictionary = _view_data.get("map", {}) as Dictionary
+		var dv: Dictionary = map.get("default_view", {}) as Dictionary
+		var tile_px: int = int(map.get("tile_px", TILE_PX))
+		var world_size: Vector2 = Vector2(float(int(map.get("cols", PLACEHOLDER_COLS)) * tile_px), float(int(map.get("rows", PLACEHOLDER_ROWS)) * tile_px))
+		var center: Vector2 = Vector2(float(dv.get("center_x", world_size.x * 0.5)), float(dv.get("center_y", world_size.y * 0.5)))
+		var new_camera = MapCamera.new(world_size, center, int(dv.get("zoom_level", 1)))
+		set_camera(new_camera)
+	queue_redraw()
+	view_changed.emit()
+
+
+## 回到 W2-01 的内置占位色块（无夹具数据时的兜底/自测路径）。
+func clear_view_data(reset_camera: bool = true) -> void:
+	_view_data = {}
+	_layer_renderer = null
+	if reset_camera:
+		var new_camera = MapCamera.new(Vector2(PLACEHOLDER_COLS * TILE_PX, PLACEHOLDER_ROWS * TILE_PX), Vector2.ZERO, MapCamera.DEFAULT_ZOOM_LEVEL)
+		set_camera(new_camera)
+	queue_redraw()
+	view_changed.emit()
+
+
+func has_view_data() -> bool:
+	return not _view_data.is_empty()
+
+
+func get_view_data() -> Dictionary:
+	return _view_data.duplicate(true)
+
+
+func set_layer_visible(layer_id: String, visible: bool) -> bool:
+	if _layer_renderer == null:
+		return false
+	var ok: bool = bool(_layer_renderer.set_layer_visible(layer_id, visible))
+	if ok:
+		queue_redraw()
+	return ok
+
+
+func has_layer(layer_id: String) -> bool:
+	if _layer_renderer == null:
+		return false
+	return bool(_layer_renderer.has_layer(layer_id))
+
+
+func is_layer_visible(layer_id: String) -> bool:
+	if _layer_renderer == null:
+		return false
+	return bool(_layer_renderer.is_layer_visible(layer_id))
+
+
+func reset_layers() -> void:
+	if _layer_renderer != null:
+		_layer_renderer.reset_layers()
+		queue_redraw()
+
+
+func renderer_info() -> Dictionary:
+	if _layer_renderer == null:
+		return {}
+	return {
+		"layer_order": _layer_renderer.layer_ids(),
+		"hidden_layers": _layer_renderer.hidden_layers(),
+		"entity_count": _layer_renderer.entity_count(),
+		"kind_counts": _layer_renderer.count_by_kind(),
+		"season": _layer_renderer.season_key(),
+		"season_weather_text": _layer_renderer.season_weather_text(),
+	}
+
+
+func map_tile_px() -> int:
+	if _layer_renderer != null:
+		return int(_layer_renderer.tile_px())
+	return TILE_PX
 
 
 func _on_resized() -> void:
@@ -238,6 +322,10 @@ func _placeholder_tile_color(cx: int, cy: int, cols: int, rows: int) -> Color:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
 	if camera == null:
+		return
+	if _layer_renderer != null:
+		_layer_renderer.render(self, camera, get_theme_default_font())
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.80, 0.67, 0.43, 0.28), false, 1.0)
 		return
 	var zoom: int = int(camera.zoom_level)
 	var tile_screen: float = float(TILE_PX * zoom)
