@@ -298,6 +298,7 @@ func _build_detail_card() -> void:
 
 	_detail_scroll = ScrollContainer.new()
 	_detail_scroll.name = "DetailScroll"
+	_detail_scroll.set_meta("n1_readonly_action", "scroll_view")
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -454,6 +455,7 @@ func _populate_legend(data: Dictionary, source_path: String) -> void:
 			continue
 		var cb: CheckBox = CheckBox.new()
 		cb.name = "LayerToggle_%s" % lid
+		cb.set_meta("n1_readonly_action", "layer_toggle")
 		cb.text = str(ld.get("label", lid))
 		cb.button_pressed = true
 		cb.focus_mode = Control.FOCUS_NONE
@@ -771,6 +773,7 @@ func _populate_detail_card(entity: Dictionary) -> void:
 	bottom_row.add_child(bottom_spacer)
 	var clear_button: Button = Button.new()
 	clear_button.name = "DetailClearButton"
+	clear_button.set_meta("n1_readonly_action", "clear_selection")
 	clear_button.text = "清除选择"
 	clear_button.focus_mode = Control.FOCUS_NONE
 	clear_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

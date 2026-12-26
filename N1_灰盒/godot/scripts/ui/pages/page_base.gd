@@ -53,6 +53,7 @@ func _begin_scroll_page() -> VBoxContainer:
 	_built = true
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "PageScroll"
+	scroll.set_meta("n1_readonly_action", "scroll_view")
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.mouse_filter = Control.MOUSE_FILTER_PASS

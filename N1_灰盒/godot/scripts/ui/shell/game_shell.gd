@@ -584,6 +584,7 @@ func _build_page_area() -> Control:
 	body.add_child(row)
 	_retry_button = Button.new()
 	_retry_button.name = "FixtureRetryButton"
+	_retry_button.set_meta("n1_readonly_action", "retry_fixture_load")
 	_retry_button.text = "重试读取夹具"
 	_retry_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_retry_button.pressed.connect(_on_retry_pressed)

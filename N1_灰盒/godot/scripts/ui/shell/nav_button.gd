@@ -20,6 +20,7 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clip_contents = true
 	text = ""
+	set_meta("n1_readonly_action", "nav_page")
 	# 去掉 Button 自带文本/图标的内边距影响：视觉完全由子节点控制。
 	add_theme_stylebox_override("normal", _style(false, false, false))
 	add_theme_stylebox_override("hover", _style(true, false, false))
