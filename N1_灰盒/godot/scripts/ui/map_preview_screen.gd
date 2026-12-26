@@ -48,6 +48,9 @@ var _layer_buttons: Dictionary = {}
 var _current_fixture: String = ""
 var _provider_error: String = ""
 var _fixture_data: Dictionary = {}
+## W2-04 嵌入开关：true 时去掉重复的大品牌页头/页脚，由 GameShell 注入夹具结果；独立场景仍为 false。
+var embed_mode: bool = false
+var _pending_fixture_result: Dictionary = {}
 
 var _detail_card: PanelContainer
 var _detail_scroll: ScrollContainer
@@ -61,11 +64,19 @@ var _tooltip_screen_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if embed_mode:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		custom_minimum_size = Vector2(0, 260)
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	set_process_unhandled_key_input(true)
 	theme = _make_theme()
 	_build_ui()
-	_apply_fixture(W2ViewProvider.load_normal())
+	if not _pending_fixture_result.is_empty():
+		_apply_fixture(_pending_fixture_result)
+	elif not embed_mode:
+		_apply_fixture(W2ViewProvider.load_normal())
 	call_deferred("_refresh_camera_labels")
 
 
@@ -155,47 +166,49 @@ func _button_style(bg: Color, border: Color, pressed: bool = false) -> StyleBoxF
 
 
 func _build_ui() -> void:
-	var backdrop: Backdrop = Backdrop.new()
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backdrop)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not embed_mode:
+		var backdrop: Backdrop = Backdrop.new()
+		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(backdrop)
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var margin: MarginContainer = MarginContainer.new()
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 32)
-	margin.add_theme_constant_override("margin_right", 32)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	margin.add_theme_constant_override("margin_left", 0 if embed_mode else 32)
+	margin.add_theme_constant_override("margin_right", 0 if embed_mode else 32)
+	margin.add_theme_constant_override("margin_top", 0 if embed_mode else 16)
+	margin.add_theme_constant_override("margin_bottom", 0 if embed_mode else 12)
 
 	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 7)
+	col.add_theme_constant_override("separation", 6 if embed_mode else 7)
 	margin.add_child(col)
 
-	var title_row: HBoxContainer = HBoxContainer.new()
-	col.add_child(title_row)
-	title_row.add_child(_label("春秋 · 天意纪", 30, C_GOLD))
-	var title_spacer: Control = Control.new()
-	title_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_row.add_child(title_spacer)
-	title_row.add_child(_label("N1 灰盒 · W2-03", 14, C_GOLD_DIM))
+	if not embed_mode:
+		var title_row: HBoxContainer = HBoxContainer.new()
+		col.add_child(title_row)
+		title_row.add_child(_label("春秋 · 天意纪", 30, C_GOLD))
+		var title_spacer: Control = Control.new()
+		title_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_row.add_child(title_spacer)
+		title_row.add_child(_label("N1 灰盒 · W2-03", 14, C_GOLD_DIM))
 
-	var sub_row: HBoxContainer = HBoxContainer.new()
-	col.add_child(sub_row)
-	sub_row.add_child(_label("2D 灰盒地图 · 点选与只读详情", 16, C_TEXT))
-	var sub_spacer: Control = Control.new()
-	sub_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sub_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sub_row.add_child(sub_spacer)
-	_fixture_label = _label("界面占位 · 非真实数据", 13, C_GOLD_DIM)
-	sub_row.add_child(_fixture_label)
+		var sub_row: HBoxContainer = HBoxContainer.new()
+		col.add_child(sub_row)
+		sub_row.add_child(_label("2D 灰盒地图 · 点选与只读详情", 16, C_TEXT))
+		var sub_spacer: Control = Control.new()
+		sub_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sub_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sub_row.add_child(sub_spacer)
+		_fixture_label = _label("界面占位 · 非真实数据", 14, C_GOLD_DIM)
+		sub_row.add_child(_fixture_label)
 
-	var rule: ColorRect = ColorRect.new()
-	rule.color = Color(0.82, 0.68, 0.42, 0.30)
-	rule.custom_minimum_size = Vector2(0, 1)
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(rule)
+		var rule: ColorRect = ColorRect.new()
+		rule.color = Color(0.82, 0.68, 0.42, 0.30)
+		rule.custom_minimum_size = Vector2(0, 1)
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(rule)
 
 	var map_panel: PanelContainer = PanelContainer.new()
 	map_panel.name = "MapPanel"
@@ -268,8 +281,9 @@ func _build_ui() -> void:
 	info_row.add_child(info_spacer)
 	info_row.add_child(_click_label)
 
-	var footer: Label = _label("只读浏览 · 无治理操作入口 · 悬停看名称，点击锁定详卡；点空白 / Esc / 清除选择取消 · 图层开关只改本地显示 · W2-03 占位夹具页，正式外壳留 W2-04。", 12, C_GREY)
-	col.add_child(footer)
+	if not embed_mode:
+		var footer: Label = _label("只读浏览 · 无治理操作入口 · 悬停看名称，点击锁定详卡；点空白 / Esc / 清除选择取消 · 图层开关只改本地显示 · W2-03 占位夹具页，正式外壳留 W2-04。", 12, C_GREY)
+		col.add_child(footer)
 
 
 func _build_detail_card() -> void:
@@ -323,7 +337,8 @@ func _apply_fixture(result: Dictionary) -> bool:
 		_fixture_data = {}
 		_map_view.clear_view_data(true)
 		_populate_provider_error(_provider_error)
-		_fixture_label.text = "占位夹具加载失败"
+		if _fixture_label != null:
+			_fixture_label.text = "占位夹具加载失败"
 		_click_label.text = "夹具加载失败"
 		return false
 	var data: Dictionary = result["data"] as Dictionary
@@ -332,7 +347,8 @@ func _apply_fixture(result: Dictionary) -> bool:
 	_fixture_data = data
 	_map_view.set_view_data(data, true)
 	_populate_legend(data, _current_fixture)
-	_fixture_label.text = "占位夹具 · fixture=true · 只读"
+	if _fixture_label != null:
+		_fixture_label.text = "占位夹具 · fixture=true · 只读"
 	_hover_label.text = "光标：移入地图查看"
 	_click_label.text = "点击：尚未点击"
 	_hide_detail_card()
@@ -353,6 +369,40 @@ func load_fixture_by_name(name: String) -> bool:
 	else:
 		result = {"ok": false, "error": "未知夹具名称：%s" % name}
 	return _apply_fixture(result)
+
+
+## W2-04 嵌入模式：由 GameShell 注入已经加载/校验过的夹具结果，本页不再自己读文件。
+func set_fixture_result(result: Dictionary) -> bool:
+	_pending_fixture_result = result.duplicate(true)
+	if not is_inside_tree():
+		return false
+	return _apply_fixture(_pending_fixture_result)
+
+
+## 只读状态快照：供 GameShell/测试核对跨页保留，不暴露任何 setter 给玩家。
+func get_read_state() -> Dictionary:
+	if _map_view == null:
+		return {}
+	var cam: Variant = _map_view.camera
+	return {
+		"selected_id": str(_map_view.get_selected_id()),
+		"hovered_id": str(_map_view.get_hovered_id()),
+		"zoom_level": int(cam.zoom_level) if cam != null else 1,
+		"center_world_px": (cam.center_world_px as Vector2) if cam != null else Vector2.ZERO,
+		"active_layers": _map_view.get_active_layers(),
+	}
+
+
+func get_map_view() -> Control:
+	return _map_view
+
+
+## 页面切走时由 GameShell 调用：清 hover/取消拖动/隐藏提示，但保留选中、详情卡、相机与图层状态。
+func on_page_hidden() -> void:
+	if _map_view != null:
+		_map_view.clear_hover()
+		_map_view.cancel_drag()
+	_hide_tooltip()
 
 
 func _clear_legend_children() -> void:
@@ -889,6 +939,8 @@ func _position_tooltip(screen_pos: Vector2) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if not (event is InputEventKey):
 		return
 	var ke: InputEventKey = event as InputEventKey

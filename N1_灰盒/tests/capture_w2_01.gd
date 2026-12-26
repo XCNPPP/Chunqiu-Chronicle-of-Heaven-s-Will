@@ -21,7 +21,7 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(EVIDENCE_DIR))
-	var page: Control = (load("res://godot/main.tscn") as PackedScene).instantiate() as Control
+	var page: Control = (load("res://godot/scenes/map_preview.tscn") as PackedScene).instantiate() as Control
 	root.add_child(page)
 	for i in range(8):
 		await process_frame

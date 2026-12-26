@@ -1,6 +1,6 @@
 # N1 灰盒 · 可玩核心
 
-> **当前状态（2026-12-26）：D1–D10、D-W2-01～08 已确认；W1「工程底座与数据契约」已完成（223 项自动测试）；W2-01「2D 地图与镜头」已通过独立 QA 与用户抽检并提交关闭；W2-02「地图图层与只读夹具占位」已通过独立复核与用户抽检并提交关闭；W2-03「点选与悬停只读详情」首轮 QA FAIL 的 1 项 P1 与 2 项 P2 已修复，复轮 PASS（无 P0/P1），自测 **103 项全绿**、页面 7 张 + Windows-MCP 18 张证据齐备，已提交并经用户抽检通过关闭；W2-04「只读主界面骨架」独立文档文件夹已建好，待用户确认，尚未开工。**
+> **当前状态（2026-12-26）：D1–D10、D-W2-01～08 已确认；W1「工程底座与数据契约」已完成（223 项自动测试）；W2-01「2D 地图与镜头」、W2-02「地图图层与只读夹具占位」、W2-03「点选与悬停只读详情」已通过独立复核与用户抽检并提交关闭；W2-04「只读主界面骨架」已确认并实现，首轮 QA FAIL 的 P1/P2 已修，`qa-w2-04` 复轮 PASS（无 P0/P1/P2 未处理项）；自测 W1 223 / W2-01 60 / W2-02 99 / W2-03 103 / W2-04 102 全绿，页面 12 张 + Windows-MCP 16 张证据齐备；待最终提交与用户抽检。**
 > 完整计划见 [`docs/00_本轮任务清单.md`](docs/00_本轮任务清单.md)；文档总索引见 [`docs/README.md`](docs/README.md)；W1 契约与验收见 [`docs/04_W1_工程与数据契约.md`](docs/04_W1_工程与数据契约.md)；W2 文档包见 [`docs/W2_2D灰盒地图与只读界面/README.md`](docs/W2_2D灰盒地图与只读界面/README.md)；决策留痕见 [`docs/决策记录/`](docs/决策记录/)。
 >
 > **开发前先查资料库**：`D:\AI做游戏\资料库\`（参考项目本体固定在 `E:\参考项目\`）。按工作包反查应读哪篇总结： [`01_按开发环节查询.md`](../../资料库/01_按开发环节查询.md)；台账：[`00_参考项目台账.md`](../../资料库/00_参考项目台账.md)。参考项目只借思路/反例，冲突时以本项目已确认文档为准。
@@ -23,24 +23,24 @@ N1 出口是「3 个游戏年可看、规则不崩、经济与官员确实在互
 
 | 目录 | 用途 | 当前状态（W1 后） |
 |---|---|---|
-| [`docs/`](docs/) | 任务清单、确认表、验收标准、命名约定、W1 契约、W2 文档包/步骤卡、决策记录 | 已写；W1、W2-01、W2-02、W2-03 验收结果已记录；W2-04 独立文档待确认 |
-| `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-03 地图点选/悬停/只读详情预览入口；W1 启动页归档在 `godot/scenes/w1_boot.tscn` |
+| [`docs/`](docs/) | 任务清单、确认表、验收标准、命名约定、W1 契约、W2 文档包/步骤卡、决策记录 | 已写；W1、W2-01、W2-02、W2-03 验收结果已记录；W2-04 已确认并完成实现/自测/证据/复轮 QA PASS，待提交与用户抽检 |
+| `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-04 GameShell 只读入口（默认地图页）；W2-03 独立预览保留在 `godot/scenes/map_preview.tscn`；W1 启动页归档在 `godot/scenes/w1_boot.tscn` |
 | [`data/`](data/) | `config/`、`schema/`、`fixtures/` | 配置 2 份、schema 15 份（W1 14 + W2 只读视图 1）、占位夹具 2 份（`w2_demo_view.json`、`w2_stress_view.json`） |
 | [`art/source/aseprite/`](art/source/aseprite/) | Aseprite 母版 `.aseprite`，由 MCP 读写 | 仍空；W2-01 的占位图是代码绘制的，不是正式素材；正式占位像素包留 W8 |
 | [`art/export/`](art/export/) | Godot 使用的导出 PNG/JSON（maps/sprites/ui/fx） | 仍空（占位） |
 | [`art/reference/`](art/reference/) | 风格参考、考订图、试稿（不入运行时） | 仍空 |
 | [`audio/sfx/`](audio/sfx/)、[`audio/bgm/`](audio/bgm/) | 占位提示音与后续音乐 | 仍空（N1 可不用音频） |
-| [`tests/`](tests/) | 自动测试、固定种子回放、验收输出 | W1 223 + W2-01 60 + W2-02 99 + W2-03 103；`tests/tools/` 含夹具生成脚本与 Windows-MCP 真实桌面取证脚本 |
+| [`tests/`](tests/) | 自动测试、固定种子回放、验收输出 | W1 223 + W2-01 60 + W2-02 99 + W2-03 103 + W2-04 102；`tests/tools/` 含夹具生成脚本与 Windows-MCP 真实桌面取证脚本（W2-01～04） |
 | [`tools/`](tools/) | 仅服务于 N1 的导入/校验工具 | 空（占位） |
 | `build/` | 构建输出（不纳入 Git） | 空 |
 
-## 怎么启动 / 怎么验证（当前入口是 W2-03 点选/悬停/只读详情预览）
+## 怎么启动 / 怎么验证（当前入口是 W2-04 只读主界面骨架，默认地图页）
 
 ```powershell
 $godot = 'D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
 $n1 = 'D:\AI做游戏\春秋战略游戏\N1_灰盒'
 
-# 1) 启动 W2-03 只读地图点选/悬停/详情预览（仍不是可玩 Demo；夹具数据）
+# 1) 启动 W2-04 只读主界面骨架（GameShell + 8 页，默认地图页；仍不是可玩 Demo；夹具数据）
 & $godot --path $n1
 
 # 2) W1 回归测试（预期：223 通过，0 失败；退出码 0）
@@ -55,14 +55,18 @@ $n1 = 'D:\AI做游戏\春秋战略游戏\N1_灰盒'
 # 5) W2-03 点选/悬停/详情测试（预期：103 通过，0 失败；退出码 0）
 & $godot --headless --path $n1 --script res://tests/run_w2_03_tests.gd
 
-# 6) 重新生成 W2-03 页面截图（非 headless；不改夹具源文件）
-& $godot --path $n1 --script res://tests/capture_w2_03.gd
+# 6) W2-04 GameShell/8 页/导航/错误态/只读诊断测试（预期：102 通过，0 失败；退出码 0）
+& $godot --headless --path $n1 --script res://tests/run_w2_04_tests.gd
 
-# 7) 若要重看归档的 W1 启动页（截图脚本；不影响当前入口）
-& $godot --path $n1 --script res://tests/capture_w1_boot.gd
+# 7) 重新生成 W2-04 页面截图（非 headless；不改夹具源文件）
+& $godot --path $n1 --script res://tests/capture_w2_04.gd
+
+# 8) 可选：W2-03 独立预览/归档 W1 启动页仍可单独打开或截图
+# & $godot --path $n1 --script res://tests/capture_w2_03.gd
+# & $godot --path $n1 --script res://tests/capture_w1_boot.gd
 ```
 
-W2-03 证据（25 张 PNG、测试统计、真实桌面 18 步、QA 两轮）见 [`W2-03 evidence/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-03_点选与悬停只读详情/evidence/README.md) 与 [`06_QA与验收记录.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-03_点选与悬停只读详情/06_QA与验收记录.md)。W2-02/W2-01 证据与任务结果保留在 W2 目录；W1 启动页证据仍在 [`docs/evidence/w1_boot.png`](docs/evidence/w1_boot.png)。N1 存档目录是 `user://n1_greybox/`（W1 起；W2 预览不读写游戏档），与 v0.2 的 `user://meow_chunqiu_save.json` 隔离。
+W2-04 证据（28 张 PNG = 12 张 1280×720 + 16 张 960×540、自测/真实桌面路径、QA 状态）见 [`W2-04 evidence/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/evidence/README.md) 与 [`06_QA与验收记录.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/06_QA与验收记录.md)。W2-03 证据（25 张 PNG、两轮 QA）与 W2-01/W2-02 证据保留在原 W2 目录；W1 启动页证据仍在 [`docs/evidence/w1_boot.png`](docs/evidence/w1_boot.png)。N1 存档目录是 `user://n1_greybox/`（W1 起；W2 只读壳不读写游戏档），与 v0.2 的 `user://meow_chunqiu_save.json` 隔离。
 
 ## 与 v0.2 原型的关系
 
@@ -73,11 +77,11 @@ W2-03 证据（25 张 PNG、测试统计、真实桌面 18 步、QA 两轮）见
 ## 版本与协作
 
 - 基线版本：`v0.2.0`（`main`）。
-- 当前开发分支：`n1-greybox`；W1 已单独提交（标签 `n1-w1`）；W2-01/W2-02/W2-03 已提交并经用户抽检关闭；W2-04 仅文档待确认；W2 总标签 `n1-w2` 只能在整个 W2 验收后打。
-- 工作包提交：一个包一个可回滚提交；W2-04 实现～W8 尚未开工，不自动推进。
+- 当前开发分支：`n1-greybox`；W1 已单独提交（标签 `n1-w1`）；W2-01/W2-02/W2-03 已提交并经用户抽检关闭；W2-04 已实现、自测与证据完成，复轮 QA PASS（未提交）；W2 总标签 `n1-w2` 只能在整个 W2 验收后打。
+- 工作包提交：一个包一个可回滚提交；W2-04 实现待最终提交，W2-05～W8 尚未开工，不自动推进。
 - 提交前看 [`docs/02_验收标准.md`](docs/02_验收标准.md)；命名看 [`docs/03_目录与命名约定.md`](docs/03_目录与命名约定.md)。
 - Aseprite MCP 已安装并实测（在仓库外工作区工具目录 + DSH bundle），W1 未生成任何正式素材。
 
 ## 下一步
 
-**停在 W2-04 文档待确认门：W2-03 已由用户抽检通过关闭；W2-04 只有独立文档文件夹，没有任何实现/测试/截图，等用户确认后才开工。** 未打 `n1-w2` 标签，未开始 W2-04 实现。请先读 [`docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/README.md) 与 [`01_W2-04待确认事项.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/01_W2-04待确认事项.md)；W2-03 历史结果看 [`steps/W2-03_点选与悬停只读详情/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-03_点选与悬停只读详情/README.md)。
+**停在 W2-04 最终提交/用户抽检前：W2-04 已实现、自测 102/0、证据齐备，`qa-w2-04` 复轮 PASS（无 P0/P1/P2 未处理项）；待最终提交与用户抽检，未验收。** 提交后停下等用户抽检；未打 `n1-w2` 标签，不自动开始 W2-05。请先读 [`docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/README.md) 与 [`evidence/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/evidence/README.md)。

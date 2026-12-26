@@ -299,7 +299,7 @@ func _test_preview_page() -> void:
 	print("-- preview page --")
 	if _normal.is_empty():
 		return
-	var scene: PackedScene = load("res://godot/main.tscn") as PackedScene
+	var scene: PackedScene = load("res://godot/scenes/map_preview.tscn") as PackedScene
 	var page: Node = scene.instantiate()
 	root.add_child(page)
 	await _frame()

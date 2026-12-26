@@ -531,7 +531,7 @@ func _test_map_view() -> void:
 
 func _test_page() -> void:
 	print("-- 只读详情页面 --")
-	var scene: PackedScene = load("res://godot/main.tscn") as PackedScene
+	var scene: PackedScene = load("res://godot/scenes/map_preview.tscn") as PackedScene
 	var page: Node = scene.instantiate()
 	root.add_child(page)
 	await _frame()

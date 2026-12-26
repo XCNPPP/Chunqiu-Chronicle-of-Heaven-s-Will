@@ -105,7 +105,7 @@ func _overlay_rect() -> Rect2:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(EVIDENCE))
-	_page = (load("res://godot/main.tscn") as PackedScene).instantiate()
+	_page = (load("res://godot/scenes/map_preview.tscn") as PackedScene).instantiate()
 	root.add_child(_page)
 	await _frames(5)
 	_map_view = _page.find_child("MapView", true, false)

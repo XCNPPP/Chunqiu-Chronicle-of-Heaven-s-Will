@@ -291,7 +291,7 @@ func _test_view_direct_input() -> void:
 
 func _test_preview_page_and_overlay() -> void:
 	# 真实输入路由：加载 W2-01 入口页，事件从 SceneTree/root 注入；验证叠层拦截与拖动/滚轮。
-	var scene: PackedScene = load("res://godot/main.tscn") as PackedScene
+	var scene: PackedScene = load("res://godot/scenes/map_preview.tscn") as PackedScene
 	var page: Control = scene.instantiate() as Control
 	root.add_child(page)
 	await _frame()
