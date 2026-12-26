@@ -44,12 +44,21 @@ var _tile_px: int = 32
 var _cols: int = 0
 var _rows: int = 0
 var _season_key: String = "spring"
+var _hover_id: String = ""
+var _selected_id: String = ""
+var _entity_by_id: Dictionary = {}
 
 
 func _init(view_data: Dictionary) -> void:
 	_data = view_data
 	_map = _data.get("map", {}) as Dictionary
 	_entities = _data.get("entities", []) as Array
+	_entity_by_id.clear()
+	for e in _entities:
+		if e is Dictionary:
+			var ent_id: String = str((e as Dictionary).get("id", ""))
+			if not ent_id.is_empty():
+				_entity_by_id[ent_id] = e as Dictionary
 	_tile_px = int(_map.get("tile_px", 32))
 	_cols = int(_map.get("cols", 0))
 	_rows = int(_map.get("rows", 0))
@@ -120,6 +129,49 @@ func set_layer_visible(layer_id: String, visible: bool) -> bool:
 func reset_layers() -> void:
 	for lid in _layers.keys():
 		_layers[lid] = true
+
+
+## W2-03：悬停/选中实体 id（空串清除）。只影响最上层反馈绘制，不改变图层/夹具。
+func set_hovered_entity(entity_id: String) -> void:
+	_hover_id = entity_id
+
+
+func get_hovered_entity_id() -> String:
+	return _hover_id
+
+
+func set_selected_entity(entity_id: String) -> void:
+	_selected_id = entity_id
+
+
+func get_selected_entity_id() -> String:
+	return _selected_id
+
+
+func get_feedback_info() -> Dictionary:
+	var hover_info: Dictionary = _feedback_state(_hover_id)
+	var select_info: Dictionary = _feedback_state(_selected_id)
+	return {
+		"hovered_entity_id": _hover_id,
+		"selected_entity_id": _selected_id,
+		"hovered_found": bool(hover_info.get("found", false)),
+		"selected_found": bool(select_info.get("found", false)),
+		"hovered_layer": str(hover_info.get("layer", "")),
+		"selected_layer": str(select_info.get("layer", "")),
+		"hovered_drawable": bool(hover_info.get("drawable", false)),
+		"selected_drawable": bool(select_info.get("drawable", false)),
+		"hovered_layer_hidden": bool(hover_info.get("found", false)) and not bool(hover_info.get("drawable", false)),
+		"selected_layer_hidden": bool(select_info.get("found", false)) and not bool(select_info.get("drawable", false)),
+	}
+
+
+func _feedback_state(entity_id: String) -> Dictionary:
+	if entity_id.is_empty() or not _entity_by_id.has(entity_id):
+		return {"found": false, "drawable": false, "layer": "", "entity": {}}
+	var ent: Dictionary = _entity_by_id[entity_id] as Dictionary
+	var lid: String = layer_of_entity(ent)
+	var drawable: bool = bool(_layers.get(lid, false))
+	return {"found": true, "drawable": drawable, "layer": lid, "entity": ent}
 
 
 func hidden_layers() -> Array[String]:
@@ -218,6 +270,39 @@ func render(canvas: CanvasItem, camera, font: Font = null) -> void:
 				_draw_markers_for_layer(canvas, camera, lid, viewport)
 	if bool(_layers.get("labels", true)):
 		_draw_labels(canvas, camera, font, viewport)
+	# W2-03：反馈层画在所有数据层（含 labels）之上，不改变 11 层顺序。
+	_draw_feedback(canvas, camera, viewport)
+
+
+func _draw_feedback(canvas: CanvasItem, camera, viewport: Vector2) -> void:
+	var s: float = float(camera.zoom_level)
+	if not _selected_id.is_empty():
+		var sel_info: Dictionary = _feedback_state(_selected_id)
+		if bool(sel_info.get("drawable", false)):
+			_draw_feedback_entity(canvas, camera, viewport, sel_info["entity"] as Dictionary, s, true)
+	if not _hover_id.is_empty() and _hover_id != _selected_id:
+		var hov_info: Dictionary = _feedback_state(_hover_id)
+		if bool(hov_info.get("drawable", false)):
+			_draw_feedback_entity(canvas, camera, viewport, hov_info["entity"] as Dictionary, s, false)
+
+
+func _draw_feedback_entity(canvas: CanvasItem, camera, viewport: Vector2, ent: Dictionary, s: float, selected: bool) -> void:
+	var p: Vector2 = _tile_center_screen(camera, int(ent.get("grid_x", 0)), int(ent.get("grid_y", 0)))
+	if p.x < -40.0 * s or p.y < -40.0 * s or p.x > viewport.x + 40.0 * s or p.y > viewport.y + 40.0 * s:
+		return
+	if selected:
+		# 选中：金色强描边 + 底光 + 外圈细线，确保压在 labels 上仍清晰。
+		canvas.draw_circle(p, 16.5 * s, Color(0.86, 0.70, 0.40, 0.18))
+		canvas.draw_arc(p, 16.0 * s, 0.0, TAU, 48, Color("#f1c56d"), maxf(2.2, 2.6 * s), true)
+		canvas.draw_arc(p, 19.0 * s, 0.0, TAU, 48, Color(0.95, 0.80, 0.48, 0.50), maxf(1.0, 1.2 * s), true)
+		for i in range(4):
+			var a: float = PI * 0.5 * float(i) + PI * 0.25
+			var d: Vector2 = Vector2(cos(a), sin(a))
+			canvas.draw_line(p + d * 20.0 * s, p + d * 23.0 * s, Color("#f6d18a"), maxf(1.6, 2.0 * s), true)
+	else:
+		# 悬停：较细的浅色描边/底光，弱于选中。
+		canvas.draw_circle(p, 14.0 * s, Color(0.78, 0.89, 0.95, 0.11))
+		canvas.draw_arc(p, 13.8 * s, 0.0, TAU, 36, Color("#d6ebf2"), maxf(1.3, 1.7 * s), true)
 
 
 func _tile_ranges(camera) -> Dictionary:

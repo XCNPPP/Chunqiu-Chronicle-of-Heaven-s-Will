@@ -179,6 +179,16 @@ func snapshot_state() -> Dictionary:
 	}
 
 
+## 拾取器/只读查询用的纯数据快照：包含换算式所需的视口/世界尺寸，不包含任何可写状态。
+func pick_view_snapshot() -> Dictionary:
+	return {
+		"center_world_px": center_world_px,
+		"zoom_level": zoom_level,
+		"viewport_size_px": viewport_size_px,
+		"world_size_px": world_size_px,
+	}
+
+
 ## 恢复 UI 相机状态；非法输入返回 false 且不改变当前状态。
 ## 恢复后会按当前视口/世界尺寸重新夹紧。
 func restore_state(snapshot: Dictionary) -> bool:
