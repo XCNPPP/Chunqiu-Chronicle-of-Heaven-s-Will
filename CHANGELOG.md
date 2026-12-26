@@ -4,6 +4,8 @@
 
 ## [n1-w2-03] — 2026-12-26 — W2-03 点选/悬停/只读详情：QA 复轮 PASS，已提交，待用户抽检
 
+- 实现与证据提交：**`249a743`** — `W2-03: add map picking, hover and read-only detail`（48 files，`n1-greybox`；本文件后续仅补记提交哈希）。
+
 - 新增纯逻辑 `godot/scripts/ui/map/map_picker.gd`：只读视图命中，固定层序优先级、12px 世界半径、同层最近/绘制索引平局、仅可见层、无输入修改。
 - `map_camera.gd` 增加 `pick_view_snapshot()`；`map_layer_renderer.gd` 增加选中金色四角框/底部光晕与悬停较轻描边，绘制在所有层之上、按所在层隐藏而收起；`map_view.gd` 接入悬停/选中状态机、点击≤4px/拖动阈值、空白/Esc/清除、切夹具清空、隐藏保留选择与恢复；保留 W2-01 相机/输入与 W2-02 图层开关。
 - `map_preview_screen.gd` 升级为 W2-03 预览：左上只读详情卡（标题/类别/所属/锚点/rows/recent/占位来源与声明/隐藏层提示/清除按钮）、跟随光标的 entity tooltip（避让图例与详情卡，均无安全位时隐藏）、状态栏与焦点；新增/调整部分均为只读，无治理入口、无存档/网络/规则写入。
