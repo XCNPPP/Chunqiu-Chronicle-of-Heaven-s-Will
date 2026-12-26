@@ -1,0 +1,1538 @@
+{
+  "evidence_id": "w3_01_initial_population_labor",
+  "schema_version": 1,
+  "step": "W3-01",
+  "generated_on": "2026-12-26",
+  "generated_by": "tests/capture_w3_01_evidence.gd via real EconomyLoader/EconomySession.create(seed=42) and preview_labor; no hand-authored values",
+  "tables": {
+    "table_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+    "population_params_path": "data/w3/w3_population_params.json",
+    "regions_path": "data/w3/w3_regions.json",
+    "params_schema": "data/schema/w3_population_params.schema.json",
+    "regions_schema": "data/schema/w3_regions.schema.json"
+  },
+  "four_nation_full_table": {
+    "region_count": 8,
+    "population_total": 38486,
+    "by_nation": {
+      "QIN": {
+        "nation_id": "QIN",
+        "region_count": 2,
+        "population_total": 9648,
+        "regions": [
+          {
+            "id": "qin_qixi",
+            "name": "岐西",
+            "cohort_count": 8,
+            "population_total": 5403,
+            "population_regular": 5178,
+            "population_hidden": 180,
+            "population_refugee": 45
+          },
+          {
+            "id": "qin_weibei",
+            "name": "渭北",
+            "cohort_count": 8,
+            "population_total": 4245,
+            "population_regular": 4067,
+            "population_hidden": 140,
+            "population_refugee": 38
+          }
+        ]
+      },
+      "JIN": {
+        "nation_id": "JIN",
+        "region_count": 2,
+        "population_total": 10331,
+        "regions": [
+          {
+            "id": "jin_fenghui",
+            "name": "汾浍",
+            "cohort_count": 8,
+            "population_total": 5775,
+            "population_regular": 5520,
+            "population_hidden": 200,
+            "population_refugee": 55
+          },
+          {
+            "id": "jin_jinbeiyuan",
+            "name": "晋北原",
+            "cohort_count": 8,
+            "population_total": 4556,
+            "population_regular": 4358,
+            "population_hidden": 150,
+            "population_refugee": 48
+          }
+        ]
+      },
+      "QI": {
+        "nation_id": "QI",
+        "region_count": 2,
+        "population_total": 9431,
+        "regions": [
+          {
+            "id": "qi_haibin",
+            "name": "海滨",
+            "cohort_count": 8,
+            "population_total": 4093,
+            "population_regular": 3931,
+            "population_hidden": 120,
+            "population_refugee": 42
+          },
+          {
+            "id": "qi_linzi",
+            "name": "临淄",
+            "cohort_count": 8,
+            "population_total": 5338,
+            "population_regular": 5130,
+            "population_hidden": 170,
+            "population_refugee": 38
+          }
+        ]
+      },
+      "CHU": {
+        "nation_id": "CHU",
+        "region_count": 2,
+        "population_total": 9076,
+        "regions": [
+          {
+            "id": "chu_jianghan",
+            "name": "江汉",
+            "cohort_count": 8,
+            "population_total": 5310,
+            "population_regular": 5065,
+            "population_hidden": 180,
+            "population_refugee": 65
+          },
+          {
+            "id": "chu_yunmeng",
+            "name": "云梦",
+            "cohort_count": 8,
+            "population_total": 3766,
+            "population_regular": 3576,
+            "population_hidden": 130,
+            "population_refugee": 60
+          }
+        ]
+      }
+    }
+  },
+  "sessions_seed_42": {
+    "QIN": {
+      "nation_id": "QIN",
+      "active_nation_id": "QIN",
+      "active_region_ids": [
+        "qin_qixi",
+        "qin_weibei"
+      ],
+      "active_region_count": 2,
+      "population_total_active": 9648,
+      "full_nation_table_population": 9648,
+      "w1_rules_keys": 9,
+      "w1_schema_version": 1,
+      "w3_schema_version": 1,
+      "w3_table_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+      "regions": [
+        {
+          "id": "qin_qixi",
+          "name": "岐西",
+          "nation_id": "QIN",
+          "cohort_count": 8,
+          "population_total": 5403,
+          "population_regular": 5178,
+          "population_hidden": 180,
+          "population_refugee": 45,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 72,
+              "male_total": 184,
+              "female_total": 176,
+              "total": 360,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 209,
+              "age_16_59": 139,
+              "age_60_plus": 12
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 53,
+              "male_total": 136,
+              "female_total": 129,
+              "total": 265,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 154,
+              "age_16_59": 103,
+              "age_60_plus": 8
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 36,
+              "male_total": 92,
+              "female_total": 88,
+              "total": 180,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 104,
+              "age_16_59": 70,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 860,
+              "male_total": 2193,
+              "female_total": 2107,
+              "total": 4300,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 2472,
+              "age_16_59": 1686,
+              "age_60_plus": 142
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 27,
+              "male_total": 69,
+              "female_total": 66,
+              "total": 135,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 79,
+              "age_16_59": 52,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 10,
+              "male_total": 24,
+              "female_total": 22,
+              "total": 46,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 34,
+              "age_16_59": 10,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 9,
+              "male_total": 23,
+              "female_total": 22,
+              "total": 45,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 34,
+              "age_16_59": 9,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 15,
+              "male_total": 37,
+              "female_total": 35,
+              "total": 72,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 43,
+              "age_16_59": 27,
+              "age_60_plus": 2
+            }
+          ]
+        },
+        {
+          "id": "qin_weibei",
+          "name": "渭北",
+          "nation_id": "QIN",
+          "cohort_count": 8,
+          "population_total": 4245,
+          "population_regular": 4067,
+          "population_hidden": 140,
+          "population_refugee": 38,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 54,
+              "male_total": 138,
+              "female_total": 132,
+              "total": 270,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 155,
+              "age_16_59": 106,
+              "age_60_plus": 9
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 41,
+              "male_total": 105,
+              "female_total": 100,
+              "total": 205,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 118,
+              "age_16_59": 81,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 28,
+              "male_total": 72,
+              "female_total": 68,
+              "total": 140,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 83,
+              "age_16_59": 53,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 680,
+              "male_total": 1734,
+              "female_total": 1666,
+              "total": 3400,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 1955,
+              "age_16_59": 1333,
+              "age_60_plus": 112
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 21,
+              "male_total": 54,
+              "female_total": 51,
+              "total": 105,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 60,
+              "age_16_59": 41,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 7,
+              "male_total": 18,
+              "female_total": 17,
+              "total": 35,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 32,
+              "age_16_59": 1,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 8,
+              "male_total": 20,
+              "female_total": 18,
+              "total": 38,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 32,
+              "age_16_59": 4,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 11,
+              "male_total": 27,
+              "female_total": 25,
+              "total": 52,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 36,
+              "age_16_59": 14,
+              "age_60_plus": 2
+            }
+          ]
+        }
+      ],
+      "initial_labor_by_region": {
+        "qin_qixi": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 53406,
+          "available_days": 48065,
+          "allocated_by_use": {
+            "domestic": 4806,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 43259,
+          "non_agri_placeholder_days": {
+            "crafts": 160,
+            "merchants": 65,
+            "shi": 28,
+            "officials": 48,
+            "military": 130
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        },
+        "qin_weibei": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 42098,
+          "available_days": 37888,
+          "allocated_by_use": {
+            "domestic": 3788,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 34100,
+          "non_agri_placeholder_days": {
+            "crafts": 160,
+            "merchants": 65,
+            "shi": 28,
+            "officials": 48,
+            "military": 130
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        }
+      },
+      "cross_nation_preview_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "JIN": {
+      "nation_id": "JIN",
+      "active_nation_id": "JIN",
+      "active_region_ids": [
+        "jin_fenghui",
+        "jin_jinbeiyuan"
+      ],
+      "active_region_count": 2,
+      "population_total_active": 10331,
+      "full_nation_table_population": 10331,
+      "w1_rules_keys": 9,
+      "w1_schema_version": 1,
+      "w3_schema_version": 1,
+      "w3_table_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+      "regions": [
+        {
+          "id": "jin_fenghui",
+          "name": "汾浍",
+          "nation_id": "JIN",
+          "cohort_count": 8,
+          "population_total": 5775,
+          "population_regular": 5520,
+          "population_hidden": 200,
+          "population_refugee": 55,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 78,
+              "male_total": 199,
+              "female_total": 191,
+              "total": 390,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 225,
+              "age_16_59": 152,
+              "age_60_plus": 13
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 62,
+              "male_total": 159,
+              "female_total": 151,
+              "total": 310,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 179,
+              "age_16_59": 121,
+              "age_60_plus": 10
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 40,
+              "male_total": 102,
+              "female_total": 98,
+              "total": 200,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 116,
+              "age_16_59": 78,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 900,
+              "male_total": 2295,
+              "female_total": 2205,
+              "total": 4500,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 2591,
+              "age_16_59": 1760,
+              "age_60_plus": 149
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 36,
+              "male_total": 92,
+              "female_total": 88,
+              "total": 180,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 104,
+              "age_16_59": 70,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 11,
+              "male_total": 29,
+              "female_total": 26,
+              "total": 55,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 37,
+              "age_16_59": 16,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 11,
+              "male_total": 29,
+              "female_total": 26,
+              "total": 55,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 37,
+              "age_16_59": 16,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 17,
+              "male_total": 44,
+              "female_total": 41,
+              "total": 85,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 50,
+              "age_16_59": 32,
+              "age_60_plus": 3
+            }
+          ]
+        },
+        {
+          "id": "jin_jinbeiyuan",
+          "name": "晋北原",
+          "nation_id": "JIN",
+          "cohort_count": 8,
+          "population_total": 4556,
+          "population_regular": 4358,
+          "population_hidden": 150,
+          "population_refugee": 48,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 60,
+              "male_total": 153,
+              "female_total": 147,
+              "total": 300,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 173,
+              "age_16_59": 117,
+              "age_60_plus": 10
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 46,
+              "male_total": 118,
+              "female_total": 112,
+              "total": 230,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 134,
+              "age_16_59": 88,
+              "age_60_plus": 8
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 30,
+              "male_total": 77,
+              "female_total": 73,
+              "total": 150,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 89,
+              "age_16_59": 56,
+              "age_60_plus": 5
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 720,
+              "male_total": 1836,
+              "female_total": 1764,
+              "total": 3600,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 2071,
+              "age_16_59": 1410,
+              "age_60_plus": 119
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 24,
+              "male_total": 62,
+              "female_total": 58,
+              "total": 120,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 70,
+              "age_16_59": 46,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 8,
+              "male_total": 21,
+              "female_total": 19,
+              "total": 40,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 32,
+              "age_16_59": 6,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 10,
+              "male_total": 25,
+              "female_total": 23,
+              "total": 48,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 35,
+              "age_16_59": 11,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 14,
+              "male_total": 35,
+              "female_total": 33,
+              "total": 68,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 42,
+              "age_16_59": 24,
+              "age_60_plus": 2
+            }
+          ]
+        }
+      ],
+      "initial_labor_by_region": {
+        "jin_fenghui": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 55962,
+          "available_days": 50365,
+          "allocated_by_use": {
+            "domestic": 5036,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 45329,
+          "non_agri_placeholder_days": {
+            "crafts": 150,
+            "merchants": 75,
+            "shi": 32,
+            "officials": 52,
+            "military": 140
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        },
+        "jin_jinbeiyuan": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 44668,
+          "available_days": 40201,
+          "allocated_by_use": {
+            "domestic": 4020,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 36181,
+          "non_agri_placeholder_days": {
+            "crafts": 150,
+            "merchants": 75,
+            "shi": 32,
+            "officials": 52,
+            "military": 140
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        }
+      },
+      "cross_nation_preview_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "QI": {
+      "nation_id": "QI",
+      "active_nation_id": "QI",
+      "active_region_ids": [
+        "qi_haibin",
+        "qi_linzi"
+      ],
+      "active_region_count": 2,
+      "population_total_active": 9431,
+      "full_nation_table_population": 9431,
+      "w1_rules_keys": 9,
+      "w1_schema_version": 1,
+      "w3_schema_version": 1,
+      "w3_table_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+      "regions": [
+        {
+          "id": "qi_haibin",
+          "name": "海滨",
+          "nation_id": "QI",
+          "cohort_count": 8,
+          "population_total": 4093,
+          "population_regular": 3931,
+          "population_hidden": 120,
+          "population_refugee": 42,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 45,
+              "male_total": 115,
+              "female_total": 110,
+              "total": 225,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 130,
+              "age_16_59": 87,
+              "age_60_plus": 8
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 36,
+              "male_total": 92,
+              "female_total": 88,
+              "total": 180,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 104,
+              "age_16_59": 70,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 24,
+              "male_total": 62,
+              "female_total": 58,
+              "total": 120,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 70,
+              "age_16_59": 46,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 660,
+              "male_total": 1683,
+              "female_total": 1617,
+              "total": 3300,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 1899,
+              "age_16_59": 1292,
+              "age_60_plus": 109
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 27,
+              "male_total": 69,
+              "female_total": 66,
+              "total": 135,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 79,
+              "age_16_59": 52,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 7,
+              "male_total": 18,
+              "female_total": 17,
+              "total": 35,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 32,
+              "age_16_59": 1,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 9,
+              "male_total": 22,
+              "female_total": 20,
+              "total": 42,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 33,
+              "age_16_59": 7,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 12,
+              "male_total": 29,
+              "female_total": 27,
+              "total": 56,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 37,
+              "age_16_59": 17,
+              "age_60_plus": 2
+            }
+          ]
+        },
+        {
+          "id": "qi_linzi",
+          "name": "临淄",
+          "nation_id": "QI",
+          "cohort_count": 8,
+          "population_total": 5338,
+          "population_regular": 5130,
+          "population_hidden": 170,
+          "population_refugee": 38,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 58,
+              "male_total": 148,
+              "female_total": 142,
+              "total": 290,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 166,
+              "age_16_59": 114,
+              "age_60_plus": 10
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 86,
+              "male_total": 220,
+              "female_total": 210,
+              "total": 430,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 247,
+              "age_16_59": 169,
+              "age_60_plus": 14
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 34,
+              "male_total": 87,
+              "female_total": 83,
+              "total": 170,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 98,
+              "age_16_59": 66,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 800,
+              "male_total": 2040,
+              "female_total": 1960,
+              "total": 4000,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 2303,
+              "age_16_59": 1565,
+              "age_60_plus": 132
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 50,
+              "male_total": 128,
+              "female_total": 122,
+              "total": 250,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 146,
+              "age_16_59": 96,
+              "age_60_plus": 8
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 12,
+              "male_total": 31,
+              "female_total": 29,
+              "total": 60,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 39,
+              "age_16_59": 19,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 8,
+              "male_total": 20,
+              "female_total": 18,
+              "total": 38,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 32,
+              "age_16_59": 4,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 20,
+              "male_total": 51,
+              "female_total": 49,
+              "total": 100,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 57,
+              "age_16_59": 39,
+              "age_60_plus": 4
+            }
+          ]
+        }
+      ],
+      "initial_labor_by_region": {
+        "qi_haibin": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 40358,
+          "available_days": 36322,
+          "allocated_by_use": {
+            "domestic": 3632,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 32690,
+          "non_agri_placeholder_days": {
+            "crafts": 230,
+            "merchants": 130,
+            "shi": 44,
+            "officials": 62,
+            "military": 105
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        },
+        "qi_linzi": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 49140,
+          "available_days": 44226,
+          "allocated_by_use": {
+            "domestic": 4422,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 39804,
+          "non_agri_placeholder_days": {
+            "crafts": 230,
+            "merchants": 130,
+            "shi": 44,
+            "officials": 62,
+            "military": 105
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        }
+      },
+      "cross_nation_preview_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "CHU": {
+      "nation_id": "CHU",
+      "active_nation_id": "CHU",
+      "active_region_ids": [
+        "chu_jianghan",
+        "chu_yunmeng"
+      ],
+      "active_region_count": 2,
+      "population_total_active": 9076,
+      "full_nation_table_population": 9076,
+      "w1_rules_keys": 9,
+      "w1_schema_version": 1,
+      "w3_schema_version": 1,
+      "w3_table_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+      "regions": [
+        {
+          "id": "chu_jianghan",
+          "name": "江汉",
+          "nation_id": "CHU",
+          "cohort_count": 8,
+          "population_total": 5310,
+          "population_regular": 5065,
+          "population_hidden": 180,
+          "population_refugee": 65,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 66,
+              "male_total": 169,
+              "female_total": 161,
+              "total": 330,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 191,
+              "age_16_59": 128,
+              "age_60_plus": 11
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 54,
+              "male_total": 138,
+              "female_total": 132,
+              "total": 270,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 155,
+              "age_16_59": 106,
+              "age_60_plus": 9
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 36,
+              "male_total": 92,
+              "female_total": 88,
+              "total": 180,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 104,
+              "age_16_59": 70,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 840,
+              "male_total": 2142,
+              "female_total": 2058,
+              "total": 4200,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 2417,
+              "age_16_59": 1644,
+              "age_60_plus": 139
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 30,
+              "male_total": 77,
+              "female_total": 73,
+              "total": 150,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 89,
+              "age_16_59": 56,
+              "age_60_plus": 5
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 9,
+              "male_total": 23,
+              "female_total": 22,
+              "total": 45,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 34,
+              "age_16_59": 9,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 13,
+              "male_total": 34,
+              "female_total": 31,
+              "total": 65,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 41,
+              "age_16_59": 22,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 14,
+              "male_total": 36,
+              "female_total": 34,
+              "total": 70,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 42,
+              "age_16_59": 26,
+              "age_60_plus": 2
+            }
+          ]
+        },
+        {
+          "id": "chu_yunmeng",
+          "name": "云梦",
+          "nation_id": "CHU",
+          "cohort_count": 8,
+          "population_total": 3766,
+          "population_regular": 3576,
+          "population_hidden": 130,
+          "population_refugee": 60,
+          "cohorts": [
+            {
+              "class_id": "bonded",
+              "status": "regular",
+              "households": 48,
+              "male_total": 123,
+              "female_total": 117,
+              "total": 240,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 140,
+              "age_16_59": 92,
+              "age_60_plus": 8
+            },
+            {
+              "class_id": "crafts",
+              "status": "regular",
+              "households": 34,
+              "male_total": 87,
+              "female_total": 83,
+              "total": 170,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 98,
+              "age_16_59": 66,
+              "age_60_plus": 6
+            },
+            {
+              "class_id": "farmers",
+              "status": "hidden",
+              "households": 26,
+              "male_total": 67,
+              "female_total": 63,
+              "total": 130,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 77,
+              "age_16_59": 49,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "farmers",
+              "status": "regular",
+              "households": 600,
+              "male_total": 1530,
+              "female_total": 1470,
+              "total": 3000,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 1726,
+              "age_16_59": 1174,
+              "age_60_plus": 100
+            },
+            {
+              "class_id": "merchants",
+              "status": "regular",
+              "households": 18,
+              "male_total": 46,
+              "female_total": 44,
+              "total": 90,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 52,
+              "age_16_59": 34,
+              "age_60_plus": 4
+            },
+            {
+              "class_id": "officials",
+              "status": "regular",
+              "households": 6,
+              "male_total": 16,
+              "female_total": 14,
+              "total": 30,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 28,
+              "age_16_59": 0,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "refugees",
+              "status": "refugee",
+              "households": 12,
+              "male_total": 31,
+              "female_total": 29,
+              "total": 60,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 39,
+              "age_16_59": 19,
+              "age_60_plus": 2
+            },
+            {
+              "class_id": "shi",
+              "status": "regular",
+              "households": 10,
+              "male_total": 24,
+              "female_total": 22,
+              "total": 46,
+              "male_age_buckets": 61,
+              "female_age_buckets": 61,
+              "under_16": 34,
+              "age_16_59": 10,
+              "age_60_plus": 2
+            }
+          ]
+        }
+      ],
+      "initial_labor_by_region": {
+        "chu_jianghan": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 51869,
+          "available_days": 46682,
+          "allocated_by_use": {
+            "domestic": 4668,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 42014,
+          "non_agri_placeholder_days": {
+            "crafts": 180,
+            "merchants": 90,
+            "shi": 34,
+            "officials": 48,
+            "military": 120
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        },
+        "chu_yunmeng": {
+          "ok": true,
+          "year": -770,
+          "month": 1,
+          "raw_days": 37085,
+          "available_days": 33376,
+          "allocated_by_use": {
+            "domestic": 3337,
+            "farm_core": 0,
+            "water_corvee": 0,
+            "pasture_herding": 0,
+            "farm_fertility": 0,
+            "water_construction": 0
+          },
+          "remaining_days": 30039,
+          "non_agri_placeholder_days": {
+            "crafts": 180,
+            "merchants": 90,
+            "shi": 34,
+            "officials": 48,
+            "military": 120
+          },
+          "demand_count": 0,
+          "demand_uses_in_order": []
+        }
+      },
+      "cross_nation_preview_code": "CROSS_NATION_FORBIDDEN"
+    }
+  },
+  "boundary_note": "每会话 EconomyState 仅含 active_nation_id 的两地区；full_nation_table_population 仅来自全表静态摘要，不进入任何单会话状态。",
+  "behavior_evidence": {
+    "three_year_replay_seed42_qin": {
+      "ok": true,
+      "seed": 42,
+      "years": [
+        {
+          "year_index": 1,
+          "days_run": 360,
+          "years_finished": 1,
+          "clock_after": {
+            "start_year": -770,
+            "end_year": -768,
+            "year": -769,
+            "month": 1,
+            "day": 1,
+            "days_elapsed": 360,
+            "finished": false
+          },
+          "population_total_active": 9811,
+          "labor_by_region": {
+            "qin_qixi": {
+              "year": -770,
+              "month": 12,
+              "raw_days": 53406,
+              "available_days": 48065,
+              "remaining_days": 43259
+            },
+            "qin_weibei": {
+              "year": -770,
+              "month": 12,
+              "raw_days": 42098,
+              "available_days": 37888,
+              "remaining_days": 34100
+            }
+          },
+          "ledger_fact_counts": {
+            "birth": 21,
+            "death": 30,
+            "age_move": 1234
+          },
+          "ledger_size": 1285,
+          "snapshot_sha256": "bf1de046524e41e7207407718a7b0034ab357ed27524ea2484b00d938827e284"
+        },
+        {
+          "year_index": 2,
+          "days_run": 360,
+          "years_finished": 1,
+          "clock_after": {
+            "start_year": -770,
+            "end_year": -768,
+            "year": -768,
+            "month": 1,
+            "day": 1,
+            "days_elapsed": 720,
+            "finished": false
+          },
+          "population_total_active": 9940,
+          "labor_by_region": {
+            "qin_qixi": {
+              "year": -769,
+              "month": 12,
+              "raw_days": 55773,
+              "available_days": 50195,
+              "remaining_days": 45176
+            },
+            "qin_weibei": {
+              "year": -769,
+              "month": 12,
+              "raw_days": 43985,
+              "available_days": 39586,
+              "remaining_days": 35628
+            }
+          },
+          "ledger_fact_counts": {
+            "birth": 45,
+            "death": 127,
+            "age_move": 2485
+          },
+          "ledger_size": 2657,
+          "snapshot_sha256": "64e92c62047906fe20e0f4b7d572b243a1f041211dbda15a51252b113515826c"
+        },
+        {
+          "year_index": 3,
+          "days_run": 360,
+          "years_finished": 1,
+          "clock_after": {
+            "start_year": -770,
+            "end_year": -768,
+            "year": -767,
+            "month": 1,
+            "day": 1,
+            "days_elapsed": 1080,
+            "finished": true
+          },
+          "population_total_active": 10010,
+          "labor_by_region": {
+            "qin_qixi": {
+              "year": -768,
+              "month": 12,
+              "raw_days": 57124,
+              "available_days": 51411,
+              "remaining_days": 46270
+            },
+            "qin_weibei": {
+              "year": -768,
+              "month": 12,
+              "raw_days": 45768,
+              "available_days": 41191,
+              "remaining_days": 37072
+            }
+          },
+          "ledger_fact_counts": {
+            "birth": 70,
+            "death": 307,
+            "age_move": 3756
+          },
+          "ledger_size": 4133,
+          "snapshot_sha256": "be4369f90259183826869884b50a7c6165cf69aeef1f5e6a3027e1aeccb6694e"
+        }
+      ],
+      "final_snapshot_sha256": "be4369f90259183826869884b50a7c6165cf69aeef1f5e6a3027e1aeccb6694e"
+    },
+    "same_seed_repeat_identical_yearly_hashes": true,
+    "legal_shortage": {
+      "request": {
+        "kind": "labor_allocate",
+        "region_id": "qin_qixi",
+        "demands": [
+          {
+            "demander": "沟洫",
+            "use": "water_corvee",
+            "priority": 2,
+            "days_needed": 50000
+          }
+        ]
+      },
+      "ok": true,
+      "code": "OK",
+      "fact": {
+        "fact_id": 1,
+        "kind": "labor_allocation",
+        "date": {
+          "year": -770,
+          "month": 1,
+          "day": 1
+        },
+        "region_id": "qin_qixi",
+        "request_id": 1,
+        "use": "water_corvee",
+        "demander": "沟洫",
+        "plot_id": "",
+        "asset_id": "",
+        "priority": 2,
+        "days_needed": 50000,
+        "days_allocated": 43259,
+        "shortfall": 6741
+      },
+      "state_changed": true,
+      "remaining_days_after": 0
+    },
+    "invalid_transaction_rollback": {
+      "request": {
+        "kind": "labor_allocate",
+        "region_id": "qin_qixi",
+        "demands": [
+          {
+            "demander": "合法的前项",
+            "use": "farm_core",
+            "priority": 1,
+            "days_needed": 100
+          },
+          {
+            "demander": "非法的后项",
+            "use": "farm_core",
+            "priority": 2,
+            "days_needed": 10
+          }
+        ]
+      },
+      "ok": false,
+      "code": "INVALID_PRIORITY",
+      "message": "use=farm_core 不允许优先级 2（允许 [1, 3]）",
+      "snapshot_unchanged": true,
+      "snapshot_before_sha256": "29d0acf400da28e3d59cd5aca1af0c4f5f4b60eb6d66224affb93894efa4bb28",
+      "snapshot_after_sha256": "29d0acf400da28e3d59cd5aca1af0c4f5f4b60eb6d66224affb93894efa4bb28",
+      "next_valid_request_id": 1
+    },
+    "direct_core_invalid_atomic": {
+      "ok": false,
+      "code": "INVALID_PRIORITY",
+      "core_snapshot_unchanged": true,
+      "next_request_id_after": 1,
+      "next_fact_id_after": 1
+    },
+    "snapshot_forged_labor_rejected": {
+      "ok": false,
+      "error": "W3 economy 快照无效：state.regions.qin_qixi labor_month.raw_days=63406 与同月 ledger 逆推出的月初人口 raw=53406 不符",
+      "original_session_unchanged": true
+    },
+    "clone_independence": {
+      "clone_ok": true,
+      "clone_action_ok": true,
+      "original_unchanged_after_clone_action": true,
+      "original_action_ok": true,
+      "previous_clone_snapshot_identical_after_original_action": true
+    }
+  }
+}

@@ -1,0 +1,277 @@
+extends RefCounted
+## W3-01 会话门面：未改动的 W1 RulesCore + TickEngine 与 W3 EconomyCore 的组合，唯一经济写入口。
+## W3Snapshot = {w3_schema_version:1, rules:<W1 v1 九键原样>, economy:<W3 economy snapshot v1>}。
+## 事务/日推进两半配对回滚：TickEngine 回滚 W1；本门面在失败时回滚经济半。
+
+const RulesCore = preload("res://godot/scripts/core/rules_core.gd")
+const TickEngine = preload("res://godot/scripts/core/tick_engine.gd")
+const EconomyCore = preload("res://godot/scripts/economy/economy_core.gd")
+const EconomyLoader = preload("res://godot/scripts/economy/economy_loader.gd")
+const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
+
+const SNAPSHOT_VERSION := 1
+const SNAPSHOT_KEYS := ["w3_schema_version", "rules", "economy"]
+const W3_STAGES := ["production", "consumption", "disaster", "settlement"]
+
+var _rules: RefCounted = null
+var _tick: RefCounted = null
+var _core: RefCounted = null
+var _tables: Dictionary = {}
+var _raw_registry: Dictionary = {}
+var _clock_config: Dictionary = {}
+var _nation_id: String = ""
+var _inject_settlement_failure_once: bool = false
+
+
+static func _fail(error: String) -> Dictionary:
+	return {"ok": false, "error": error}
+
+
+func _setup(rules: RefCounted, core: RefCounted, raw_registry: Dictionary, tables: Dictionary, initial_args: Dictionary) -> Dictionary:
+	_rules = rules
+	_core = core
+	_raw_registry = raw_registry.duplicate(true)
+	_tables = tables
+	_clock_config = {"start_year": int(rules.clock_snapshot()["start_year"]), "end_year": int(rules.clock_snapshot()["end_year"])}
+	_nation_id = str(rules.nation_id())
+	_inject_settlement_failure_once = bool(initial_args.get("inject_settlement_failure", false))
+	_tick = TickEngine.new(_rules)
+	var reg_prod: Dictionary = _tick.register_stage("production", Callable(self, "_stage_production"))
+	if not bool(reg_prod.get("ok", false)):
+		return _fail(str(reg_prod.get("error", "注册 production 失败")))
+	var reg_cons: Dictionary = _tick.register_stage("consumption", Callable(self, "_stage_consumption"))
+	if not bool(reg_cons.get("ok", false)):
+		return _fail(str(reg_cons.get("error", "注册 consumption 失败")))
+	var reg_dis: Dictionary = _tick.register_stage("disaster", Callable(self, "_stage_disaster"))
+	if not bool(reg_dis.get("ok", false)):
+		return _fail(str(reg_dis.get("error", "注册 disaster 失败")))
+	var reg_set: Dictionary = _tick.register_stage("settlement", Callable(self, "_stage_settlement"))
+	if not bool(reg_set.get("ok", false)):
+		return _fail(str(reg_set.get("error", "注册 settlement 失败")))
+	return {"ok": true, "error": ""}
+
+
+static func create(seed_value: Variant, clock_config: Dictionary, raw_registry: Dictionary, nation_id: String, w3_tables: Dictionary, initial_args: Dictionary = {}) -> Dictionary:
+	if typeof(clock_config) != TYPE_DICTIONARY or typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables) != TYPE_DICTIONARY:
+		return _fail("clock_config/raw_registry/w3_tables 必须为字典")
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(nation_id):
+		return _fail("未知国家：%s" % str(nation_id))
+	if typeof(initial_args) != TYPE_DICTIONARY:
+		return _fail("initial_args 必须为字典")
+	for k in initial_args.keys():
+		if not ["inject_settlement_failure"].has(str(k)):
+			return _fail("initial_args 含未知键：%s" % str(k))
+	var rules_res: Dictionary = RulesCore.create(seed_value, clock_config, raw_registry, nation_id)
+	if not bool(rules_res.get("ok", false)):
+		return _fail(str(rules_res.get("error", "W1 RulesCore 创建失败")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	var econ_res: Dictionary = EconomyCore.create(w3_tables, nation_id, int(clock["year"]), int(clock["month"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail(str(econ_res.get("error", "W3 数据表/经济内核初始化失败")))
+	var core: RefCounted = econ_res["core"]
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, initial_args)
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+
+static func from_snapshot(snapshot: Variant, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot 必须为字典")
+	var snap: Dictionary = snapshot as Dictionary
+	if not EconomyCore._has_exact_keys(snap, SNAPSHOT_KEYS):
+		return _fail("W3Snapshot 顶层字段必须恰为 w3_schema_version/rules/economy")
+	if not ValueUtils.is_integral(snap["w3_schema_version"]) or int(snap["w3_schema_version"]) != SNAPSHOT_VERSION:
+		return _fail("W3Snapshot w3_schema_version 不支持")
+	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot rules/economy 必须为字典")
+	if typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables) != TYPE_DICTIONARY:
+		return _fail("raw_registry/w3_tables 必须为字典")
+	var rules_res: Dictionary = RulesCore.from_snapshot((snap["rules"] as Dictionary).duplicate(true), raw_registry)
+	if not bool(rules_res.get("ok", false)):
+		return _fail("W1 rules 快照无效：%s" % str(rules_res.get("error", "")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	# 经济半的 labor_month 必须绑定 W1 真实时钟；不能由快照自己的年月自证“现在”。
+	var econ_res: Dictionary = EconomyCore.from_snapshot((snap["economy"] as Dictionary).duplicate(true), w3_tables, int(clock["year"]), int(clock["month"]), int(clock["day"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail("W3 economy 快照无效：%s" % str(econ_res.get("error", "")))
+	var core: RefCounted = econ_res["core"]
+	if str(rules.nation_id()) != core.active_nation_id():
+		return _fail("W1 rules.nation_id 与 W3 economy.active_nation_id 不一致")
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, {})
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+
+func _stage_production(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
+	var clock: Dictionary = _rules.clock_snapshot()
+	if int(clock["day"]) == 1:
+		var res: Dictionary = _core.ensure_labor_month(int(clock["year"]), int(clock["month"]))
+		if not bool(res.get("ok", false)):
+			return {"ok": false, "error": str(res.get("message", "月初工日账失败"))}
+	return {"ok": true, "error": ""}
+
+
+func _stage_consumption(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
+	return {"ok": true, "error": ""}
+
+
+func _stage_disaster(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
+	return {"ok": true, "error": ""}
+
+
+func _stage_settlement(_rules_arg: RefCounted, ctx: Dictionary) -> Dictionary:
+	if bool(ctx.get("is_year_end", false)):
+		var clock: Dictionary = _rules.clock_snapshot()
+		var res: Dictionary = _core.year_end_population(int(clock["year"]), int(clock["month"]), int(clock["day"]))
+		if not bool(res.get("ok", false)):
+			return {"ok": false, "error": str(res.get("message", "岁末人口结算失败"))}
+		if _inject_settlement_failure_once:
+			_inject_settlement_failure_once = false
+			return {"ok": false, "error": "测试注入：settlement 在岁末人口结算后失败"}
+	return {"ok": true, "error": ""}
+
+
+# ============================================================ public read/config
+func nation_id() -> String:
+	return _nation_id
+
+
+func table_hash() -> String:
+	return _core.table_hash()
+
+
+func clock_snapshot() -> Dictionary:
+	return _rules.clock_snapshot()
+
+
+func checkpoint_pair() -> Dictionary:
+	return {"rules": _rules.snapshot(), "economy": _core.checkpoint()}
+
+
+func preview_labor(region_id: Variant) -> Dictionary:
+	return _core.preview_labor(region_id)
+
+
+# ============================================================ public write facade
+func economy_request(txn: Dictionary) -> Dictionary:
+	var before: Dictionary = _core.checkpoint()
+	if typeof(txn) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "INVALID_TRANSACTION", "message": "事务必须为字典", "facts": []}
+	var clock: Dictionary = _rules.clock_snapshot()
+	var year: int = int(clock["year"])
+	var month: int = int(clock["month"])
+	var day: int = int(clock["day"])
+	var sync_res: Dictionary = _core.ensure_labor_month(year, month)
+	if not bool(sync_res.get("ok", false)):
+		_core.restore_checkpoint(before)
+		return {"ok": false, "code": str(sync_res.get("code", "STALE_LABOR_MONTH")), "message": str(sync_res.get("message", "当月工日账同步失败")), "facts": []}
+	var res: Dictionary = _core.apply_transaction(txn, year, month, day)
+	if not bool(res.get("ok", false)):
+		_core.restore_checkpoint(before)
+		return {"ok": false, "code": str(res.get("code", "INVALID_TRANSACTION")), "message": str(res.get("message", "")), "facts": []}
+	return res
+
+
+func request_labor_allocation(region_id: String, demands: Array) -> Dictionary:
+	return economy_request({"kind": "labor_allocate", "region_id": region_id, "demands": demands})
+
+
+func transfer_people(from_region: String, to_region: String, class_id: String, age_bucket: Variant, qty: Variant, sex: String = "any", reason: String = "transfer", status: String = "regular") -> Dictionary:
+	return economy_request({
+		"kind": "transfer_people",
+		"from_region": from_region,
+		"to_region": to_region,
+		"class_id": class_id,
+		"age_bucket": age_bucket,
+		"qty": qty,
+		"sex": sex,
+		"reason": reason,
+		"status": status,
+	})
+
+
+func hidden_attachment(region_id: String, class_id: String, age_bucket: Variant, qty: Variant, direction: String = "attach", sex: String = "any", reason: String = "") -> Dictionary:
+	var txn: Dictionary = {
+		"kind": "hidden_attachment",
+		"region_id": region_id,
+		"class_id": class_id,
+		"age_bucket": age_bucket,
+		"qty": qty,
+		"sex": sex,
+		"direction": direction,
+	}
+	if reason != "":
+		txn["reason"] = reason
+	return economy_request(txn)
+
+
+func run_day() -> Dictionary:
+	var before: Dictionary = _core.checkpoint()
+	var res: Dictionary = _tick.run_day()
+	if not bool(res.get("ok", false)):
+		var restore_res: Dictionary = _core.restore_checkpoint(before)
+		var out: Dictionary = res.duplicate(true)
+		out["w3_rolled_back"] = bool(restore_res.get("ok", false))
+		out["w3_rollback_error"] = str(restore_res.get("error", ""))
+		return out
+	return res
+
+
+func run_days(count: int) -> Dictionary:
+	if not ValueUtils.is_integral(count) or count < 0:
+		return {"ok": false, "error": "count 必须为非负整数", "days_run": 0, "years_finished": 0, "clock": _rules.clock_snapshot()}
+	if count > 36000:
+		return {"ok": false, "error": "count 过大（上限 36000）", "days_run": 0, "years_finished": 0, "clock": _rules.clock_snapshot()}
+	var ran: int = 0
+	var years_finished: int = 0
+	for _i in range(count):
+		var res: Dictionary = run_day()
+		if not bool(res.get("ok", false)):
+			return {
+				"ok": false,
+				"error": str(res.get("error", "推进失败")),
+				"days_run": ran,
+				"years_finished": years_finished,
+				"clock": _rules.clock_snapshot(),
+			}
+		ran += 1
+		if bool(res.get("year_finished", false)):
+			years_finished += 1
+	var final_clock: Dictionary = _rules.clock_snapshot()
+	return {
+		"ok": true,
+		"error": "",
+		"days_run": ran,
+		"years_finished": years_finished,
+		"clock": final_clock,
+		"finished": bool(final_clock.get("finished", false)),
+	}
+
+
+func snapshot() -> Dictionary:
+	return {
+		"w3_schema_version": SNAPSHOT_VERSION,
+		"rules": _rules.snapshot(),
+		"economy": _core.snapshot(),
+	}
+
+
+func report_view() -> Dictionary:
+	return {
+		"rules": _rules.snapshot(),
+		"economy": _core.snapshot(),
+	}
+
+
+func clone() -> Dictionary:
+	return from_snapshot(snapshot(), _raw_registry, _tables)
+
+
+func table_hash_value() -> String:
+	return _core.table_hash()

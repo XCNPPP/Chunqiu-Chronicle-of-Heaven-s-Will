@@ -2,6 +2,16 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
+## [w3-01-impl] — 2026-12-26 — W3-01「人口与劳力」实现（自测 352/0；七轮独立只读 QA 最终 PASS；停在用户 W3-01 抽检）
+
+- **范围与依据**：用户确认修订后的 W3 文档（D-W3-01～12 全部按建议）并指示开始 W3-01。实现严格限于 W3-01 人口/劳力/经济会话骨架；W3-02～09 未开始。
+- **新增文件**：`godot/scripts/economy/economy_core.gd`、`economy_loader.gd`、`economy_session.gd`；`data/w3/w3_population_params.json`、`data/w3/w3_regions.json`；`data/schema/w3_population_params.schema.json`、`w3_regions.schema.json`；`tests/run_w3_01_tests.gd`、`tests/capture_w3_01_evidence.gd`；`docs/W3_经济核心A_人地粮畜/evidence/w3_01_*` 与 `w3_qa.md`；同步 W3-01 步骤卡、W3 README/任务清单/版本说明/证据索引与上层状态。
+- **功能口径**：四国各 2 地区；7 类居民（农/工/商/士/吏/役/流民）× 男女 × 单岁 61 桶 × 户结构，W3-01 初始 4 国 38486 口（9648/10331/9431/9076）；每月先按 seed 冻结田亩/季节因子，按整数向下取整算 raw/available/domestic/remaining 工日；请求按固定顺序比例分配，合法短缺成功入账，非法请求整笔回滚（request/fact id 不跳号、session 与原快照不变）；同国 15 类迁移、隐户/归户、岁末 births→deaths→age_advance→newborns/households 顺序；幂等、克隆隔离、`W3Snapshot` 外包装不改 W1 九键契约；W3-01 不接 UI/存档/LLM。
+- **自测与证据**：`run_w3_01_tests.gd` 最终 **352/0**（退出码 0；369 行、PASS=352、FAIL=0、耗时约 2–3 分钟，含真实 65536 条历史容量边界）；W1 223/0、W2-01 60/0、W2-02 99/0、W2-03 103/0、W2-04 102/0、W2-05 150/0、W2-06 64/0 全绿（全部退出码 0）。`capture_w3_01_evidence.gd` `EVIDENCE_OK`；证据 JSON `3dd4c28ab40742061b4fabd1842003e24d4997a2f406d0dbcc7bb30b6ddb9387`（45671 字节），QIN 三年人口 9811→9940→10010、事实 1285→2657→4133；表哈希 `30116b82…`；测试日志 `11499f26…`（22957 字节）、回归摘要 `05a2751c…`（481 字节）。
+- **独立只读 QA（`qa-w3-01`）**：首轮 FAIL（1×P0、2×P1、1×P2）→ 修复 286/0；第二轮 FAIL（1×P0、2×P1、1×P2）→ 修复 304/0；第三轮 FAIL（1×P1、1×P2）→ 修复 319/0；第四轮 FAIL（无 P0、2×P1：当前日期未绑 W1 真实日、月份结转后历史账本脱锚；P2：demand 排序）→ 修复 331/0（`labor_archive` 全历史对账、事实日期不得晚于 W1 时钟、两端规范排序）；第五轮 FAIL（无 P0、1×P1：`labor_archive` 写入端与快照 65536 上限不一致导致合法会话自身快照不可恢复；1×P2：归档同月顺序未重验）→ 修复 343/0（每地区 `labor_archive + labor_month.demands` 合计上限 `MAX_LABOR_HISTORY_ENTRIES=65536` 在写入/月结/校验一致，超额 `LABOR_HISTORY_LIMIT` 原子拒写；归档月份非降序 + 同月 `_demand_less` 重验；新增 12 条含真实 65536 边界回归）；第六轮 FAIL（无 P0、1×P1：直接内核写入口接受非法 day=0/31，且能写出自身快照无法恢复的状态）→ 修复 352/0（`_write_date_error`/`_write_period_error` 统一校验格式与当前账期，`apply_transaction`/`request_labor_allocation`/`transfer_people`/`year_end_population` 写入前检查，非法日期/错账期不耗游标、不写账本、不动状态；新增 9 条回归）；**第七轮 PASS（无 P0/P1/P2，仅 W3-01）**：独立实跑 352/0、W1/W2 回归全绿、日志/证据哈希与文档一致、第六轮反例关闭且历史反例未回归。全七轮记录见 W3 `evidence/w3_qa.md` 与 `steps/W3-01_人口与劳力.md` §9。
+- **有限边界如实声明**：每地区每会话 `labor_archive + labor_month.demands` 上限 65536 条；满额后新月申请拒绝；账本/归档对账保证快照自洽与日期不晚于当前日、规范排序，但**不是 MAC/哈希链**，不能防止同时自洽重写全部 state/archive/ledger/游标；同月内不晚于当前日的较早日期可视为早期申请，不宣称存档级防篡改。W3-01 容量/边界不是 W3 整体验收。
+- **红线/停点**：未修改 W1/W2 既有文件、数据、夹具、测试或历史验收结论；无 W3 UI/截图，未接存档/模型，未打 `n1-w3`、未合并 `main`、未推送。W3-01 独立只读 QA PASS 后提交实现/测试/证据/文档（哈希见紧随的 `docs(W3-01)` 补记提交与 `git log`），停在用户 W3-01 抽检，未开始 W3-02。
+
 ## [w3-docs-review-v2] — 2026-12-26 — W3 设计文档独立审查修订（仅文档；仍待确认修订后的 D-W3，未开工）
 
 - **范围与触发**：用户 2026-12-26 要求编写 W3 文档并结合 `D:\AI做游戏\资料库` 设计。初版文档包提交为 `74c1b3c`（建包+状态同步）与 `33c6631`（口径统一/哈希补记）。本轮在不改变用户目标、不砍九步范围与六畜骨架的前提下，用独立只读子代理对真实 W1/W2 契约、W2 文档与 W3 文档逐条做实现前复核；所有采纳/部分采纳/暂不接受项记录于 `N1_灰盒/docs/W3_经济核心A_人地粮畜/07_W3独立设计审查与处置记录.md`。

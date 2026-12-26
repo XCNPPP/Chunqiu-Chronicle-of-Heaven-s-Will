@@ -1,12 +1,12 @@
-# W3 · 证据计划（当前：仅计划，尚无实现证据）
+# W3 · 证据计划与已落盘证据索引
 
-> **状态：W3 目前只完成设计文档（2026-12-26 独立审查后修订稿）；本目录只有这份计划，没有 W3 运行输出、截图、测试日志或“已通过”证据。** 任何 W3 证据在对应步骤实现并实际运行后才写入；不预填数字/哈希/截图冒充完成。证据由独立 QA 复核；最终测试计数/QA 通过/哈希见 W3 README 与提交记录（实现后）。
+> **状态：W3-01 已实现并实际运行落盘证据；首轮独立只读 QA FAIL（1×P0、2×P1、1×P2）→ 修后 286/0；第二轮 FAIL（1×P0、2×P1、1×P2）→ 修后 304/0；第三轮 FAIL（1×P1、1×P2）→ 修后 319/0；第四轮 FAIL（无 P0、2×P1、1×P2）→ 修后 331/0；第五轮 FAIL（无 P0、1×P1、1×P2）→ 修后自测 343/0；第六轮 FAIL（无 P0、1×P1：直接内核写入口接受非法 day=0/31）→ 修后自测 352/0、全回归绿、证据重跑；第七轮独立只读复核 PASS（无 P0/P1/P2）、证据核对一致，W3-01 已提交并停在用户抽检；以下表中 W3-02～09 行仍为计划，未实现即没有证据。** 本目录的 W3-01 实测摘要见 `w3_01_summary.md` 与 `w3_01_initial_population_labor.json`（最新 JSON SHA-256 `3dd4c28ab40742061b4fabd1842003e24d4997a2f406d0dbcc7bb30b6ddb9387`）；独立 QA 复核记录见 [`w3_qa.md`](w3_qa.md)（六轮 FAIL、修复与第七轮 PASS 如实登记）。不预填数字/哈希/截图冒充完成。
 
 ## 1. 实现后按步骤应产生的证据
 
 | 步骤 | 证据文件（建议名，实现时按实际落盘） | 必须证明 |
 |---|---|---|
-| W3-01 人口与劳力 | `w3_01_initial_population_labor.json/.md`、测试输出摘要 | 四国全表8地区/7类 cohort 单岁61桶初始可加载，每会话仅激活国2地区；`active_nation_id` 隔离；月劳力容量/去向/占位 memo/短缺账；15→16、59→60、岁末多桶 shift/出生死亡余数进位；迁徙同国/异国拒绝；W1 v1 九键不动/W3Snapshot 两半/回滚/W1 rules 快照 |
+| W3-01 人口与劳力 | **已落盘**：`w3_01_initial_population_labor.json`、`w3_01_summary.md`、`w3_01_test_output.txt`、`w3_01_regression_summary.txt` | 四国全表8地区/7类 cohort 单岁61桶初始可加载（38486口），每会话仅激活国2地区；`active_nation_id` 隔离、异国/篡改参数拒绝；月劳力容量/去向/合法短缺账/超龄拒绝；15→16、59→60、跨年多桶 shift/出生死亡余数进位/劳力比例分配；W1 v1 九键不动/W3Snapshot 两半/非法请求原子回滚/克隆隔离（详见 `w3_01_summary.md`） |
 | W3-02 土地与作物 | `w3_02_crop_calendar_summary.json`、`w3_02_rotation_vs_continuity.json/.md`、`w3_02_seed_strict_vs_shrink.json/.md` | 六作物窗口/冬麦跨年；轮作/连作/休耕/菽养地单变量差异；种子专账（种子/军粮不可种）；种子不足默认缩播成功记 `seed_shortfall` vs `strict=true` 拒绝回滚；地力 0..100→W3-03 映射；跨 active_nation 拒绝 |
 | W3-03 田间与灾害 | `w3_03_yield_breakdown_cases.json/.md`（足管理/误农时/旱/涝/虫/霜对照）、`w3_03_management_fertility_once.json` | YieldBreakdown 闭合：base 只按作物、suitability→fertility_factor_bp 映射→water_bp→management_bp（不含粪肥/追肥）→disaster_bp_remain→potential×area→gross→field_harvest_loss→net；水分用 points；常规水与急性灾害不重复；管理 shortfall 合法成功并致后果；舍入尾差审计 |
 | W3-04 粮仓与损耗 | `w3_04_month_settlement_stocktake.json/.md`、`w3_04_harvest_overflow_vs_store_reject.json/.md`、`w3_04_harvest_fodder_split.json` | 四账户+白名单；FIFO 批次/账户守恒；自然损耗+陈粮叠加；`spoilage_loss` 唯一名；月结幂等；盘盈/盘亏恒等式；**harvest 合法超容成功 stored=空容、overflow_loss、清田一次提交 vs 独立 store 超容拒绝无半写**；seed/military/relief 禁止用途；工程粮 general/reason 预算；秋收岁末 relief 划转与不足；独立草料库不入粮仓四账户 |
