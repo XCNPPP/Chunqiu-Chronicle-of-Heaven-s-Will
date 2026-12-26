@@ -2,6 +2,24 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
+## [n1-w2-06] — 2026-12-26 — W2-06 性能可读性与验收证据（实现/取证/独立 QA PASS/S4 收口；停在 W2-06 用户抽检点）
+
+- **用户确认开工**：用户 2026-12-26 确认“W2-06 文档确认，D-W2-06 全部按建议，开始 W2-06”；D-W2-06-01～08 按建议执行，开工前基线 `27bf1ee`。
+- **提交**：
+  - S1 `ebf24ac` — `W2-06: improve readability of legend and map labels`（`map_preview_screen.gd` 图例字号 20/14/12px + `LegendScroll` 内部纵向滚动 + 错误态脱开滚动；`map_layer_renderer.gd` 地图标签按缩放 [14,16,18]px、季候徽标 14px、修复 region 分支局部字号串用；同步 W2-03 tooltip 夹紧断言与 W2-05 合法图例滚动计数/断言 149→150）。
+  - S2 `10719d9` — `test(w2-06): add performance harness, 60s measurement and regression runner`（新增 `tests/helpers/perf_stats.gd`、`capture_w2_perf.gd`、`run_w2_06_tests.gd`、`run_w2_all.ps1`、`run_w2_perf.ps1` 及 `.uid`；非 headless 60s 性能采集）。
+  - S3 `508fd83` — `W2-06: add final screenshots and acceptance evidence`（`capture_w2_06.gd`(+uid)、26 张最终 1280×720 PNG（Git LFS）、`w2_perf_stress.json`/`w2_perf.md`、`w2_readability.md`/`w2_tests.md`/`w2_readonly.md`/`w2_verification.md`（S3 自验版）、`evidence/README.md`；首轮误滚到底的四季截图已修正重拍，删除冗余重复的 `w2_settings_diagnostics.png`，最终 26 张）。
+  - **S4 收口提交**：`S4_HASH_PENDING` — `W2-06: record independent QA pass and close acceptance docs`（仅文档/状态/CHANGELOG；独立 QA 报告落盘、最终验收核对表、各层状态与哈希同步；最终哈希由紧接的哈希补记提交回填）。
+- **S1 可读性结果**：图例标题 20px、正文/项 14px、色块 12px、来源自动换行；图例内容改为 `LegendScroll` 内部滚动（带既有 `n1_readonly_action=scroll_view` 白名单元数据，不新增动作类型/写操作；错误态从树中摘除，scroll=0）；地图标签按 1×/2×/3× 为 14/16/18px、季候徽标 14px；11 层顺序/开关语义、夹具/核心/入口未改；18 项静态 + 9 项图例滚动运行期断言通过；W2-03 仅 tooltip 夹紧落点避开全高图例，语义不变。
+- **S2 性能实测（真实 GameShell `main.tscn`，1280×720，非 headless，完整 stress 236 实体/12 类/11 层全开）**：预热 2.0s + 采样 60.015s/3601 帧（5×12s 周期）；平均 **60.001 FPS**（≥30 门槛且 60 目标命中）、P95 **16.759ms**（≤33.3ms）、P50 16.666/P99 16.805/max 17.382ms、>33.3ms 帧 0、100–250ms 尖峰 0、>250ms 长帧 0；静态内存 112,283,301→113,047,451 B，增长 **764,150 B（0.681%）** < 5,614,166 B，四点非单调持续上升；脚本错误 0/崩溃 0、wrapper exit 0、stderr 空、`gates.overall_ok=true`、`perf_optimization_done=false`（未专门做性能优化）；真实自动动作完成：缩放 20 次覆盖 1/2/3×、water/settlements/labels 各关/开 15 次、6 类实体选 30 清 30、四向平移，`actions.all_ok=true`。
+- **可见实体双口径（P2-1，须用户验收知情确认）**：≥220 绑定 W2-02 参考视口 1214×556、中心(896,512)、1× → **236**（W2-02 基线测试未改）；GameShell 1280×720 实际地图视口 1026×517、同中心/1× → **196**；性能数据全部来自真实外壳实跑，未改夹具/窗口/图层去凑数。独立 QA 裁定：既有布局下“1280×720 外壳实显 ≥220”与“不改窗口/外壳/夹具/图层”数学上不可兼得，属需求口径冲突而非实现/证据缺陷，真实外壳仍为 236 完整实体的高密度压力，性能结论成立，列为 **P2-1 非阻断**；不得把 236 写成外壳实测或把 196 写成 220；用户验收时请确认“≥220 绑定参考视口”口径；若需求方要求 1280×720 外壳实显 ≥220，须修订 AC 文字或另立范围变更，不在 W2-06 擅改基线。
+- **S3 最终截图/回归**：`capture_w2_06.gd` 非 headless 退出码 0、stderr 空、`SHOTS_TOTAL=26`、**59 通过/0 失败**，全部 1280×720、全部 Git LFS；覆盖 8 页（设置含只读模型占位+启动诊断首屏）、图例滚到底、地图 1×/2×/3×、图层关闭、悬停、town/field/project/army 四类详情、四季、stress 含滚动、错误态与恢复；四季/错误注入为内存夹具副本/测试 loader，并在底栏与 README 明示，不改磁盘夹具；旧步骤证据保留。
+- **全量回归（`run_w2_all.ps1`，最终独立 QA 复跑一致）**：runner exit 0、总判定 PASS；W1 **223/0**、W2-01 **60/0**、W2-02 **99/0**、W2-03 **103/0**、W2-04 **102/0**、W2-05 **150/0**（S1 起 149→150：初期/清选/恢复/选中新增合法 `LegendScroll` 滚动计数与断言，未删弱断言、未扩白名单）、W2-06 **64/0**（29 性能 helper + 8 项 W1 三年/1080 日空年冒烟（finished=true、终局 `-767-01-01`、不写 `user://n1_greybox`）+ 18 可读性静态 + 9 图例滚动运行期）；全退出码 0、无预期外 `ERROR/SCRIPT ERROR/Parse Error`。
+- **只读红线复跑**：`scan_project` UI=19/scene=3/readmodel=2/entry=2 共 26 文件、violations=0，白名单仅既有 `boot_diagnostics.gd` 与 `w2_view_provider.gd`；运行期初始/选中/清选/重试恢复=20/21/20 动作、9 滚动、18 滚动条，错误态 scroll=0；夹具/用户目录/旧存档哈希与存在状态不变量通过；未改 core/夹具/schema/入口/v0.2/W2-05 守卫/白名单。
+- **独立只读 QA（`qa-w2-06`）**：**PASS，无 P0、无 P1**；独立复跑全量 223/60/99/103/102/150/64、独立非 headless 复拍 26 张/59 通过/0 失败/13.3s/复拍字节与提交一致、独立复算可见数 236/196/208 与 JSON 一致、核 LFS/范围/合并/标签/工作树；P2-1 口径冲突（非阻断、须用户知情）、P2-2 两组预期重复哈希（默认画面三张、S1/终稿滚到底，确定性一致，README 已说明）、P2-3 QA 文档待落盘（已随 S4 落盘 `w2_qa.md` 与最终 `w2_verification.md` 关闭）。完整报告见 `N1_灰盒/docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/evidence/w2_qa.md`。
+- **S4 收口（仅文档）**：`w2_qa.md` 落盘；`w2_verification.md` 转最终版（AC-W2-06-01 PASS 附 P2-1 口径、02–05 PASS、06 独立 QA PASS、07 收口完成、08 停用户验收；W2 总验收映射）；W2-06 `README/00–05`、`evidence/README.md`、`w2_readability.md`、`w2_perf.md`、`w2_tests.md`、`w2_readonly.md`、W2 父包 `README/00`、`docs/README.md`、N1/根 `README`、本 CHANGELOG 同步；`git status` 干净、`git diff --check` 无错误。
+- **停点与未做**：**停在 W2-06 用户抽检点（W2 总验收尚未签收）**；未打 `n1-w2`、未合并 `main`/未推送、未开始 W3、未改 W1 core/夹具/schema/入口/v0.2。仅用户明确验收 W2 后，才创建标签 `n1-w2` 指向最终验收提交并回填验收记录（S5）；是否合并/推送由用户另行明确决定。
+
 ## [n1-w2-05-accepted-w2-06-docs] — 2026-12-26 — W2-05 用户抽检通过关闭；W2-06 只建文档包（待确认、未开工）
 
 - **本轮文档提交**：`89bb80e` — `docs(W2): close W2-05 and add W2-06 documentation`（25 files，分支 `n1-greybox`；仅文档/状态/索引与骨架迁移，零生产代码、零测试、零截图；本行由后续文档哈希补记提交记录）。
