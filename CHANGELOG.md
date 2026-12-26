@@ -2,9 +2,10 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
-## [n1-w2-04-dev] — 2026-12-26 — W2-04 只读主界面骨架实现（首轮 QA FAIL 已修，复轮 PASS；待最终提交与用户抽检）
+## [n1-w2-04-dev] — 2026-12-26 — W2-04 只读主界面骨架实现（首轮 QA FAIL 已修，复轮 PASS；已提交 `3812b1e`，待用户抽检）
 
 - **用户确认**：回复“W2-04 文档确认，D-W2-04 全部按建议，开始 W2-04”；开始实现 W2-04-01～09。
+- **提交**：`3812b1e` — `W2-04: add read-only GameShell and eight pages`（代码、测试、证据、文档一并提交；本补记提交补充提交哈希）；**未打 `n1-w2`、未合并、未推送，待用户抽检**。
 - **入口/旧场景**：`godot/main.tscn` 切到 `GameShell`（默认地图页）；W2-03 独立预览保留为 `godot/scenes/map_preview.tscn`；`w1_boot.tscn` 归档保留；W2-01/02/03 测试/采集仅改场景路径，断言不变（60/99/103）。
 - **GameShell/主题/8 页**：新增 `godot/scripts/ui/theme/n1_theme.gd`、`godot/scripts/ui/shell/game_shell.gd`、`nav_button.gd`、8 页脚本（`overview/map/granary/finance/officials/council/history/settings`）、`godot/scenes/shell/game_shell.tscn`；顶部状态带 66px（国号/岁时/4 指标/只读徽标）、侧栏 208px（8 导航）、底部状态栏 30px、统一深蓝/金铜主题、中文字体回退；仅只读浏览，无治理/保存/时间推进按钮。
 - **地图复用**：地图页以 `embed_mode=true` 嵌入同一个 W2-03 `MapPreviewScreen/MapView/MapLayerRenderer/MapPicker`；切页保留 zoom/center/图层/选中/详情卡，离开清 hover/tooltip、取消拖动；重载夹具重置；地图页统一页边距。
@@ -13,7 +14,7 @@
 - **测试/证据**：新增 `tests/run_w2_04_tests.gd`（首轮 100/0；首轮 QA 后补 `w1_boot.tscn` 真实加载/挂载回归 2 项，最终 **102 通过 / 0 失败**）、`tests/capture_w2_04.gd`（18 检查；12 张 1280×720 截图）、`tests/tools/windows_mcp_w2_04_driver.py`（真实 Windows-MCP：8 页真实点击、设置只读打字、地图选点/图层/2×、跨页往返、清除、Tab+Space/Tab+Enter；16 张 960×540 纯游戏窗口截图）。自测 W1 223/0、W2-01 60/0、W2-02 99/0、W2-03 103/0、W2-04 102/0 全绿。
 - **独立复核**：`qa-w2-04` 首轮 **FAIL**（无 P0；1 个 P1：`boot_screen.gd:122` 误用裸 `C_WARN`，应为 `ThemeKit.C_WARN`，致归档 `w1_boot.tscn` 脚本解析失败；4 个 P2：陈旧文档状态、空态断言 `and/or` 优先级、`capture_w1_boot.gd` 断言弱、详情卡折行与 `__pycache__` 卫生）。已修复：改为 `ThemeKit.C_WARN`；w1_boot 独立启动 0 错误并重采 `docs/evidence/w1_boot.png`；新增真实 load/instantiate w1_boot 回归（100→102）；`capture_w1_boot.gd` 增加脚本挂载与诊断文本断言；修空态断言优先级与陈旧状态；删 `tests/tools/__pycache__/`。复轮 **PASS（无 P0/P1/P2 未处理项）**，复跑 W1 223/0、W2-01 60/0、W2-02 99/0、W2-03 103/0、W2-04 102/0。
 - **文档修订**：修正 W2-04 文档中旧的 W4=官员、W5/W6=AI 编号为 W3/W4 经济与财政、W5 官员、W6 国君/AI、W7 天意/轻系统；`原始任务骨架.md` 保留归档并加历史说明；证据 README/06 QA 记录先“自测/待复核”，复轮后在 06/README 如实写入 PASS 与修复闭环。
-- **范围/卫生**：未改夹具、W1 核心、W2 provider、v0.2；临时布局探针已删除；当前分支 `n1-greybox`，实现待最终提交与用户抽检。
+- **范围/卫生**：未改夹具、W1 核心、W2 provider、v0.2；临时布局探针已删除；实现已提交 `3812b1e`，当前分支 `n1-greybox`，待用户抽检。
 
 ## [n1-w2-04-docs] — 2026-12-26 — W2-03 用户验收关闭；W2-04 文档包（待确认、未开工）
 
