@@ -1,0 +1,1464 @@
+{
+  "actions": {
+    "all_actions_ok": true,
+    "cycle_seconds": 12.0,
+    "cycles_completed": 5,
+    "final_camera_state": {
+      "center": [
+        1277.79,
+        765.5
+      ],
+      "zoom": 1
+    },
+    "layers": {
+      "all_ok": true,
+      "final_hidden_layers": [],
+      "plan": "每周期：关水系→开水系→关聚落→开聚落→关标注→开标注（每层关闭后保持约0.75s可见帧）",
+      "toggles": [
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 1.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 1.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 2.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 2.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 3.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 3.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 13.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 13.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 14.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 14.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 15.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 15.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 25.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 25.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 26.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 26.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 27.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 27.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 37.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 37.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 38.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 38.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 39.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 39.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 49.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "water",
+          "ok": true,
+          "t": 49.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 50.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "settlements",
+          "ok": true,
+          "t": 50.8,
+          "visible": true
+        },
+        {
+          "actual_visible": false,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 51.05,
+          "visible": false
+        },
+        {
+          "actual_visible": true,
+          "changed": true,
+          "layer": "labels",
+          "ok": true,
+          "t": 51.8,
+          "visible": true
+        }
+      ],
+      "turn_off_count": 15,
+      "turn_on_count": 15
+    },
+    "pan": {
+      "all_four_directions_moved": true,
+      "boundary_frames_by_direction": {
+        "down": 703,
+        "left": 610,
+        "right": 582,
+        "up": 718
+      },
+      "direction_order": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ],
+      "final_center": [
+        1277.79,
+        765.5
+      ],
+      "frames_changed_by_direction": {
+        "down": 197,
+        "left": 291,
+        "right": 318,
+        "up": 182
+      },
+      "leg_seconds": 2.5,
+      "leg_start_centers": [
+        {
+          "center": [
+            896.0,
+            512.0
+          ],
+          "direction": "left",
+          "leg": 0,
+          "t": 0.02
+        },
+        {
+          "center": [
+            513.0,
+            512.0
+          ],
+          "direction": "right",
+          "leg": 1,
+          "t": 2.52
+        },
+        {
+          "center": [
+            1279.0,
+            512.0
+          ],
+          "direction": "up",
+          "leg": 2,
+          "t": 5.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 3,
+          "t": 7.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 4,
+          "t": 10.02
+        },
+        {
+          "center": [
+            171.0,
+            765.5
+          ],
+          "direction": "right",
+          "leg": 5,
+          "t": 12.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "up",
+          "leg": 6,
+          "t": 15.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 7,
+          "t": 17.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 8,
+          "t": 20.02
+        },
+        {
+          "center": [
+            513.0,
+            765.5
+          ],
+          "direction": "right",
+          "leg": 9,
+          "t": 22.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "up",
+          "leg": 10,
+          "t": 25.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 11,
+          "t": 27.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 12,
+          "t": 30.02
+        },
+        {
+          "center": [
+            513.0,
+            765.5
+          ],
+          "direction": "right",
+          "leg": 13,
+          "t": 32.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "up",
+          "leg": 14,
+          "t": 35.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 15,
+          "t": 37.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 16,
+          "t": 40.02
+        },
+        {
+          "center": [
+            513.0,
+            765.5
+          ],
+          "direction": "right",
+          "leg": 17,
+          "t": 42.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "up",
+          "leg": 18,
+          "t": 45.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 19,
+          "t": 47.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 20,
+          "t": 50.02
+        },
+        {
+          "center": [
+            513.0,
+            765.5
+          ],
+          "direction": "right",
+          "leg": 21,
+          "t": 52.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "up",
+          "leg": 22,
+          "t": 55.02
+        },
+        {
+          "center": [
+            1279.0,
+            258.5
+          ],
+          "direction": "down",
+          "leg": 23,
+          "t": 57.52
+        },
+        {
+          "center": [
+            1279.0,
+            765.5
+          ],
+          "direction": "left",
+          "leg": 24,
+          "t": 60.0
+        }
+      ],
+      "speed_world_px_per_s": 1000.0
+    },
+    "selection": {
+      "all_ok": true,
+      "clear_count": 30,
+      "events": [
+        {
+          "action": "select",
+          "entity": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）",
+          "ok": true,
+          "slot": 0,
+          "t": 4.1
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "town_stress_00",
+          "t": 4.55
+        },
+        {
+          "action": "select",
+          "entity": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）",
+          "ok": true,
+          "slot": 1,
+          "t": 5.0
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "field_stress_00",
+          "t": 5.45
+        },
+        {
+          "action": "select",
+          "entity": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）",
+          "ok": true,
+          "slot": 2,
+          "t": 5.9
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "project_stress_00",
+          "t": 6.35
+        },
+        {
+          "action": "select",
+          "entity": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）",
+          "ok": true,
+          "slot": 3,
+          "t": 6.8
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "army_stress_00",
+          "t": 7.25
+        },
+        {
+          "action": "select",
+          "entity": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）",
+          "ok": true,
+          "slot": 4,
+          "t": 7.7
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "official_stress_00",
+          "t": 8.15
+        },
+        {
+          "action": "select",
+          "entity": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）",
+          "ok": true,
+          "slot": 5,
+          "t": 8.6
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "convoy_stress_00",
+          "t": 9.05
+        },
+        {
+          "action": "select",
+          "entity": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）",
+          "ok": true,
+          "slot": 0,
+          "t": 16.1
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "town_stress_00",
+          "t": 16.55
+        },
+        {
+          "action": "select",
+          "entity": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）",
+          "ok": true,
+          "slot": 1,
+          "t": 17.0
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "field_stress_00",
+          "t": 17.45
+        },
+        {
+          "action": "select",
+          "entity": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）",
+          "ok": true,
+          "slot": 2,
+          "t": 17.9
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "project_stress_00",
+          "t": 18.35
+        },
+        {
+          "action": "select",
+          "entity": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）",
+          "ok": true,
+          "slot": 3,
+          "t": 18.8
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "army_stress_00",
+          "t": 19.25
+        },
+        {
+          "action": "select",
+          "entity": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）",
+          "ok": true,
+          "slot": 4,
+          "t": 19.7
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "official_stress_00",
+          "t": 20.15
+        },
+        {
+          "action": "select",
+          "entity": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）",
+          "ok": true,
+          "slot": 5,
+          "t": 20.6
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "convoy_stress_00",
+          "t": 21.05
+        },
+        {
+          "action": "select",
+          "entity": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）",
+          "ok": true,
+          "slot": 0,
+          "t": 28.1
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "town_stress_00",
+          "t": 28.55
+        },
+        {
+          "action": "select",
+          "entity": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）",
+          "ok": true,
+          "slot": 1,
+          "t": 29.0
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "field_stress_00",
+          "t": 29.45
+        },
+        {
+          "action": "select",
+          "entity": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）",
+          "ok": true,
+          "slot": 2,
+          "t": 29.9
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "project_stress_00",
+          "t": 30.35
+        },
+        {
+          "action": "select",
+          "entity": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）",
+          "ok": true,
+          "slot": 3,
+          "t": 30.8
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "army_stress_00",
+          "t": 31.25
+        },
+        {
+          "action": "select",
+          "entity": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）",
+          "ok": true,
+          "slot": 4,
+          "t": 31.7
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "official_stress_00",
+          "t": 32.15
+        },
+        {
+          "action": "select",
+          "entity": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）",
+          "ok": true,
+          "slot": 5,
+          "t": 32.6
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "convoy_stress_00",
+          "t": 33.05
+        },
+        {
+          "action": "select",
+          "entity": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）",
+          "ok": true,
+          "slot": 0,
+          "t": 40.1
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "town_stress_00",
+          "t": 40.55
+        },
+        {
+          "action": "select",
+          "entity": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）",
+          "ok": true,
+          "slot": 1,
+          "t": 41.0
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "field_stress_00",
+          "t": 41.45
+        },
+        {
+          "action": "select",
+          "entity": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）",
+          "ok": true,
+          "slot": 2,
+          "t": 41.9
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "project_stress_00",
+          "t": 42.35
+        },
+        {
+          "action": "select",
+          "entity": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）",
+          "ok": true,
+          "slot": 3,
+          "t": 42.8
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "army_stress_00",
+          "t": 43.25
+        },
+        {
+          "action": "select",
+          "entity": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）",
+          "ok": true,
+          "slot": 4,
+          "t": 43.7
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "official_stress_00",
+          "t": 44.15
+        },
+        {
+          "action": "select",
+          "entity": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）",
+          "ok": true,
+          "slot": 5,
+          "t": 44.6
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "convoy_stress_00",
+          "t": 45.05
+        },
+        {
+          "action": "select",
+          "entity": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）",
+          "ok": true,
+          "slot": 0,
+          "t": 52.1
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "town_stress_00",
+          "t": 52.55
+        },
+        {
+          "action": "select",
+          "entity": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）",
+          "ok": true,
+          "slot": 1,
+          "t": 53.0
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "field_stress_00",
+          "t": 53.45
+        },
+        {
+          "action": "select",
+          "entity": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）",
+          "ok": true,
+          "slot": 2,
+          "t": 53.9
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "project_stress_00",
+          "t": 54.35
+        },
+        {
+          "action": "select",
+          "entity": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）",
+          "ok": true,
+          "slot": 3,
+          "t": 54.8
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "army_stress_00",
+          "t": 55.25
+        },
+        {
+          "action": "select",
+          "entity": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）",
+          "ok": true,
+          "slot": 4,
+          "t": 55.7
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "official_stress_00",
+          "t": 56.15
+        },
+        {
+          "action": "select",
+          "entity": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）",
+          "ok": true,
+          "slot": 5,
+          "t": 56.6
+        },
+        {
+          "action": "clear",
+          "ok": true,
+          "previous_entity": "convoy_stress_00",
+          "t": 57.05
+        }
+      ],
+      "final_selected_entity": "",
+      "select_count": 30,
+      "select_count_by_kind": {
+        "army": 5,
+        "convoy": 5,
+        "field": 5,
+        "official": 5,
+        "project": 5,
+        "town": 5
+      },
+      "targets_available": [
+        {
+          "id": "town_stress_00",
+          "kind": "town",
+          "name": "压力城邑 01（占位）"
+        },
+        {
+          "id": "field_stress_00",
+          "kind": "field",
+          "name": "田块01（压力占位）"
+        },
+        {
+          "id": "project_stress_00",
+          "kind": "project",
+          "name": "工程01（压力占位）"
+        },
+        {
+          "id": "army_stress_00",
+          "kind": "army",
+          "name": "军务01（压力占位）"
+        },
+        {
+          "id": "official_stress_00",
+          "kind": "official",
+          "name": "官吏01（压力占位）"
+        },
+        {
+          "id": "convoy_stress_00",
+          "kind": "convoy",
+          "name": "粮车01（压力占位）"
+        }
+      ]
+    },
+    "zoom": {
+      "all_ok": true,
+      "levels_seen": [
+        1,
+        2,
+        3
+      ],
+      "max_level_seen": 3,
+      "min_level_seen": 1,
+      "sequence": "每 12s 周期：1×→2×(0.10s)→3×(0.35s)→2×(0.60s)→1×(0.85s)，光标锚点=地图视口中心",
+      "transition_count": 20,
+      "transitions": [
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 1,
+          "ok": true,
+          "t": 0.1,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 2,
+          "ok": true,
+          "t": 0.35,
+          "to": 3
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 3,
+          "ok": true,
+          "t": 0.6,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 2,
+          "ok": true,
+          "t": 0.85,
+          "to": 1
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 1,
+          "ok": true,
+          "t": 12.1,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 2,
+          "ok": true,
+          "t": 12.35,
+          "to": 3
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 3,
+          "ok": true,
+          "t": 12.6,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 2,
+          "ok": true,
+          "t": 12.85,
+          "to": 1
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 1,
+          "ok": true,
+          "t": 24.1,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 2,
+          "ok": true,
+          "t": 24.35,
+          "to": 3
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 3,
+          "ok": true,
+          "t": 24.6,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 2,
+          "ok": true,
+          "t": 24.85,
+          "to": 1
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 1,
+          "ok": true,
+          "t": 36.1,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 2,
+          "ok": true,
+          "t": 36.35,
+          "to": 3
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 3,
+          "ok": true,
+          "t": 36.6,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 2,
+          "ok": true,
+          "t": 36.85,
+          "to": 1
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 1,
+          "ok": true,
+          "t": 48.1,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": 1,
+          "from": 2,
+          "ok": true,
+          "t": 48.35,
+          "to": 3
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 3,
+          "ok": true,
+          "t": 48.6,
+          "to": 2
+        },
+        {
+          "accepted": true,
+          "delta": -1,
+          "from": 2,
+          "ok": true,
+          "t": 48.85,
+          "to": 1
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "note": "W2-06 不新增玩法；性能基线为同一夹具、同一机器的首次 W2-06 诚实实测。",
+    "w2_05_head_before_w2_06": "ebf24ac 的父提交 c3faff5（W2-06 文档收口）"
+  },
+  "carrier": {
+    "entry": "GameShell 默认地图页嵌入 W2-02 MapView（1214×556 参考口径仅用于夹具统计）",
+    "injection": "set_fixture_loader(func(): return W2ViewProvider.load_stress())",
+    "layers_initially_visible": 11,
+    "production_api_changed": false,
+    "rendering_enabled": true,
+    "resident_timers": "仅 SceneTree.process_frame 驱动；无外部工具/鼠标自动化参与采样",
+    "scene": "res://godot/main.tscn (GameShell)",
+    "window_visible_during_sampling": true
+  },
+  "fixture": {
+    "all_entities_non_terrain_markers": true,
+    "entity_count": 236,
+    "file": "w2_stress_view.json",
+    "fixture_true": true,
+    "kind_counts": {
+      "army": 8,
+      "caravan": 8,
+      "convoy": 8,
+      "field": 140,
+      "mine": 10,
+      "official": 6,
+      "pasture": 8,
+      "project": 12,
+      "region": 4,
+      "town": 6,
+      "village": 16,
+      "workshop": 10
+    },
+    "note": "w2_stress_view.json 的实体均为非地形占位标记（army/convoy/caravan/field/mine/official/pasture/project/region/town/village/workshop 12 类）；地形为栅格底图不是实体。",
+    "path": "data/fixtures/w2_stress_view.json",
+    "read_only": true
+  },
+  "fps": {
+    "avg_fps": 60.001,
+    "eligible_buckets": 60,
+    "min_1s_bucket_fps": 60.0,
+    "min_bucket_index": 0,
+    "one_second_buckets_frame_counts": [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      61
+    ],
+    "total_frames": 3601,
+    "zero_buckets": 0
+  },
+  "frame_stats": {
+    "avg_ms": 16.666,
+    "frames": 3601,
+    "frames_over_p95_limit": 0,
+    "long_frames_gt_250ms": 0,
+    "max_ms": 17.382,
+    "p50_ms": 16.666,
+    "p95_ms": 16.759,
+    "p99_ms": 16.805,
+    "spike_frames_100_to_250ms": 0,
+    "sum_ms": 60015.443
+  },
+  "gates": {
+    "actions_ok": true,
+    "fixture_reference_visibility_ok": true,
+    "overall_ok": true,
+    "runtime_metrics_ok": true,
+    "script_errors_zero": true,
+    "wrapper_exit_zero": true
+  },
+  "generated_at_local": "2026-12-26 19:01:36",
+  "measurement": {
+    "actions_formula": "按采样内绝对时间点执行并计数接受状态变化的调用/动作；边界帧为平移请求被相机夹紧拒绝的帧",
+    "fps_bucket_method": "按采样内秒桶（0..59）统计每桶帧数=该桶 FPS；最低=最小桶",
+    "fps_formula": "采样总帧数 / 实际采样秒数",
+    "frame_clock": "Time.get_ticks_usec() 每 process_frame 帧间隔（us→ms）",
+    "memory_method": "OS.get_static_memory_usage()：开始（建壳前）/预热后/每15s（15/30/45/60）/结束；峰值=OS.get_static_memory_peak_usage()；增长口径 预热后→结束 ≤ max(5%×预热基线, 2MiB) 且 预热后/15/30/45/60 四点不连续单调上升",
+    "p95_method": "nearest-rank: 升序第 ceil(0.95×N) 个；P50/P99 同理",
+    "sample_seconds_actual": 60.015,
+    "sample_seconds_requested": 60.0,
+    "warmup_seconds_actual": 2.0
+  },
+  "memory": {
+    "end_bytes": 113047451,
+    "growth_bytes": 764150,
+    "growth_limit_bytes": 5614166,
+    "growth_ok": true,
+    "growth_pct": 0.681,
+    "monotonic_rising": false,
+    "ok": true,
+    "preheat_baseline_bytes": 112283301,
+    "quarter_points_bytes": [
+      112863563,
+      113396675,
+      113453779,
+      113047403
+    ],
+    "quarter_points_valid": true,
+    "start_bytes": 35502545,
+    "trend_points_bytes": [
+      112283301,
+      112863563,
+      113396675,
+      113453779,
+      113047403
+    ]
+  },
+  "memory_snapshots_bytes": {
+    "end": 113047451,
+    "peak": 142601393,
+    "preheat_after_2s": 112283301,
+    "start_before_shell": 35502545,
+    "t15": 112863563,
+    "t30": 113396675,
+    "t45": 113453779,
+    "t60": 113047403
+  },
+  "perf_optimization_done": false,
+  "perf_optimization_note": "若指标全过则无需优化；本 JSON 记录未改夹具/未改窗口/未关渲染的真实基线。",
+  "platform": {
+    "cpu": "AMD Ryzen 5 9600X 6-Core Processor",
+    "display_driver": "Windows",
+    "godot_hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "godot_version": "4.7.2-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_vendor": "NVIDIA",
+    "headless": false,
+    "os": "Windows",
+    "os_version": "10.0.26300",
+    "renderer": "gl_compatibility"
+  },
+  "schema": "n1_w2_perf_v1",
+  "verdict": {
+    "avg_fps": 60.001,
+    "checks": {
+      "avg_fps_ge_30": true,
+      "long_frames_zero": true,
+      "memory_ok": true,
+      "p95_le_33_3ms": true,
+      "script_errors_zero": true
+    },
+    "long_frames_gt_250ms": 0,
+    "ok": true,
+    "p95_ms": 16.759,
+    "script_errors": 0,
+    "target_avg_fps_60_hit": true
+  },
+  "visibility_metrics": {
+    "active_gameshell_viewport": {
+      "center_world_px": [
+        896.0,
+        512.0
+      ],
+      "preview_size_px": [
+        1028.0,
+        544.0
+      ],
+      "shell_size_px": [
+        1280.0,
+        720.0
+      ],
+      "source": "W2-06 D-W2-06-01 指定 main.tscn/GameShell 实测载体",
+      "viewport_px": [
+        1026.0,
+        517.0
+      ],
+      "visible_non_terrain": 196,
+      "zoom": 1
+    },
+    "discrepancy_note": "验收文字写初始1×可见非地形实体≥220（W2-02 参考视口 1214×556 下为 236）；但 D-W2-06-01 同时指定必须在 GameShell 内压测，外壳顶栏/左导航使实际地图视口为 1026x517，可见非地形实体为 196（未删减夹具/未改窗口/未隐藏图层，实体总数仍 236）。两项已分别如实记录，未用参考口径冒充外壳实测；性能指标全部来自 GameShell 实际运行。",
+    "reference_viewport_w2_02": {
+      "center_world_px": [
+        896.0,
+        512.0
+      ],
+      "meets_ge_220": true,
+      "source": "W2-02 测试 run_w2_02_tests.gd:239 同一公式；原夹具基准口径",
+      "viewport_px": [
+        1214,
+        556
+      ],
+      "visible_non_terrain": 236,
+      "zoom": 1
+    },
+    "threshold_declared_for_reference_fixture": 220
+  },
+  "window": {
+    "display_window_size_px": [
+      1280,
+      720
+    ],
+    "requested_size_px": [
+      1280,
+      720
+    ],
+    "root_size_px": [
+      1280,
+      720
+    ],
+    "root_title": "春秋·天意纪 N1 W2-06 性能实测"
+  },
+  "script_error_count": 0,
+  "wrapper_process_exit_code": 0,
+  "wrapper_elapsed_seconds": 63.73,
+  "wrapper_pattern_scan": {
+    "status": "DONE",
+    "patterns": [
+      "ERROR:",
+      "SCRIPT ERROR",
+      "Parse Error"
+    ],
+    "stdout_log": "C:\\Users\\tez\\AppData\\Local\\Temp\\n1_w2_06_perf\\perf_stdout.log",
+    "stderr_log": "C:\\Users\\tez\\AppData\\Local\\Temp\\n1_w2_06_perf\\perf_stderr.log",
+    "matched_count": 0,
+    "warning_count": 0,
+    "matched_lines": [],
+    "note": "ERROR/WARNING 原文仅保存在 %TEMP% 原始日志；JSON 记录扫描计数与摘录。"
+  }
+}
