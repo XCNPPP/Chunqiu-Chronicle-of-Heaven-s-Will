@@ -1,0 +1,39 @@
+# W2-06 · 证据目录（计划占位）
+
+> 状态：**尚未开工；下面是计划，不代表已有实测证据**（2026-12-26）。所属步骤：[`../README.md`](../README.md)；验收：[`../03_W2-06验收标准.md`](../03_W2-06验收标准.md)。实现后本文件会填最终映射与哈希，未发生的 QA/PASS/指标不得预填。
+
+## 1. 计划文件清单与来源
+
+### 1.1 机器可读/摘要文档（实现后生成）
+
+| 文件 | 内容 | 生成方式 |
+|---|---|---|
+| `w2_perf_stress.json` | 压力实测原始汇总：环境/渲染器/GPU/OS/Godot、窗口、夹具/实体统计/可见非地形数、预热/采样时长、总帧、动作计数、FPS 平均/1 秒桶最低、帧时 P50/P95/P99/最大、静态内存快照、门槛判定、脚本错误数、基线/提交、是否优化 | `tests/capture_w2_perf.gd`（非 headless，60s） |
+| `w2_perf.md` | 性能摘要：命令、实测值、门槛是否达标、内存/长帧口径、异常/优化前后说明、重跑方式 | 实施者由 JSON/日志整理（不得手改数值） |
+| `w2_readability.md` | 可读性检查清单：8 页/地图三档/图层关闭/四季/stress/详情/悬停/设置诊断/错误态；发现的问题→修改→复验→对照截图 | 实施者实测整理 |
+| `w2_tests.md` | 全量回归：W1、W2-01～06 计数/退出码、非 headless 性能/截图/冒烟命令、W1 3 年空年冒烟结果、UUID/差异 | `tests/tools/run_w2_all.ps1` 与人工复核摘要 |
+| `w2_readonly.md` | W2-05 守卫复跑摘要：命令/退出码、控件与滚动计数（含若加 legend scroll 的旧/新对照）、静态扫描违规 0、负向自检/不变量摘要 | 实施者由 W2-05 测试输出整理；原始日志只在 `%TEMP%` |
+| `w2_qa.md` | 独立 `qa-w2-06` 结论：只读声明、复跑命令/观测、P0/P1/P2 与关闭情况、残余风险、最终 PASS/FAIL | 独立 QA 子代理；实施者不得代写 PASS |
+| `w2_verification.md` | AC-W2-01～08 逐条 PASS/FAIL/证据/命令/提交；本步最终验收汇报底稿；未用户验收前写待验收 | 实施者 QA PASS 后整理 |
+
+### 1.2 最终截图（全部 1280×720 PNG，Git LFS，由最终代码 `tests/capture_w2_06.gd` 生成）
+
+| 文件 | 对应需求/说明 |
+|---|---|
+| `w2_shell_overview.png`、`w2_shell_map.png`、`w2_shell_granary.png`、`w2_shell_finance.png`、`w2_shell_officials.png`、`w2_shell_council.png`、`w2_shell_history.png`、`w2_shell_settings.png` | 8 页只读主界面（`council`=国策与议政，对应旧骨架建议名 `w2_shell_policy.png`；`settings` 同时覆盖模型占位与关于/诊断只读） |
+| `w2_map_zoom1.png`、`w2_map_zoom2.png`、`w2_map_zoom3.png` | 地图 1×/2×/3×（normal 夹具；可读性检查用） |
+| `w2_layers_off.png` | 关闭若干图层后的对比（明确关闭的层，仍只读） |
+| `w2_season_spring.png`、`w2_season_summer.png`、`w2_season_autumn.png`、`w2_season_winter.png` | 四季覆色（由测试内存副本改 `map.season` 驱动，来源注明测试副本） |
+| `w2_stress.png` | stress 夹具 1×（236 实体/12 类，初始可见非地形实体 236≥220） |
+| `w2_detail_town.png`、`w2_detail_field.png`、`w2_detail_project.png`、`w2_detail_army.png` | ≥4 类实体只读详情卡（可另补 hover/convoy 等） |
+| `w2_hover_tooltip.png` | 悬停名称 tooltip（不选中的只读提示） |
+| `w2_error_fixture.png`、`w2_error_recovered.png` | 夹具读取失败错误态（测试 loader 在内存注入，不改夹具）与重试恢复 |
+
+### 1.3 历史证据（保留，不冒充最终）
+
+- W2-02/W2-03/W2-04 各自 `steps/.../evidence/` 中的旧截图、Windows-MCP 960×540 桌面截图为各步验收时的历史记录；W2-06 最终证据以本目录重拍的 1280×720 文件为准。W2-05 只读摘要见 `../W2-05_只读红线检查/evidence/w2_readonly.md`。
+- 明确不放在本目录：原始长日志、`.godot/`、用户存档、API Key、未发生结论。
+
+## 2. 当前止点
+
+仅为 W2-06 文档占位；无任何 W2-06 代码/测试/截图/QA 结论。待用户确认 D-W2-06 后实现并按上表采集。
