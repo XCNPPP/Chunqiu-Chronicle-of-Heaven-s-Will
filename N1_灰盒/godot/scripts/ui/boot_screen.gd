@@ -1,9 +1,10 @@
 extends Control
-## W1 启动自检的纯展示层（W2-04 起只渲染 BootDiagnostics 给的纯数据，不再接触任何内核对象）。
+## W1 启动自检的纯展示层：只渲染只读诊断器给出的纯数据，不再接触任何内核对象。
 ## 背景：boot_diagnostics.gd 负责做一次只读自检并把结果压成字符串/数字；这里只负责画出来。
 
 const ThemeKit = preload("res://godot/scripts/ui/theme/n1_theme.gd")
-const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
+## W2-05 归位：BootDiagnostics 的诊断实现在 readmodel；展示层只保留纯数据读取别名。
+const BootReadout = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 
 const C_BG := Color("#091019")
 const C_PANEL := Color("#101b28")
@@ -34,7 +35,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = ThemeKit.make_theme()
 	if _boot_data.is_empty():
-		_boot_data = BootDiagnostics.collect()
+		_boot_data = BootReadout.collect()
 	_build_ui()
 
 

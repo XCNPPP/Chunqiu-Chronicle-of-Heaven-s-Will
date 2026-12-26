@@ -4,7 +4,8 @@ extends Control
 
 const UI = preload("res://godot/scripts/ui/theme/n1_theme.gd")
 const W2ViewProvider = preload("res://godot/scripts/readmodel/w2_view_provider.gd")
-const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
+## W2-05 归位：只预加载 readmodel 的纯数据诊断器（旧名 BootDiagnostics 不再出现在 UI 代码）。
+const BootReadout = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 const NavButton = preload("res://godot/scripts/ui/shell/nav_button.gd")
 const OverviewPage = preload("res://godot/scripts/ui/pages/overview_page.gd")
 const MapPage = preload("res://godot/scripts/ui/pages/map_page.gd")
@@ -80,7 +81,7 @@ var _retry_button: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UI.make_theme()
-	_diagnostics = BootDiagnostics.collect()
+	_diagnostics = BootReadout.collect()
 	_build_shell()
 	_load_fixture()
 
