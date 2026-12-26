@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_operation_params",
+  "region_ids": [
+    "qin_weibei",
+    "qin_qixi",
+    "jin_jinbeiyuan",
+    "jin_fenghui",
+    "qi_linzi",
+    "qi_haibin",
+    "chu_jianghan",
+    "chu_yunmeng"
+  ],
+  "initial_amendments": {
+    "jin_fenghui": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "chu_yunmeng": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "qin_qixi": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "qin_weibei": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "qi_haibin": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "jin_jinbeiyuan": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "qi_linzi": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    },
+    "chu_jianghan": {
+      "manure_units": 3000,
+      "lime_units": 1200
+    }
+  },
+  "plough_valid_days": 45,
+  "amendment_types": {
+    "manure": {
+      "fertility_gain_points": 4,
+      "units_per_mu": 1,
+      "max_applications_per_crop": 1
+    },
+    "lime": {
+      "fertility_gain_points": 6,
+      "units_per_mu": 1,
+      "max_applications_per_crop": 1
+    }
+  },
+  "operations_by_crop": {
+    "hemp": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 70
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 90,
+        "start_day": 10,
+        "end_day": 60
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 75,
+        "start_day": 10,
+        "end_day": 60
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 55,
+        "start_day": 0,
+        "end_day": 99,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 45,
+        "start_day": 0,
+        "end_day": 99,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 150
+      }
+    },
+    "rice": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 80
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 110,
+        "start_day": 10,
+        "end_day": 90
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 90,
+        "start_day": 10,
+        "end_day": 90
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 70,
+        "start_day": 0,
+        "end_day": 149,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 60,
+        "start_day": 0,
+        "end_day": 149,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 180
+      }
+    },
+    "broomcorn": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 65
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 80,
+        "start_day": 10,
+        "end_day": 70
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 70,
+        "start_day": 10,
+        "end_day": 70
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 55,
+        "start_day": 0,
+        "end_day": 119,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 45,
+        "start_day": 0,
+        "end_day": 119,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 130
+      }
+    },
+    "wheat": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 75
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 90,
+        "start_day": 10,
+        "end_day": 120
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 80,
+        "start_day": 10,
+        "end_day": 130
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 55,
+        "start_day": 0,
+        "end_day": 239,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 50,
+        "start_day": 0,
+        "end_day": 239,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 150
+      }
+    },
+    "soybean": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 65
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 90,
+        "start_day": 10,
+        "end_day": 70
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 75,
+        "start_day": 10,
+        "end_day": 70
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 50,
+        "start_day": 0,
+        "end_day": 119,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 40,
+        "start_day": 0,
+        "end_day": 119,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 140
+      }
+    },
+    "millet": {
+      "plough": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 60
+      },
+      "hoe_weed": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 80,
+        "start_day": 10,
+        "end_day": 80
+      },
+      "fertilize_apply": {
+        "use": "farm_fertility",
+        "priority": 4,
+        "days_per_mu_bp": 70,
+        "start_day": 10,
+        "end_day": 80
+      },
+      "protect_pest": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 50,
+        "start_day": 0,
+        "end_day": 149,
+        "effect_days": 60
+      },
+      "protect_frost": {
+        "use": "farm_core",
+        "priority": 3,
+        "days_per_mu_bp": 45,
+        "start_day": 0,
+        "end_day": 149,
+        "effect_days": 45
+      },
+      "harvest": {
+        "use": "farm_core",
+        "priority": 1,
+        "days_per_mu_bp": 120
+      }
+    }
+  },
+  "harvest_shortfall_loss_bp_by_crop": {
+    "millet": 2500,
+    "broomcorn": 2400,
+    "soybean": 2800,
+    "wheat": 2200,
+    "rice": 3000,
+    "hemp": 1800
+  },
+  "management": {
+    "base_bp": 10000,
+    "late_sow_penalty_bp_per_day": 120,
+    "late_sow_cap_bp": 1800,
+    "missed_timely_plough_penalty_bp": 900,
+    "missed_hoe_weed_penalty_bp": 1500,
+    "base_harvest_loss_bp_by_crop": {
+      "millet": 350,
+      "broomcorn": 300,
+      "soybean": 400,
+      "wheat": 300,
+      "rice": 500,
+      "hemp": 450
+    },
+    "late_harvest_loss_bp_per_day_by_crop": {
+      "millet": 90,
+      "broomcorn": 85,
+      "soybean": 100,
+      "wheat": 80,
+      "rice": 110,
+      "hemp": 95
+    },
+    "late_harvest_cap_bp": 2500,
+    "max_harvest_loss_bp": 9000
+  }
+}

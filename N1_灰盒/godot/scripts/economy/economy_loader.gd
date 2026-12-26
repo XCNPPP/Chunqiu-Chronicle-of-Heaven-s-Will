@@ -670,3 +670,355 @@ static func validate_tables_v2(raw_tables: Variant) -> Dictionary:
 		"initial_lands": initial_doc,
 	}
 	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v2(tables)}
+
+# ============================================================ W3-03 v3 (nine tables)
+const V3_NEW_KEYS := ["weather_params", "operation_params", "disaster_params", "warm_winter_params"]
+const V3_TABLE_KEYS := ["population_params", "regions", "crops", "soil_params", "initial_lands", "weather_params", "operation_params", "disaster_params", "warm_winter_params"]
+const WEATHER_PATH := "res://data/w3/w3_weather_params.json"
+const OPERATION_PATH := "res://data/w3/w3_operation_params.json"
+const DISASTER_PATH := "res://data/w3/w3_disaster_params.json"
+const WARM_WINTER_PATH := "res://data/w3/w3_warm_winter_params.json"
+const WEATHER_SCHEMA_PATH := "res://data/schema/w3_weather_params.schema.json"
+const OPERATION_SCHEMA_PATH := "res://data/schema/w3_operation_params.schema.json"
+const DISASTER_SCHEMA_PATH := "res://data/schema/w3_disaster_params.schema.json"
+const WARM_WINTER_SCHEMA_PATH := "res://data/schema/w3_warm_winter_params.schema.json"
+
+static func hash_tables_v3(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V3_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+static func load_tables_v3() -> Dictionary:
+	var paths: Dictionary = {"population_params": PARAMS_PATH, "regions": REGIONS_PATH, "crops": CROPS_PATH, "soil_params": SOIL_PATH, "initial_lands": INITIAL_LANDS_PATH, "weather_params": WEATHER_PATH, "operation_params": OPERATION_PATH, "disaster_params": DISASTER_PATH, "warm_winter_params": WARM_WINTER_PATH}
+	var docs: Dictionary = {}
+	for key in V3_TABLE_KEYS:
+		var rr: Dictionary = _read_json(str(paths[key]))
+		if not bool(rr.get("ok", false)):
+			return _fail("%s 表不可读：%s" % [key, str(rr.get("error", ""))])
+		docs[key] = rr["value"]
+	return validate_tables_v3(docs)
+
+static func _int_array_of(value: Variant, size: int, lo: int, hi: int) -> bool:
+	if typeof(value) != TYPE_ARRAY or (value as Array).size() != size:
+		return false
+	for v in value:
+		if not ValueUtils.is_integral(v) or int(v) < lo or int(v) > hi:
+			return false
+	return true
+
+static func _crop_map_ok(map: Variant, crops: Array, lo: int, hi: int, size: int) -> String:
+	if typeof(map) != TYPE_DICTIONARY or (map as Dictionary).size() != crops.size():
+		return "作物映射键数不符"
+	for cid in crops:
+		if not (map as Dictionary).has(str(cid)) or not _int_array_of((map as Dictionary)[str(cid)], size, lo, hi):
+			return "作物映射 %s 缺失或数值越界" % str(cid)
+	return ""
+
+static func _crop_scalar_map_ok(map: Variant, crops: Array, lo: int, hi: int) -> String:
+	if typeof(map) != TYPE_DICTIONARY or (map as Dictionary).size() != crops.size():
+		return "作物映射键数不符"
+	for cid in crops:
+		if not (map as Dictionary).has(str(cid)):
+			return "作物映射 %s 缺失" % str(cid)
+		var v: Variant = (map as Dictionary)[str(cid)]
+		if typeof(v) == TYPE_BOOL or typeof(v) == TYPE_FLOAT or typeof(v) == TYPE_STRING or not ValueUtils.is_integral(v) or int(v) < lo or int(v) > hi:
+			return "作物映射 %s 数值非法" % str(cid)
+	return ""
+
+static func _region_map_ok(map: Variant, rids: Array, size: int, lo: int, hi: int) -> String:
+	if typeof(map) != TYPE_DICTIONARY or (map as Dictionary).size() != rids.size():
+		return "地区映射键数不符"
+	for rid in rids:
+		if not (map as Dictionary).has(str(rid)) or not _int_array_of((map as Dictionary)[str(rid)], size, lo, hi):
+			return "地区映射 %s 缺失或数值越界" % str(rid)
+	return ""
+
+static func _region_scalar_map_ok(map: Variant, rids: Array, lo: int, hi: int) -> String:
+	if typeof(map) != TYPE_DICTIONARY or (map as Dictionary).size() != rids.size():
+		return "地区映射键数不符"
+	for rid in rids:
+		if not (map as Dictionary).has(str(rid)):
+			return "地区映射 %s 缺失" % str(rid)
+		var v: Variant = (map as Dictionary)[str(rid)]
+		if typeof(v) == TYPE_BOOL or typeof(v) == TYPE_FLOAT or typeof(v) == TYPE_STRING or not ValueUtils.is_integral(v) or int(v) < lo or int(v) > hi:
+			return "地区映射 %s 数值非法" % str(rid)
+	return ""
+
+static func _validate_weather_cross(w: Dictionary, rids: Array, crops: Array) -> String:
+	if not _same_string_array(w["region_ids"], rids):
+		return "weather.region_ids 与主地区表不一致"
+	var levels: Array = w["rain_levels"]
+	var expect_ids: Array = ["severe_drought", "drought", "normal", "wet", "flood"]
+	var prev_rain_bp: int = 0
+	for i in range(5):
+		var lv: Dictionary = levels[i]
+		if str(lv["id"]) != str(expect_ids[i]) or not ValueUtils.is_integral(lv["rank"]) or int(lv["rank"]) != i - 2 or not ValueUtils.is_integral(lv["rain_bp"]) or int(lv["rain_bp"]) < 1 or int(lv["rain_bp"]) > 50000:
+			return "weather.rain_levels[%d] 非法" % i
+		if int(lv["rain_bp"]) <= prev_rain_bp:
+			return "weather.rain_levels[%d].rain_bp 必须随档位严格递增" % i
+		prev_rain_bp = int(lv["rain_bp"])
+	if not _int_array_of(w["season_by_month"], 12, 0, 3):
+		return "weather.season_by_month 非法"
+	var err: String = _region_map_ok(w["rain_base_points_by_region"], rids, 12, 0, 1000)
+	if err != "":
+		return "weather.rain_base_points_by_region " + err
+	err = _region_map_ok(w["evapotranspiration_points_by_region"], rids, 12, 0, 500)
+	if err != "":
+		return "weather.evapotranspiration_points_by_region " + err
+	for map_key in ["irrigation_points_by_region", "reserved_drainage_points_by_region"]:
+		err = _region_map_ok(w[map_key], rids, 12, 0, 0)
+		if err != "":
+			return "weather.%s 为 W3-07 预留，当前必须全 0：%s" % [map_key, err]
+	var probs: Dictionary = w["rain_probabilities_bp_by_region_season"]
+	if probs.size() != rids.size():
+		return "weather 概率地区键数不符"
+	for rid in rids:
+		var rows: Variant = probs.get(str(rid), null)
+		if typeof(rows) != TYPE_ARRAY or (rows as Array).size() != 4:
+			return "weather 概率 %s 必须为四季×五级" % str(rid)
+		for s in range(4):
+			if not _int_array_of(rows[s], 5, 0, 10000):
+				return "weather 概率 %s 季 %d 非法" % [str(rid), s]
+			var total: int = 0
+			for p in rows[s]:
+				total += int(p)
+			if total != 10000:
+				return "weather 概率 %s 季 %d 合计 %d≠10000" % [str(rid), s, total]
+	var kinds: Dictionary = w["initial_moisture_points_by_kind"]
+	if not _has_exact_keys(kinds, ["dryland", "paddy"]) or not ValueUtils.is_integral(kinds["dryland"]) or not ValueUtils.is_integral(kinds["paddy"]) or int(kinds["dryland"]) < 0 or int(kinds["dryland"]) > 100 or int(kinds["paddy"]) < 0 or int(kinds["paddy"]) > 100:
+		return "weather.initial_moisture_points_by_kind 非法"
+	for pair in [["stage_crop_need_points", 0, 100], ["optimal_moisture_points", 0, 100], ["stage_sensitivity_bp_per_point", 1, 500]]:
+		err = _crop_map_ok(w[str(pair[0])], crops, int(pair[1]), int(pair[2]), 5)
+		if err != "":
+			return "weather.%s %s" % [str(pair[0]), err]
+	if not ValueUtils.is_integral(w["min_water_bp"]) or int(w["min_water_bp"]) < 0 or int(w["min_water_bp"]) > 10000:
+		return "weather.min_water_bp 非法"
+	return ""
+
+static func _validate_operation_cross(o: Dictionary, rids: Array, crops: Array, crop_docs: Array) -> String:
+	if not _same_string_array(o["region_ids"], rids):
+		return "operation.region_ids 与主地区表不一致"
+	if not ValueUtils.is_integral(o["plough_valid_days"]) or int(o["plough_valid_days"]) < 1 or int(o["plough_valid_days"]) > 360:
+		return "operation.plough_valid_days 非法"
+	var am: Dictionary = o["initial_amendments"]
+	if am.size() != rids.size():
+		return "operation.initial_amendments 键数不符"
+	for rid in rids:
+		var row: Variant = am.get(str(rid), null)
+		if typeof(row) != TYPE_DICTIONARY or not _has_exact_keys(row, ["manure_units", "lime_units"]) or not ValueUtils.is_integral(row["manure_units"]) or not ValueUtils.is_integral(row["lime_units"]) or int(row["manure_units"]) < 0 or int(row["manure_units"]) > MAX_FACT_VALUE or int(row["lime_units"]) < 0 or int(row["lime_units"]) > MAX_FACT_VALUE:
+			return "operation.initial_amendments.%s 非法" % str(rid)
+	var at: Dictionary = o["amendment_types"]
+	if not _has_exact_keys(at, ["manure", "lime"]):
+		return "operation.amendment_types 必须恰为 manure/lime"
+	for kind in ["manure", "lime"]:
+		var a: Dictionary = at[kind]
+		if not _has_exact_keys(a, ["fertility_gain_points", "units_per_mu", "max_applications_per_crop"]):
+			return "operation.amendment_types.%s 字段不符" % kind
+		for k in ["fertility_gain_points", "units_per_mu", "max_applications_per_crop"]:
+			if not ValueUtils.is_integral(a[k]) or int(a[k]) < 1 or int(a[k]) > 100:
+				return "operation.amendment_types.%s.%s 非法" % [kind, k]
+	var ops: Dictionary = o["operations_by_crop"]
+	if ops.size() != crops.size():
+		return "operation.operations_by_crop 键数不符"
+	var allowed: Dictionary = {"plough": ["use", "priority", "days_per_mu_bp"], "hoe_weed": ["use", "priority", "days_per_mu_bp", "start_day", "end_day"], "fertilize_apply": ["use", "priority", "days_per_mu_bp", "start_day", "end_day"], "protect_pest": ["use", "priority", "days_per_mu_bp", "start_day", "end_day", "effect_days"], "protect_frost": ["use", "priority", "days_per_mu_bp", "start_day", "end_day", "effect_days"], "harvest": ["use", "priority", "days_per_mu_bp"]}
+	for cid in crops:
+		var row2: Variant = ops.get(str(cid), null)
+		if typeof(row2) != TYPE_DICTIONARY or not _has_exact_keys(row2, allowed.keys()):
+			return "operation.operations_by_crop.%s 必须含六操作" % str(cid)
+		var grow: int = 0
+		for c in crops:
+			if str(c) == str(cid):
+				for cdoc in crop_docs:
+					if str(cdoc["id"]) == str(cid):
+						grow = int(cdoc["grow_days"])
+		for op_name in allowed.keys():
+			var op: Dictionary = row2[op_name]
+			if not _has_exact_keys(op, allowed[op_name]):
+				return "operation.%s.%s 字段不符" % [str(cid), op_name]
+			var exp_use: String = "farm_fertility" if op_name == "fertilize_apply" else "farm_core"
+			var exp_prio: int = 4 if op_name == "fertilize_apply" else (1 if op_name == "harvest" else 3)
+			if str(op["use"]) != exp_use or not ValueUtils.is_integral(op["priority"]) or int(op["priority"]) != exp_prio:
+				return "operation.%s.%s 的全周唯一 use/priority 非法" % [str(cid), op_name]
+			if not ValueUtils.is_integral(op["days_per_mu_bp"]) or int(op["days_per_mu_bp"]) < 1 or int(op["days_per_mu_bp"]) > 100000:
+				return "operation.%s.%s 工日系数非法" % [str(cid), op_name]
+			if op_name in ["hoe_weed", "fertilize_apply"]:
+				if not ValueUtils.is_integral(op["start_day"]) or not ValueUtils.is_integral(op["end_day"]) or int(op["start_day"]) < 0 or int(op["end_day"]) < int(op["start_day"]) or int(op["end_day"]) >= grow:
+					return "operation.%s.%s 农时窗口越界" % [str(cid), op_name]
+			if op_name in ["protect_pest", "protect_frost"]:
+				if not ValueUtils.is_integral(op["start_day"]) or not ValueUtils.is_integral(op["end_day"]) or int(op["start_day"]) != 0 or int(op["end_day"]) != grow - 1 or not ValueUtils.is_integral(op["effect_days"]) or int(op["effect_days"]) < 1 or int(op["effect_days"]) > 360:
+					return "operation.%s.%s 防护窗/时效非法" % [str(cid), op_name]
+	var err: String = _crop_scalar_map_ok(o["harvest_shortfall_loss_bp_by_crop"], crops, 0, 10000)
+	if err != "":
+		return "operation.harvest_shortfall_loss_bp_by_crop " + err
+	var m: Dictionary = o["management"]
+	var mk: Array = ["base_bp", "late_sow_penalty_bp_per_day", "late_sow_cap_bp", "missed_timely_plough_penalty_bp", "missed_hoe_weed_penalty_bp", "base_harvest_loss_bp_by_crop", "late_harvest_loss_bp_per_day_by_crop", "late_harvest_cap_bp", "max_harvest_loss_bp"]
+	if not _has_exact_keys(m, mk):
+		return "operation.management 字段不符"
+	for k in ["base_bp", "late_sow_penalty_bp_per_day", "late_sow_cap_bp", "missed_timely_plough_penalty_bp", "missed_hoe_weed_penalty_bp", "late_harvest_cap_bp", "max_harvest_loss_bp"]:
+		if not ValueUtils.is_integral(m[k]) or int(m[k]) < 0 or int(m[k]) > 10000:
+			return "operation.management.%s 非法" % k
+	if int(m["base_bp"]) != 10000:
+		return "operation.management.base_bp 必须为 10000"
+	if int(m["late_sow_cap_bp"]) > int(m["base_bp"]) or int(m["missed_timely_plough_penalty_bp"]) + int(m["missed_hoe_weed_penalty_bp"]) > int(m["base_bp"]) or int(m["late_sow_cap_bp"]) + int(m["missed_timely_plough_penalty_bp"]) + int(m["missed_hoe_weed_penalty_bp"]) > int(m["base_bp"]):
+		return "operation.management 罚分可超过 base_bp（会静默夹取，禁止）"
+	for pair in [["base_harvest_loss_bp_by_crop", 0, 10000], ["late_harvest_loss_bp_per_day_by_crop", 0, 10000]]:
+		err = _crop_scalar_map_ok(m[str(pair[0])], crops, int(pair[1]), int(pair[2]))
+		if err != "":
+			return "operation.management.%s %s" % [str(pair[0]), err]
+	return ""
+
+static func _validate_disaster_cross(d: Dictionary, rids: Array, crops: Array) -> String:
+	if not _same_string_array(d["region_ids"], rids):
+		return "disaster.region_ids 与主地区表不一致"
+	for typ in ["drought", "waterlog"]:
+		var t: Dictionary = d[typ]
+		if not _has_exact_keys(t, ["moisture_max_points" if typ == "drought" else "moisture_min_points", "min_consecutive_months", "loss_bp_by_crop", "stage_factor_bp"]):
+			return "disaster.%s 字段不符" % typ
+		var mk: String = "moisture_max_points" if typ == "drought" else "moisture_min_points"
+		if not ValueUtils.is_integral(t[mk]) or int(t[mk]) < 0 or int(t[mk]) > 100 or not ValueUtils.is_integral(t["min_consecutive_months"]) or int(t["min_consecutive_months"]) < 1 or int(t["min_consecutive_months"]) > 12 or not _int_array_of(t["stage_factor_bp"], 5, 0, 20000):
+			return "disaster.%s 阈值/阶段因子非法" % typ
+		var err: String = _crop_scalar_map_ok(t["loss_bp_by_crop"], crops, 0, 10000)
+		if err != "":
+			return "disaster.%s.loss_bp_by_crop %s" % [typ, err]
+	var p: Dictionary = d["pest"]
+	if not _has_exact_keys(p, ["base_trigger_bp_by_region", "vulnerable_months_by_crop", "moisture_dry_below_points", "moisture_wet_above_points", "dry_factor_bp", "moderate_factor_bp", "wet_factor_bp", "loss_bp_by_crop", "stage_factor_bp", "protection_remain_bp"]):
+		return "disaster.pest 字段不符"
+	var err2: String = _region_scalar_map_ok(p["base_trigger_bp_by_region"], rids, 0, 10000)
+	if err2 != "":
+		return "disaster.pest.base_trigger_bp_by_region " + err2
+	if not ValueUtils.is_integral(p["moisture_dry_below_points"]) or not ValueUtils.is_integral(p["moisture_wet_above_points"]) or int(p["moisture_dry_below_points"]) < 0 or int(p["moisture_wet_above_points"]) > 100 or int(p["moisture_dry_below_points"]) >= int(p["moisture_wet_above_points"]):
+		return "disaster.pest 湿度区间非法"
+	for k in ["dry_factor_bp", "moderate_factor_bp", "wet_factor_bp"]:
+		if not ValueUtils.is_integral(p[k]) or int(p[k]) < 0 or int(p[k]) > 30000:
+			return "disaster.pest.%s 非法" % k
+	if not _int_array_of(p["stage_factor_bp"], 5, 0, 20000) or not ValueUtils.is_integral(p["protection_remain_bp"]) or int(p["protection_remain_bp"]) < 0 or int(p["protection_remain_bp"]) > 10000:
+		return "disaster.pest 阶段/防护因子非法"
+	err2 = _crop_scalar_map_ok(p["loss_bp_by_crop"], crops, 0, 10000)
+	if err2 != "":
+		return "disaster.pest.loss_bp_by_crop " + err2
+	var months: Dictionary = p["vulnerable_months_by_crop"]
+	if months.size() != crops.size():
+		return "disaster.pest.vulnerable_months_by_crop 键数不符"
+	for cid in crops:
+		var arr: Variant = months.get(str(cid), null)
+		if typeof(arr) != TYPE_ARRAY or (arr as Array).is_empty():
+			return "disaster.pest.vulnerable_months_by_crop.%s 必须非空" % str(cid)
+		for mv in arr:
+			if not ValueUtils.is_integral(mv) or int(mv) < 1 or int(mv) > 12:
+				return "disaster.pest 月份非法"
+	var f: Dictionary = d["frost"]
+	if not _has_exact_keys(f, ["base_probability_bp_by_region", "draw_months", "month_factor_bp", "vulnerable_months_by_crop", "loss_bp_by_crop", "stage_factor_bp", "protection_remain_bp"]):
+		return "disaster.frost 字段不符"
+	err2 = _region_scalar_map_ok(f["base_probability_bp_by_region"], rids, 0, 10000)
+	if err2 != "":
+		return "disaster.frost.base_probability_bp_by_region " + err2
+	if typeof(f["draw_months"]) != TYPE_ARRAY or (f["draw_months"] as Array).is_empty():
+		return "disaster.frost.draw_months 必须非空"
+	for mv2 in f["draw_months"]:
+		if not ValueUtils.is_integral(mv2) or int(mv2) < 1 or int(mv2) > 12:
+			return "disaster.frost.draw_months 含非法月"
+	if not _int_array_of(f["month_factor_bp"], 12, 0, 20000) or not _int_array_of(f["stage_factor_bp"], 5, 0, 20000) or not ValueUtils.is_integral(f["protection_remain_bp"]) or int(f["protection_remain_bp"]) < 0 or int(f["protection_remain_bp"]) > 10000:
+		return "disaster.frost 因子非法"
+	err2 = _crop_scalar_map_ok(f["loss_bp_by_crop"], crops, 0, 10000)
+	if err2 != "":
+		return "disaster.frost.loss_bp_by_crop " + err2
+	var fm: Dictionary = f["vulnerable_months_by_crop"]
+	if fm.size() != crops.size():
+		return "disaster.frost.vulnerable_months_by_crop 键数不符"
+	for cid in crops:
+		var arr2: Variant = fm.get(str(cid), null)
+		if typeof(arr2) != TYPE_ARRAY or (arr2 as Array).is_empty():
+			return "disaster.frost.vulnerable_months_by_crop.%s 必须非空" % str(cid)
+		for mv3 in arr2:
+			if not ValueUtils.is_integral(mv3) or int(mv3) < 1 or int(mv3) > 12 or not (f["draw_months"] as Array).has(int(mv3)):
+				return "disaster.frost 易感月不在抽霜月/非法"
+	var b: Dictionary = d["reserved_w3_07_buffers"]
+	if not _has_exact_keys(b, ["drought_buffer_bp_by_region", "waterlog_drain_bp_by_region", "dyke_protection_bp_by_region"]):
+		return "disaster.reserved_w3_07_buffers 字段不符"
+	for bk in b.keys():
+		err2 = _region_scalar_map_ok(b[bk], rids, 0, 0)
+		if err2 != "":
+			return "disaster reserved_w3_07_buffers.%s 为 W3-07 预留，当前必须全 0：%s" % [str(bk), err2]
+	return ""
+
+static func validate_tables_v3(raw_tables: Variant) -> Dictionary:
+	if typeof(raw_tables) != TYPE_DICTIONARY:
+		return _fail("w3_tables_v3 必须是字典")
+	var raw: Dictionary = raw_tables as Dictionary
+	if not _has_exact_keys(raw, V3_TABLE_KEYS):
+		return _fail("w3_tables_v3 顶层必须且只能包含 %s" % str(V3_TABLE_KEYS))
+	var v2raw: Dictionary = {}
+	for key in V2_TABLE_KEYS:
+		v2raw[key] = raw[key]
+	var v2res: Dictionary = validate_tables_v2(v2raw)
+	if not bool(v2res.get("ok", false)):
+		return _fail("v2 五表校验失败：%s" % str(v2res.get("error", "")))
+	var norm: Variant = _normalize_integral({"weather_params": raw["weather_params"], "operation_params": raw["operation_params"], "disaster_params": raw["disaster_params"], "warm_winter_params": raw["warm_winter_params"]})
+	if typeof(norm) != TYPE_DICTIONARY:
+		return _fail("v3 新表规范化失败")
+	var nd: Dictionary = norm as Dictionary
+	var wd: Dictionary = nd["weather_params"]
+	var od: Dictionary = nd["operation_params"]
+	var dd: Dictionary = nd["disaster_params"]
+	var ww: Dictionary = nd["warm_winter_params"]
+	for triple in [[wd, WEATHER_SCHEMA_PATH], [od, OPERATION_SCHEMA_PATH], [dd, DISASTER_SCHEMA_PATH], [ww, WARM_WINTER_SCHEMA_PATH]]:
+		var err: String = _schema_validate(triple[0], str(triple[1]))
+		if err != "":
+			return _fail(err)
+	var v2t: Dictionary = v2res["tables"]
+	var rids: Array = []
+	for rdoc in v2t["regions"]["regions"]:
+		rids.append(str(rdoc["id"]))
+	rids.sort()
+	# 地区顺序统一规范化为字典序升序：表内排列不影响哈希、天气抽取或地块处理顺序。
+	for v3doc in [wd, od, dd, ww]:
+		v3doc["region_ids"] = rids.duplicate()
+	var crop_docs: Array = v2t["crops"]["crops"]
+	var crops: Array = []
+	for cdoc in crop_docs:
+		crops.append(str(cdoc["id"]))
+	crops.sort()
+	var e1: String = _validate_weather_cross(wd, rids, crops)
+	if e1 != "":
+		return _fail(e1)
+	var e2: String = _validate_operation_cross(od, rids, crops, crop_docs)
+	if e2 != "":
+		return _fail(e2)
+	var e3: String = _validate_disaster_cross(dd, rids, crops)
+	if e3 != "":
+		return _fail(e3)
+	var e4: String = _validate_warm_winter_cross(ww, rids)
+	if e4 != "":
+		return _fail(e4)
+	var tables: Dictionary = v2t.duplicate(true)
+	tables["weather_params"] = wd
+	tables["operation_params"] = od
+	tables["disaster_params"] = dd
+	tables["warm_winter_params"] = ww
+	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v3(tables)}
+
+static func _validate_warm_winter_cross(w: Dictionary, rids: Array) -> String:
+	if not _same_string_array(w["region_ids"], rids):
+		return "warm_winter.region_ids 与主地区表不一致"
+	for mk in ["winter_months", "pest_carry_months"]:
+		if not _int_array_of(w[mk], (w[mk] as Array).size() if typeof(w[mk]) == TYPE_ARRAY else -1, 1, 12):
+			return "warm_winter.%s 必须为非空整数月份数组" % mk
+		var seen: Dictionary = {}
+		for mv in w[mk]:
+			if seen.has(int(mv)):
+				return "warm_winter.%s 月份重复" % mk
+			seen[int(mv)] = true
+		if (w[mk] as Array).is_empty():
+			return "warm_winter.%s 不得为空" % mk
+	for pair in [["warm_winter_roll_min", 0, 9999], ["frost_probability_factor_bp", 0, 10000]]:
+		if not ValueUtils.is_integral(w[str(pair[0])]) or int(w[str(pair[0])]) < int(pair[1]) or int(w[str(pair[0])]) > int(pair[2]):
+			return "warm_winter.%s 非法" % str(pair[0])
+	if not ValueUtils.is_integral(w["pest_trigger_factor_bp"]) or int(w["pest_trigger_factor_bp"]) < 10000 or int(w["pest_trigger_factor_bp"]) > 20000:
+		return "warm_winter.pest_trigger_factor_bp 必须在 10000..20000"
+	if not _int_array_of([w["judgment_month"]], 1, 1, 12) or not (w["winter_months"] as Array).has(int(w["judgment_month"])):
+		return "warm_winter.judgment_month 必须在冬季月份内"
+	for dm in w["winter_months"]:
+		if (w["pest_carry_months"] as Array).has(int(dm)):
+			return "warm_winter.winter_months 与 pest_carry_months 不得重叠"
+	return ""

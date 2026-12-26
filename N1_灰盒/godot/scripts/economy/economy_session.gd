@@ -13,6 +13,7 @@ const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
 
 const SNAPSHOT_VERSION := 1
 const SNAPSHOT_VERSION_V2 := 2
+const SNAPSHOT_VERSION_V3 := 3
 const SNAPSHOT_KEYS := ["w3_schema_version", "rules", "economy"]
 const W3_STAGES := ["production", "consumption", "disaster", "settlement"]
 
@@ -128,6 +129,10 @@ static func from_snapshot(snapshot: Variant, raw_registry: Dictionary, w3_tables
 		if typeof(w3_tables) != TYPE_DICTIONARY:
 			return _fail("raw_registry/w3_tables 必须为字典")
 		return _from_snapshot_v2_checked(snap, raw_registry, w3_tables)
+	if version == SNAPSHOT_VERSION_V3:
+		if typeof(w3_tables) != TYPE_DICTIONARY:
+			return _fail("raw_registry/w3_tables 必须为字典")
+		return _from_snapshot_v3_checked(snap, raw_registry, w3_tables)
 	if version != SNAPSHOT_VERSION:
 		return _fail("W3Snapshot w3_schema_version 不支持")
 	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
@@ -190,13 +195,130 @@ static func _from_snapshot_v2_checked(snap: Dictionary, raw_registry: Dictionary
 		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
 	return {"ok": true, "error": "", "session": session}
 
+static func create_v3(seed_value: Variant, clock_config: Dictionary, raw_registry: Dictionary, nation_id: String, w3_tables_v3: Dictionary, initial_args: Dictionary = {}) -> Dictionary:
+	if typeof(clock_config) != TYPE_DICTIONARY or typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables_v3) != TYPE_DICTIONARY:
+		return _fail("clock_config/raw_registry/w3_tables_v3 必须为字典")
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(nation_id):
+		return _fail("未知国家：%s" % str(nation_id))
+	if typeof(initial_args) != TYPE_DICTIONARY:
+		return _fail("initial_args 必须为字典")
+	for k in initial_args.keys():
+		if not ["inject_settlement_failure"].has(str(k)):
+			return _fail("initial_args 含未知键：%s" % str(k))
+	if not ValueUtils.is_integral(clock_config.get("start_year", null)) or int(clock_config["start_year"]) != -770:
+		return _fail("UNSUPPORTED_START_CLOCK：W3-03 v3 只支持 start_year=-770")
+	if clock_config.has("start_month") and (not ValueUtils.is_integral(clock_config["start_month"]) or int(clock_config["start_month"]) != 1):
+		return _fail("UNSUPPORTED_START_CLOCK：W3-03 v3 只支持 start_month=1")
+	var rules_res: Dictionary = RulesCore.create(seed_value, clock_config, raw_registry, nation_id)
+	if not bool(rules_res.get("ok", false)):
+		return _fail(str(rules_res.get("error", "W1 RulesCore 创建失败")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	if int(clock["year"]) != -770 or int(clock["month"]) != 1 or int(clock["day"]) != 1:
+		return _fail("UNSUPPORTED_START_CLOCK：W3-03 v3 只支持标准开局 -770-01-01")
+	var econ_res: Dictionary = EconomyCore.create_v3(w3_tables_v3, nation_id, int(clock["year"]), int(clock["month"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail(str(econ_res.get("error", "W3 v3 数据表/经济内核初始化失败")))
+	var core: RefCounted = econ_res["core"]
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, initial_args)
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+static func _from_snapshot_v3_checked(snap: Dictionary, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
+	if typeof(raw_registry) != TYPE_DICTIONARY:
+		return _fail("raw_registry/w3_tables 必须为字典")
+	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot rules/economy 必须为字典")
+	var rules_res: Dictionary = RulesCore.from_snapshot((snap["rules"] as Dictionary).duplicate(true), raw_registry)
+	if not bool(rules_res.get("ok", false)):
+		return _fail("W1 rules 快照无效：%s" % str(rules_res.get("error", "")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	var econ_res: Dictionary = EconomyCore.from_snapshot_v3((snap["economy"] as Dictionary).duplicate(true), w3_tables, int(clock["year"]), int(clock["month"]), int(clock["day"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail("W3 economy v3 快照无效：%s" % str(econ_res.get("error", "")))
+	var core: RefCounted = econ_res["core"]
+	# 天气事实不是自我认证：从 W1 可信种子独立重放天气/虫害流，并核对每条月事实和流末态。
+	var rng_origin_error: String = _verify_weather_rng_origin(core, snap["rules"])
+	if rng_origin_error != "":
+		return _fail(rng_origin_error)
+	if str(rules.nation_id()) != core.active_nation_id():
+		return _fail("W1 rules.nation_id 与 W3 economy.active_nation_id 不一致")
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, {})
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+
+static func _verify_weather_rng_origin(core: RefCounted, rules_snap: Dictionary) -> String:
+	var seed_v: Variant = (rules_snap as Dictionary).get("seed", null)
+	if not ValueUtils.is_integral(seed_v) or int(seed_v) <= 0:
+		return "W3_WEATHER_RNG_SEED_INVALID：rules.seed 必须为正整数"
+	var rng: RefCounted = load("res://godot/scripts/core/rng_streams.gd").new(int(seed_v))
+	var rids: Array = core._ordered_region_ids()
+	rids.sort()
+	var month_seen: Dictionary = {}
+	var expected_facts: int = 0
+	for fv in core._ledger:
+		var f: Dictionary = fv
+		if str(f["kind"]) != "weather_month":
+			continue
+		var my: String = "%d-%02d" % [int(f["date"]["year"]), int(f["date"]["month"])]
+		if month_seen.has(my):
+			continue
+		month_seen[my] = true
+		for rid in rids:
+			var wr: Dictionary = core._weather_fact_for(0, str(rid), int(f["date"]["year"]), int(f["date"]["month"]), {"rain_roll": 0, "pest_roll": 0, "frost_roll": 0, "warm_winter_roll": 0})
+			var wstream: RandomNumberGenerator = rng.get_stream("weather")
+			var pstream: RandomNumberGenerator = rng.get_stream("pest")
+			var draws: Dictionary = {"rain_roll": wstream.randi_range(0, 9999), "frost_roll": wstream.randi_range(0, 9999), "warm_winter_roll": wstream.randi_range(0, 9999), "pest_roll": pstream.randi_range(0, 9999)}
+			var found: Dictionary = {}
+			for cand in core._ledger:
+				if str(cand["kind"]) == "weather_month" and str(cand["region_id"]) == str(rid) and int(cand["date"]["year"]) == int(f["date"]["year"]) and int(cand["date"]["month"]) == int(f["date"]["month"]):
+					found = cand
+					break
+			if found.is_empty():
+				return "W3_WEATHER_FACT_MISSING：%s@%s" % [str(rid), my]
+			for rk in draws.keys():
+				if int(found[rk]) != int(draws[rk]):
+					return "W3_WEATHER_RNG_MISMATCH：%s@%s.%s 台账值=%s，可信种子复算=%s" % [str(rid), my, rk, str(found[rk]), str(draws[rk])]
+			expected_facts += 1
+	var final_rng: Dictionary = rng.snapshot()
+	var snap_rng: Dictionary = rules_snap.get("rng", {})
+	for domain in ["weather", "pest"]:
+		if str((snap_rng.get(domain, {}) as Dictionary).get("state", "")) != str(final_rng[domain]["state"]):
+			return "W3_WEATHER_RNG_STATE_MISMATCH：rules.rng.%s 末态与按台账复算抽取次数不一致" % domain
+	return ""
+
 
 func _stage_production(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 	var clock: Dictionary = _rules.clock_snapshot()
+	if _core.schema_version() == 3:
+		var due: Dictionary = _core.evaluate_agronomy_deadlines(int(clock["year"]), int(clock["month"]), int(clock["day"]))
+		if not bool(due.get("ok", false)):
+			return {"ok": false, "error": str(due.get("message", "农时到期检查失败"))}
 	if int(clock["day"]) == 1:
 		var res: Dictionary = _core.ensure_labor_month(int(clock["year"]), int(clock["month"]))
 		if not bool(res.get("ok", false)):
 			return {"ok": false, "error": str(res.get("message", "月初工日账失败"))}
+		if _core.schema_version() == 3:
+			var rolls: Array = []
+			var rids: Array = _core._ordered_region_ids()
+			rids.sort()
+			for rid in rids:
+				var draw_rain: Dictionary = _rules.rng_int("weather", 0, 9999)
+				var draw_frost: Dictionary = _rules.rng_int("weather", 0, 9999)
+				var draw_warm: Dictionary = _rules.rng_int("weather", 0, 9999)
+				var draw_pest: Dictionary = _rules.rng_int("pest", 0, 9999)
+				if not bool(draw_rain.get("ok", false)) or not bool(draw_frost.get("ok", false)) or not bool(draw_warm.get("ok", false)) or not bool(draw_pest.get("ok", false)):
+					return {"ok": false, "error": "月度天气随机抽取失败：" + str(draw_rain.get("error", "")) + str(draw_frost.get("error", "")) + str(draw_pest.get("error", ""))}
+				rolls.append({"rain_roll": int(draw_rain["value"]), "pest_roll": int(draw_pest["value"]), "frost_roll": int(draw_frost["value"]), "warm_winter_roll": int(draw_warm["value"])})
+			var wres: Dictionary = _core.ensure_weather_month(int(clock["year"]), int(clock["month"]), 1, rolls)
+			if not bool(wres.get("ok", false)):
+				return {"ok": false, "error": str(wres.get("message", "月度天气/水分推进失败"))}
 	return {"ok": true, "error": ""}
 
 
@@ -209,7 +331,7 @@ func _stage_disaster(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 
 
 func _stage_settlement(_rules_arg: RefCounted, ctx: Dictionary) -> Dictionary:
-	if bool(ctx.get("is_month_end", false)) and _core.schema_version() == 2:
+	if bool(ctx.get("is_month_end", false)) and (_core.schema_version() == 2 or _core.schema_version() == 3):
 		var clock_m: Dictionary = _rules.clock_snapshot()
 		var fallow_res: Dictionary = _core.apply_fallow_recovery(int(clock_m["year"]), int(clock_m["month"]), int(clock_m["day"]))
 		if not bool(fallow_res.get("ok", false)):

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "region_ids", "drought", "waterlog", "pest", "frost", "reserved_w3_07_buffers"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "table_id": {"type": "string", "const": "w3_disaster_params"},
+    "region_ids": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "string"}},
+    "drought": {"type": "object"},
+    "waterlog": {"type": "object"},
+    "pest": {"type": "object"},
+    "frost": {"type": "object"},
+    "reserved_w3_07_buffers": {"type": "object"}
+  }
+}

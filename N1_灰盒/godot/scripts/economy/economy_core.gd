@@ -120,7 +120,7 @@ func _setup(tables: Dictionary, table_hash: String, schema_version: int = 1) -> 
 			_asset_owners[str(aid)] = {"region_id": str(reg["id"]), "kind": "granary"}
 		for aid2 in reg["water_asset_ids"]:
 			_asset_owners[str(aid2)] = {"region_id": str(reg["id"]), "kind": "water"}
-	if schema_version == 2:
+	if schema_version == 2 or schema_version == 3:
 		# v2：磁盘 w3_regions.json 的空 plot/pasture 引用保持不变；地块归属由 w3_initial_lands.json 绑定。
 		for reg_lands in _tables["initial_lands"]["regions"]:
 			var land_rid: String = str(reg_lands["region_id"])
@@ -589,7 +589,10 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 		if typeof(d) != TYPE_DICTIONARY:
 			return _fail("INVALID_ARGUMENT", "demands[%d] 必须为字典" % i)
 		var dd: Dictionary = d as Dictionary
-		var df: String = _validate_fields(dd, ["demander", "use", "priority", "days_needed", "plot_id", "asset_id"], ["demander", "use", "priority", "days_needed"], "demands[%d]" % i)
+		var demand_allowed: Array = ["demander", "use", "priority", "days_needed", "plot_id", "asset_id"]
+		if _schema_version == 3:
+			demand_allowed.append_array(["operation", "area_mu", "crop_id"])
+		var df: String = _validate_fields(dd, demand_allowed, ["demander", "use", "priority", "days_needed"], "demands[%d]" % i)
 		if df != "":
 			return _fail("INVALID_ARGUMENT", df)
 		if typeof(dd["demander"]) != TYPE_STRING or str(dd["demander"]).strip_edges() == "" or str(dd["demander"]).length() > 64:
@@ -627,7 +630,31 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 		if own_err != "":
 			return _fail(own_err.get_slice("：", 0), own_err)
 		# 先完成全部校验，再统一发 request_id；列表后项非法时计数器不被消耗，直接内核入口同样原子。
-		pending.append({"demander": str(dd["demander"]), "use": use, "priority": prio, "days_needed": need, "days_allocated": 0, "shortfall": 0, "plot_id": plot_id, "asset_id": asset_id})
+		var pend_entry: Dictionary = {"demander": str(dd["demander"]), "use": use, "priority": prio, "days_needed": need, "days_allocated": 0, "shortfall": 0, "plot_id": plot_id, "asset_id": asset_id}
+		if _schema_version == 3 and dd.has("operation"):
+			if not _is_nonempty_str(dd["operation"], 32):
+				return _fail("INVALID_ARGUMENT", "operation 必须为字符串")
+			var oerr: String = _operation_demand_error(rid, dd, use, prio, need, year, month, day)
+			if oerr != "":
+				return _fail("INVALID_FIELD_OPERATION", oerr)
+			pend_entry["operation"] = str(dd["operation"])
+			var op_area_plot: Dictionary = _resolve_plot(rid, str(dd["plot_id"]))["plot"]
+			pend_entry["area_mu"] = int(op_area_plot["sown_area_mu"]) if str(op_area_plot["status"]) == "growing" else int(op_area_plot["area_mu"])
+			# 信用边界：为生长期操作固定实际在生作物；空闲整地取显式作物，否则取可用的上一茬/默认谷子。
+			# 完成阶段只能使用这里已校验并规范化的 crop_id，不能让请求里的另一个合法作物改写费率/时效。
+			var rate_cid: String = str(dd.get("crop_id", ""))
+			if rate_cid == "":
+				var op_plot: Dictionary = _resolve_plot(rid, str(dd["plot_id"]))["plot"]
+				if str(op_plot["status"]) == "growing":
+					rate_cid = str(op_plot["crop_id"])
+				else:
+					rate_cid = str(op_plot["last_crop_id"])
+				if rate_cid == "" or not _tables["operation_params"]["operations_by_crop"].has(rate_cid):
+					rate_cid = "millet"
+			pend_entry["crop_id"] = rate_cid
+		elif _schema_version == 3 and (dd.has("area_mu") or dd.has("crop_id")):
+			return _fail("INVALID_ARGUMENT", "area_mu/crop_id 只能随 operation 提供")
+		pending.append(pend_entry)
 	for pi in range(pending.size()):
 		pending[pi]["request_id"] = _next_request_id + pi
 	_next_request_id += pending.size()
@@ -685,7 +712,7 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			if str(entry["asset_id"]) != "":
 				stored["asset_id"] = str(entry["asset_id"])
 			out_demands.append(stored)
-			var fact: Dictionary = _append_fact({
+			var allocation_payload: Dictionary = {
 				"kind": "labor_allocation",
 				"date": date,
 				"region_id": rid,
@@ -698,8 +725,17 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 				"days_needed": int(entry["days_needed"]),
 				"days_allocated": int(entry["days_allocated"]),
 				"shortfall": int(entry["shortfall"]),
-			})
+			}
+			# v3 田间作业的账本权威元数据：只对 operation 需求加三个字段，W1/v2 和非田管请求保持旧形。
+			# 重演只能以这些已校验的账本字段构造作业，不能把可变 demands/archive 当动作来源。
+			if _schema_version == 3 and entry.has("operation"):
+				allocation_payload["operation"] = str(entry["operation"])
+				allocation_payload["area_mu"] = int(entry["area_mu"])
+				allocation_payload["crop_id"] = str(entry["crop_id"])
+			var fact: Dictionary = _append_fact(allocation_payload)
 			new_facts.append(fact)
+			if entry.has("operation"):
+				_complete_field_operation(rid, entry, date, year, month, day, new_facts)
 		idx = j
 	labor["remaining_days"] = pool
 	for stored in out_demands:
@@ -899,6 +935,14 @@ func apply_transaction(txn: Variant, year: int, month: int, day: int) -> Diction
 			return _txn_harvest(t, year, month, day)
 		if kind_v2 == "set_fallow":
 			return _txn_set_fallow(t, year, month, day)
+	if _schema_version == 3:
+		match str(t["kind"]):
+			"sow":
+				return _txn_sow_v3(t, year, month, day)
+			"harvest":
+				return _txn_harvest_v3(t, year, month, day)
+			"set_fallow":
+				return _txn_set_fallow(t, year, month, day)
 	match str(t["kind"]):
 		"labor_allocate":
 			return _txn_labor_allocate(t, year, month, day)
@@ -1173,13 +1217,31 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 	if typeof(f.get("region_id", null)) != TYPE_STRING or not _state["regions"].has(str(f["region_id"])):
 		return "ledger[%d].region_id 不属于激活国" % expected_id
 	var rid: String = str(f["region_id"])
-	if ["sow", "harvest", "fallow_start", "fallow_recovery"].has(kind):
-		if _schema_version != 2:
+	if ["sow", "fallow_start", "fallow_recovery"].has(kind):
+		if _schema_version != 2 and _schema_version != 3:
 			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
 		return _check_agronomy_fact(f, expected_id, rid, kind)
+	if kind == "harvest" and _schema_version == 2:
+		return _check_agronomy_fact(f, expected_id, rid, kind)
+	if ["weather_month", "management_operation", "management_shortfall", "disaster", "harvest_yield"].has(kind):
+		if _schema_version != 3:
+			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
+		return _check_v3_fact(f, expected_id, rid)
 	match kind:
 		"labor_allocation":
 			var keys: Array = ["fact_id", "kind", "date", "region_id", "request_id", "use", "demander", "plot_id", "asset_id", "priority", "days_needed", "days_allocated", "shortfall"]
+			var has_v3_operation_meta: bool = f.has("operation") or f.has("area_mu") or f.has("crop_id")
+			if _schema_version == 3 and has_v3_operation_meta:
+				if not f.has("operation"):
+					return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：operation/area_mu/crop_id 必须完整，不得缺 operation" % expected_id
+				keys.append_array(["operation", "area_mu", "crop_id"])
+				if not _has_exact_keys(f, keys):
+					return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：田间作业事实必须完备且不得夹带额外字段" % expected_id
+				var fact_meta_err: String = _demand_operation_meta_error(f)
+				if fact_meta_err != "":
+					return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：%s" % [expected_id, fact_meta_err]
+			elif _schema_version == 3 and not _has_exact_keys(f, keys):
+				return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：非田间作业配工事实必须保持旧形" % expected_id
 			if not _has_exact_keys(f, keys):
 				return "ledger[%d] labor_allocation 字段不符" % expected_id
 			if not _is_int_in(f["request_id"], 1, MAX_FACT_VALUE) or typeof(f["use"]) != TYPE_STRING or typeof(f["demander"]) != TYPE_STRING or not _is_int_in(f["priority"], 0, 5):
@@ -1370,8 +1432,11 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 			if not de.has(rk):
 				return "region %s labor_month.demands 字段不符" % rid
 		for dk in de.keys():
-			if not ["request_id", "date", "demander", "use", "priority", "days_needed", "days_allocated", "shortfall", "plot_id", "asset_id"].has(str(dk)):
+			if not ["request_id", "date", "demander", "use", "priority", "days_needed", "days_allocated", "shortfall", "plot_id", "asset_id", "operation", "area_mu", "crop_id"].has(str(dk)):
 				return "region %s labor_month.demands 字段不符" % rid
+		var meta_err: String = _demand_operation_meta_error(de)
+		if meta_err != "":
+			return "region %s labor_month.demands.%s" % [rid, meta_err]
 		var de_date: Variant = de["date"]
 		if typeof(de_date) != TYPE_DICTIONARY:
 			return "region %s labor_month.demands date 必须为字典" % rid
@@ -1435,8 +1500,11 @@ func _validate_labor_archive(arch: Variant, rid: String, cache_year: int, cache_
 			if not de.has(rk):
 				return "region %s labor_archive[%d] 字段不符" % [rid, i]
 		for dk in de.keys():
-			if not ["request_id", "date", "demander", "use", "priority", "days_needed", "days_allocated", "shortfall", "plot_id", "asset_id"].has(str(dk)):
+			if not ["request_id", "date", "demander", "use", "priority", "days_needed", "days_allocated", "shortfall", "plot_id", "asset_id", "operation", "area_mu", "crop_id"].has(str(dk)):
 				return "region %s labor_archive[%d] 字段不符" % [rid, i]
+		var meta_err2: String = _demand_operation_meta_error(de)
+		if meta_err2 != "":
+			return "region %s labor_archive[%d].%s" % [rid, i, meta_err2]
 		if typeof(de["date"]) != TYPE_DICTIONARY:
 			return "region %s labor_archive[%d] date 必须为字典" % [rid, i]
 		var dd: Dictionary = de["date"] as Dictionary
@@ -1486,22 +1554,52 @@ func _demand_less(a: Dictionary, b: Dictionary) -> bool:
 	return int(a["request_id"]) < int(b["request_id"])
 
 
+## v3 田管需求元数据（仅随 operation 出现）；archive 原样保存，以便月结后仍可审计。
+func _demand_operation_meta_error(d: Dictionary) -> String:
+	var has_op: bool = d.has("operation")
+	if not has_op:
+		if d.has("area_mu") or d.has("crop_id"):
+			return "area_mu/crop_id 不得脱离 operation 存在"
+		return ""
+	if not _is_nonempty_str(d["operation"], 32) or not V3_FIELD_OPS.has(str(d["operation"])):
+		return "operation 非法"
+	if not d.has("area_mu") or not _is_int_in(d["area_mu"], 1, MAX_FACT_VALUE) or typeof(d.get("crop_id", null)) != TYPE_STRING or not _is_nonempty_str(d["crop_id"], 32):
+		return "operation 元数据 area_mu/crop_id 非法"
+	if _schema_version == 3 and (not _tables.has("operation_params") or not (_tables["operation_params"]["operations_by_crop"] as Dictionary).has(str(d["crop_id"]))):
+		return "operation 元数据 crop_id 不在操作参数表"
+	return ""
+
+
 func _same_demand_fact(d: Dictionary, f: Dictionary) -> bool:
+	return _demand_fact_binding_error(d, f, "", 0) == ""
+
+
+## 账本 labor_allocation 是配工的权威记录；demand 只是可审计副本。
+## v3 田间作业还须精确比较 operation/area_mu/crop_id，缺项、增项、改写都给出同一专用前缀。
+func _demand_fact_binding_error(d: Dictionary, f: Dictionary, where: String, req_id: int) -> String:
+	var prefix: String = "LABOR_DEMAND_FACT_MISMATCH"
+	var f_has_any: bool = f.has("operation") or f.has("area_mu") or f.has("crop_id")
+	var d_has_any: bool = d.has("operation") or d.has("area_mu") or d.has("crop_id")
+	if f_has_any or d_has_any:
+		if not f_has_any or not f.has("operation") or not f.has("area_mu") or not f.has("crop_id") or not d_has_any or not d.has("operation") or not d.has("area_mu") or not d.has("crop_id"):
+			return "LABOR_OPERATION_METADATA_MISMATCH：request_id=%d 的 operation/area_mu/crop_id 必须在账本事实与持久需求中同时存在且完整" % int(f["request_id"])
+		if str(d["operation"]) != str(f["operation"]) or int(d["area_mu"]) != int(f["area_mu"]) or str(d["crop_id"]) != str(f["crop_id"]):
+			return "LABOR_OPERATION_METADATA_MISMATCH：request_id=%d 的 operation/area_mu/crop_id 与账本 labor_allocation 不一致" % int(f["request_id"])
 	if int(d["request_id"]) != int(f["request_id"]):
-		return false
+		return "%s：request_id 不一致" % prefix
 	var dd: Dictionary = d["date"] as Dictionary
 	var fd: Dictionary = f["date"] as Dictionary
 	if int(dd["year"]) != int(fd["year"]) or int(dd["month"]) != int(fd["month"]) or int(dd["day"]) != int(fd["day"]):
-		return false
+		return "%s：date 不一致" % prefix
 	if str(d["use"]) != str(f["use"]) or str(d["demander"]) != str(f["demander"]):
-		return false
+		return "%s：use/demander 不一致" % prefix
 	if str(d.get("plot_id", "")) != str(f["plot_id"]) or str(d.get("asset_id", "")) != str(f["asset_id"]):
-		return false
+		return "%s：plot_id/asset_id 不一致" % prefix
 	if int(d["priority"]) != int(f["priority"]) or int(d["days_needed"]) != int(f["days_needed"]):
-		return false
+		return "%s：priority/days_needed 不一致" % prefix
 	if int(d["days_allocated"]) != int(f["days_allocated"]) or int(d["shortfall"]) != int(f["shortfall"]):
-		return false
-	return true
+		return "%s：days_allocated/shortfall 不一致" % prefix
+	return ""
 
 
 func _validate_labor_ledger_consistency(expected_year: int, expected_month: int, expected_day: int) -> String:
@@ -1540,8 +1638,9 @@ func _validate_labor_ledger_consistency(expected_year: int, expected_month: int,
 			var f: Dictionary = facts_by_req[req_id]
 			if str(f["region_id"]) != rid:
 				return "state.regions.%s labor_month.demands request_id=%d 与账本事实 region_id=%s 不一致" % [rid, req_id, str(f["region_id"])]
-			if not _same_demand_fact(d, f):
-				return "state.regions.%s labor_month.demands request_id=%d 与账本 labor_allocation 不一致" % [rid, req_id]
+			var bind_err: String = _demand_fact_binding_error(d, f, "state.regions.%s labor_month.demands request_id=%d" % [rid, req_id], req_id)
+			if bind_err != "":
+				return "%s（state.regions.%s labor_month.demands request_id=%d 与账本 labor_allocation 不一致）" % [bind_err, rid, req_id]
 			var dd: Dictionary = d["date"] as Dictionary
 			if int(dd["year"]) * 372 + int(dd["month"]) * 31 + int(dd["day"]) > now_serial:
 				return "state.regions.%s labor_month.demands request_id=%d 提交日期晚于 W1 真实日期" % [rid, req_id]
@@ -1558,8 +1657,9 @@ func _validate_labor_ledger_consistency(expected_year: int, expected_month: int,
 			var af: Dictionary = facts_by_req[areq]
 			if str(af["region_id"]) != rid:
 				return "state.regions.%s labor_archive request_id=%d 与账本事实 region_id=%s 不一致" % [rid, areq, str(af["region_id"])]
-			if not _same_demand_fact(ad, af):
-				return "state.regions.%s labor_archive request_id=%d 与账本 labor_allocation 不一致" % [rid, areq]
+			var archive_bind_err: String = _demand_fact_binding_error(ad, af, "state.regions.%s labor_archive request_id=%d" % [rid, areq], areq)
+			if archive_bind_err != "":
+				return "%s（state.regions.%s labor_archive request_id=%d 与账本 labor_allocation 不一致）" % [archive_bind_err, rid, areq]
 			var adfd: Dictionary = af["date"] as Dictionary
 			var adym: int = int(adfd["year"]) * 12 + int(adfd["month"])
 			if adym >= cache_ym:
@@ -2924,3 +3024,1370 @@ static func from_snapshot_v2(snapshot: Variant, tables_input: Variant, expected_
 	if audit_err != "":
 		return {"ok": false, "error": audit_err}
 	return {"ok": true, "error": "", "core": core, "table_hash": hash}
+
+# ============================================================ W3-03 field management & disasters (schema v3)
+const ECONOMY_SNAPSHOT_VERSION_V3 := 3
+const V3_STATE_KEYS := ["active_nation_id", "regions", "agronomy"]
+const V3_FIELD_OPS := ["plough", "hoe_weed", "fertilize_apply", "protect_pest", "protect_frost", "harvest"]
+const V3_NEW_FACT_KINDS := ["weather_month", "management_operation", "management_shortfall", "disaster", "harvest_yield"]
+
+static func create_v3(tables_input: Variant, nation_id: Variant, start_year: Variant, start_month: Variant) -> Dictionary:
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(nation_id)):
+		return {"ok": false, "error": "未知国家：%s" % str(nation_id)}
+	if not ValueUtils.is_integral(start_year) or not ValueUtils.is_integral(start_month):
+		return {"ok": false, "error": "start_year/start_month 必须为整数"}
+	if int(start_year) != -770 or int(start_month) != 1:
+		return {"ok": false, "error": "UNSUPPORTED_START_CLOCK：create_v3 只接受标准开局 -770-01"}
+	var tr: Dictionary = EconomyLoader.validate_tables_v3(tables_input)
+	if not bool(tr.get("ok", false)):
+		return {"ok": false, "error": str(tr.get("error", "数据表校验失败"))}
+	var core: RefCounted = load("res://godot/scripts/economy/economy_core.gd").new()
+	core._setup(tr["tables"], str(tr["table_hash"]), 3)
+	var err: String = core._build_initial_state_v2(str(nation_id), -770, 1)
+	if err != "":
+		return {"ok": false, "error": err}
+	core._init_agronomy_state()
+	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}
+
+func _empty_management_state() -> Dictionary:
+	return {
+		"plough": {"done": false, "done_abs": -1},
+		"hoe_weed": {"done": false, "done_abs": -1},
+		"fertilize_apply": {"done": false, "done_abs": -1},
+		"protect_pest": {"done": false, "done_abs": -1, "effective_until_abs": -1},
+		"protect_frost": {"done": false, "done_abs": -1, "effective_until_abs": -1},
+	}
+
+func _init_agronomy_state() -> void:
+	var agro: Dictionary = {"version": 1, "regions": {}}
+	var w: Dictionary = _tables["weather_params"]
+	var o: Dictionary = _tables["operation_params"]
+	for rid in _ordered_region_ids():
+		var reg: Dictionary = _state["regions"][rid]
+		var moisture: Dictionary = {}
+		var ds: Dictionary = {}
+		var ws: Dictionary = {}
+		for p in reg["plots"]:
+			if bool(p["cultivable"]):
+				var pid: String = str(p["id"])
+				var init_m: int = int(w["initial_moisture_points_by_kind"][str(p["kind"])])
+				moisture[pid] = init_m
+				ds[pid] = 0
+				ws[pid] = 0
+		var ar: Dictionary = {
+			"weather": {},
+			"moisture_by_plot": moisture,
+			"drought_streak_by_plot": ds,
+			"waterlog_streak_by_plot": ws,
+			"warm_winter_active": false,
+			"warm_winter_judged_year": -100000000,
+			"warm_winter_pest_factor_bp": 10000,
+			"expired_windows": {},
+			"amendments": (o["initial_amendments"][rid] as Dictionary).duplicate(true),
+			"crops": {},
+		}
+		# 标准开局已在田的冬麦（W3-02 初态）：预置合法田管运行时。
+		# 播期早于 -770-01-01 的历史管理不追记、不追溯罚分：整地与中耕视为开局前已完成。
+		for pv in reg["plots"]:
+			var p: Dictionary = pv
+			if str(p["status"]) == "growing":
+				var mg: Dictionary = _empty_management_state()
+				var sa: int = int(p["sown_abs_day"])
+				mg["plough"] = {"done": true, "done_abs": sa}
+				mg["hoe_weed"] = {"done": true, "done_abs": sa}
+				ar["crops"][str(p["id"])] = {
+					"crop_id": str(p["crop_id"]), "sown_abs": sa, "expected_abs": int(p["expected_harvest_abs_day"]),
+					"management": mg, "water_stress_sum": 0, "water_months": 0,
+					"injury_bp": 0, "injury_by_kind": {"drought": 0, "waterlog": 0, "pest": 0, "frost": 0},
+					"harvest_labor_ready": false,
+				}
+		agro["regions"][rid] = ar
+	_state["agronomy"] = agro
+
+func _rolls_valid(rolls: Variant, count: int) -> String:
+	if typeof(rolls) != TYPE_ARRAY or (rolls as Array).size() != count:
+		return "rolls 必须按激活地区升序逐区提供 rain_roll/pest_roll/frost_roll/warm_winter_roll（每区一项）"
+	for rv in rolls:
+		if typeof(rv) != TYPE_DICTIONARY:
+			return "rolls 元素必须为字典"
+		var r: Dictionary = rv as Dictionary
+		if not _has_exact_keys(r, ["rain_roll", "pest_roll", "frost_roll", "warm_winter_roll"]):
+			return "rolls 元素字段必须恰为 rain_roll/pest_roll/frost_roll/warm_winter_roll"
+		for k in ["rain_roll", "pest_roll", "frost_roll", "warm_winter_roll"]:
+			if not _is_int_in(r[k], 0, 9999):
+				return "rolls.%s 必须为 0..9999 整数" % k
+	return ""
+
+func _weather_fact_for(rid_i: int, rid: String, y: int, m: int, roll: Dictionary) -> Dictionary:
+	var w: Dictionary = _tables["weather_params"]
+	var season: int = int(w["season_by_month"][m - 1])
+	var probs: Array = w["rain_probabilities_bp_by_region_season"][rid][season]
+	var rroll: int = int(roll["rain_roll"])
+	var acc: int = 0
+	var li: int = 4
+	for i in range(5):
+		acc += int(probs[i])
+		if rroll < acc:
+			li = i
+			break
+	var lv: Dictionary = w["rain_levels"][li]
+	var rain_bp: int = int(lv["rain_bp"])
+	var base_rain: int = int(w["rain_base_points_by_region"][rid][m - 1])
+	var rain_points: int = _mul_bp(base_rain, rain_bp)
+	var nreg: int = _ordered_region_ids().size()
+	var midx: int = (y + 770) * 12 + (m - 1)
+	var ww: Dictionary = _tables["warm_winter_params"]
+	var wroll: int = int(roll["warm_winter_roll"])
+	var judged: bool = m == int(ww["judgment_month"])
+	var warm_signal: bool = judged and wroll >= int(ww["warm_winter_roll_min"])
+	return {
+		"year": y,
+		"month": m,
+		"season_index": season,
+		"rain_roll": rroll,
+		"rain_level_index": li,
+		"rain_level": str(lv["id"]),
+		"rain_rank": int(lv["rank"]),
+		"rain_bp": rain_bp,
+		"rain_base_points": base_rain,
+		"rain_points": rain_points,
+		"evap_points": int(w["evapotranspiration_points_by_region"][rid][m - 1]),
+		"irrigation_points": 0,
+		"drainage_points": 0,
+		"drought_index_bp": maxi(0, 10000 - rain_bp),
+		"waterlog_index_bp": maxi(0, rain_bp - 10000),
+		"pest_roll": int(roll["pest_roll"]),
+		"frost_roll": int(roll["frost_roll"]),
+		"warm_winter_roll": wroll,
+		"warm_winter_judged": judged,
+		"warm_winter_signal": warm_signal,
+		"source_stream": "weather",
+		"rain_stream_draw_index": midx * nreg * 3 + rid_i * 3,
+		"frost_stream_draw_index": midx * nreg * 3 + rid_i * 3 + 1,
+		"warm_winter_stream_draw_index": midx * nreg * 3 + rid_i * 3 + 2,
+		"pest_source_stream": "pest",
+		"pest_stream_draw_index": midx * nreg + rid_i,
+	}
+
+func _plot_stage_index(crop: Dictionary, rt: Dictionary, today_abs: int) -> int:
+	var stage: String = Agronomy.growth_stage(crop, int(rt["sown_abs"]), int(rt["expected_abs"]), today_abs)
+	return Agronomy.STAGE_KEYS.find(stage)
+
+func _apply_disaster_acute(ar: Dictionary, rt: Dictionary, plot: Dictionary, crop: Dictionary, y: int, m: int, d: int, kind: String, base_loss: int, protected_flag: bool, protection_remain_bp: int, sample_points: int, trigger_roll: int, trigger_threshold: int, consecutive: int) -> Dictionary:
+	var severity: int = base_loss
+	if protected_flag:
+		severity = _mul_bp(base_loss, protection_remain_bp)
+	var before: int = int(rt["injury_bp"])
+	var after: int = mini(1000000, before + severity)
+	rt["injury_bp"] = after
+	rt["injury_by_kind"][kind] = int(rt["injury_by_kind"][kind]) + severity
+	var fact: Dictionary = _append_fact({
+		"kind": "disaster",
+		"date": _date_dict(y, m, d),
+		"region_id": str(plot["region_id"]) if plot.has("region_id") else "",
+		"plot_id": str(plot["id"]),
+		"crop_id": str(rt["crop_id"]),
+		"disaster_kind": kind,
+		"stage": str(Agronomy.STAGE_KEYS[_plot_stage_index(crop, rt, Agronomy.abs_day(y, m, d))]),
+		"sown_area_mu": int(plot["sown_area_mu"]),
+		"severity_bp": severity,
+		"base_loss_bp": base_loss,
+		"protected": protected_flag,
+		"protection_remain_bp": protection_remain_bp if protected_flag else 10000,
+		"moisture_points": sample_points,
+		"trigger_roll": trigger_roll,
+		"trigger_threshold_bp": trigger_threshold,
+		"consecutive_months": consecutive,
+		"injury_bp_before": before,
+		"injury_bp_after": after,
+	})
+	return fact
+
+func ensure_weather_month(year: int, month: int, day: int, rolls: Variant) -> Dictionary:
+	if _schema_version != 3:
+		return _fail("SCHEMA_VERSION_MISMATCH", "天气账只接受 v3 内核")
+	var date_err: String = _write_date_error(year, month, day)
+	if date_err != "":
+		return _fail("INVALID_DATE", date_err)
+	if day != 1:
+		return _fail("NOT_MONTH_START", "WeatherMonthFact 只在每月 1 日抽取")
+	if _state["regions"].is_empty():
+		return _fail("STATE_CORRUPT", "没有激活地区")
+	for rid0 in _ordered_region_ids():
+		var lm0: Dictionary = _state["regions"][rid0]["labor_month"]
+		if int(lm0["year"]) != year or int(lm0["month"]) != month:
+			return _fail("STALE_LABOR_MONTH", "天气账须晚于 labor_month 同步到当月")
+	var rids: Array = _ordered_region_ids()
+	var all_done: bool = true
+	for rid1 in rids:
+		var cw: Dictionary = _state["agronomy"]["regions"][rid1]["weather"]
+		if int(cw.get("year", -999999)) != year or int(cw.get("month", 0)) != month:
+			all_done = false
+			break
+	if all_done:
+		return {"ok": true, "code": "OK", "message": "", "facts": [], "already_applied": true}
+	var rv_err: String = _rolls_valid(rolls, rids.size())
+	if rv_err != "":
+		return _fail("INVALID_ROLLS", rv_err)
+	var w: Dictionary = _tables["weather_params"]
+	var dr: Dictionary = _tables["disaster_params"]
+	var date: Dictionary = _date_dict(year, month, day)
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var new_facts: Array = []
+	# 先发天气事实（固定地区升序），再在每个地区内按地块 id 升序更新水分/试灾。
+	for i in range(rids.size()):
+		var rid: String = str(rids[i])
+		var ar: Dictionary = _state["agronomy"]["regions"][rid]
+		var base: Dictionary = _weather_fact_for(i, rid, year, month, rolls[i])
+		base["kind"] = "weather_month"
+		base["date"] = date
+		base["region_id"] = rid
+		var wf: Dictionary = _append_fact(base)
+		ar["weather"] = wf.duplicate(true)
+		new_facts.append(wf)
+	for rid2 in rids:
+		var ar2: Dictionary = _state["agronomy"]["regions"][rid2]
+		var wf2: Dictionary = ar2["weather"]
+		var ww: Dictionary = _tables["warm_winter_params"]
+		if bool(wf2["warm_winter_judged"]):
+			# 每区每公历年只在 judgment_month 判定一次，结果覆盖到下一年判定前。
+			ar2["warm_winter_active"] = bool(wf2["warm_winter_signal"])
+			ar2["warm_winter_judged_year"] = year
+			ar2["warm_winter_pest_factor_bp"] = int(ww["pest_trigger_factor_bp"]) if bool(wf2["warm_winter_signal"]) else 10000
+		elif month == 6 and int(ar2["warm_winter_judged_year"]) == year - 1 and bool(ar2["warm_winter_active"]):
+			# 暖冬虫压只携带冬后 3-5 月（pest_carry_months）；6 月入夏清掉活动等级，
+			# 历史事实中的暖签仍保留用于审计。状态 active 与因子同步复位，直至当年 12 月重判。
+			ar2["warm_winter_active"] = false
+			ar2["warm_winter_pest_factor_bp"] = 10000
+		var reg: Dictionary = _state["regions"][rid2]
+		for pv in reg["plots"]:
+			var p: Dictionary = pv
+			if not bool(p["cultivable"]):
+				continue
+			var pid: String = str(p["id"])
+			var prev: int = int(ar2["moisture_by_plot"][pid])
+			var need: int = 0
+			var rt: Dictionary = ar2["crops"].get(pid, {})
+			var growing: bool = str(p["status"]) == "growing" and not rt.is_empty()
+			var crop: Dictionary = {}
+			var stage_i: int = -1
+			if growing:
+				crop = _crop_or_error(str(rt["crop_id"]))
+				if crop.is_empty():
+					return _fail("STATE_CORRUPT", "在生作物运行时缺失")
+				stage_i = _plot_stage_index(crop, rt, today_abs)
+				need = int(w["stage_crop_need_points"][str(rt["crop_id"])][stage_i])
+			var nxt: int = clampi(prev + int(wf2["rain_points"]) - int(wf2["evap_points"]) - need, 0, 100)
+			ar2["moisture_by_plot"][pid] = nxt
+			if not growing:
+				ar2["drought_streak_by_plot"][pid] = 0
+				ar2["waterlog_streak_by_plot"][pid] = 0
+				continue
+			var opt: int = int(w["optimal_moisture_points"][str(rt["crop_id"])][stage_i])
+			var sens: int = int(w["stage_sensitivity_bp_per_point"][str(rt["crop_id"])][stage_i])
+			var stress: int = mini(10000, absi(nxt - opt) * sens)
+			# 连续水分越阈：仅干旱/内涝使用地区独立的逐地块连续月计数。
+			if nxt <= int(dr["drought"]["moisture_max_points"]):
+				ar2["drought_streak_by_plot"][pid] = int(ar2["drought_streak_by_plot"][pid]) + 1
+			else:
+				ar2["drought_streak_by_plot"][pid] = 0
+			if nxt >= int(dr["waterlog"]["moisture_min_points"]):
+				ar2["waterlog_streak_by_plot"][pid] = int(ar2["waterlog_streak_by_plot"][pid]) + 1
+			else:
+				ar2["waterlog_streak_by_plot"][pid] = 0
+			var ds: int = int(ar2["drought_streak_by_plot"][pid])
+			var acute_registered: bool = false
+			# 一次连续越阈只记一次急性灾害（episode 首月）；持续越阈的后果已由常规 water_bp 月均胁迫与 injury 累计体现，不按月重复追加。
+			if nxt <= int(dr["drought"]["moisture_max_points"]) and ds == int(dr["drought"]["min_consecutive_months"]):
+				var dl: int = _mul_bp(int(dr["drought"]["loss_bp_by_crop"][str(rt["crop_id"])]), int(dr["drought"]["stage_factor_bp"][stage_i]))
+				new_facts.append(_apply_disaster_acute(ar2, rt, p, crop, year, month, day, "drought", dl, false, 10000, nxt, -1, -1, ds))
+				acute_registered = true
+			var ws: int = int(ar2["waterlog_streak_by_plot"][pid])
+			if nxt >= int(dr["waterlog"]["moisture_min_points"]) and ws == int(dr["waterlog"]["min_consecutive_months"]):
+				var wl: int = _mul_bp(int(dr["waterlog"]["loss_bp_by_crop"][str(rt["crop_id"])]), int(dr["waterlog"]["stage_factor_bp"][stage_i]))
+				new_facts.append(_apply_disaster_acute(ar2, rt, p, crop, year, month, day, "waterlog", wl, false, 10000, nxt, -1, -1, ws))
+				acute_registered = true
+			# 同一水分事件互斥归因：登记 drought/waterlog 首月急性事实的当月不进慢性账；
+			# 连续 episode 的次月起不再新登记急性事实，可恢复计入慢性月均胁迫。
+			if not acute_registered:
+				rt["water_stress_sum"] = int(rt["water_stress_sum"]) + stress
+				rt["water_months"] = int(rt["water_months"]) + 1
+			var cid: String = str(rt["crop_id"])
+			# 虫：pest 域原始 roll 已在月初抽取；中耕完成使触发概率乘 7500/10000（表外唯一确定规则，见 §8）。
+			var pest: Dictionary = dr["pest"]
+			if (pest["vulnerable_months_by_crop"][cid] as Array).has(month):
+				var mf: int = int(pest["moderate_factor_bp"])
+				if nxt < int(pest["moisture_dry_below_points"]):
+					mf = int(pest["dry_factor_bp"])
+				elif nxt > int(pest["moisture_wet_above_points"]):
+					mf = int(pest["wet_factor_bp"])
+				var trig: int = _mul_bp(int(pest["base_trigger_bp_by_region"][rid2]), mf)
+				if (ww["pest_carry_months"] as Array).has(month):
+					trig = _mul_bp(trig, int(ar2["warm_winter_pest_factor_bp"]))
+				if bool(rt["management"]["hoe_weed"]["done"]) and int(rt["management"]["hoe_weed"]["done_abs"]) <= today_abs:
+					trig = _mul_bp(trig, 7500)
+				if int(wf2["pest_roll"]) < trig:
+					var pl: int = _mul_bp(int(pest["loss_bp_by_crop"][cid]), int(pest["stage_factor_bp"][stage_i]))
+					var pp: Dictionary = rt["management"]["protect_pest"]
+					var prot: bool = bool(pp["done"]) and today_abs <= int(pp["effective_until_abs"])
+					new_facts.append(_apply_disaster_acute(ar2, rt, p, crop, year, month, day, "pest", pl, prot, int(pest["protection_remain_bp"]), nxt, int(wf2["pest_roll"]), trig, 0))
+			var fro: Dictionary = dr["frost"]
+			if (fro["draw_months"] as Array).has(month) and (fro["vulnerable_months_by_crop"][cid] as Array).has(month):
+				var ftrig: int = _mul_bp(int(fro["base_probability_bp_by_region"][rid2]), int(fro["month_factor_bp"][month - 1]))
+				if bool(ar2["warm_winter_active"]) and (ww["winter_months"] as Array).has(month):
+					ftrig = _mul_bp(ftrig, int(ww["frost_probability_factor_bp"]))
+				if int(wf2["frost_roll"]) < ftrig:
+					var fl: int = _mul_bp(int(fro["loss_bp_by_crop"][cid]), int(fro["stage_factor_bp"][stage_i]))
+					var fp: Dictionary = rt["management"]["protect_frost"]
+					var fprot: bool = bool(fp["done"]) and today_abs <= int(fp["effective_until_abs"])
+					new_facts.append(_apply_disaster_acute(ar2, rt, p, crop, year, month, day, "frost", fl, fprot, int(fro["protection_remain_bp"]), nxt, int(wf2["frost_roll"]), ftrig, 0))
+	return {"ok": true, "code": "OK", "message": "", "facts": new_facts, "already_applied": false}
+
+func _ensure_plot_runtime(ar: Dictionary, pid: String) -> Dictionary:
+	if not ar["crops"].has(pid):
+		ar["crops"][pid] = {
+			"crop_id": "", "sown_abs": -1, "expected_abs": -1,
+			"management": _empty_management_state(),
+			"water_stress_sum": 0, "water_months": 0,
+			"injury_bp": 0, "injury_by_kind": {"drought": 0, "waterlog": 0, "pest": 0, "frost": 0},
+			"harvest_labor_ready": false,
+		}
+	return ar["crops"][pid]
+
+func _planting_window_start_abs(crop: Dictionary, sown_abs: int) -> int:
+	var s: int = sown_abs
+	while Agronomy.is_planting_date_allowed(crop, int(Agronomy.date_of_abs(s - 1)["month"]), int(Agronomy.date_of_abs(s - 1)["day"])):
+		s -= 1
+	return s
+
+func _operation_days_for(cid: String, op: String, area_mu: int) -> int:
+	var o: Dictionary = _tables["operation_params"]
+	var def: Dictionary = o["operations_by_crop"][cid][op]
+	return Agronomy.ceil_div(area_mu * int(def["days_per_mu_bp"]), 10000)
+
+func _operation_demand_error(rid: String, dd: Dictionary, use: String, prio: int, need: int, year: int, month: int, day: int) -> String:
+	var o: Dictionary = _tables["operation_params"]
+	var op: String = str(dd.get("operation", ""))
+	if not V3_FIELD_OPS.has(op):
+		return "未知田间操作：%s" % op
+	if not dd.has("plot_id") or typeof(dd["plot_id"]) != TYPE_STRING:
+		return "田管需求必须提供 plot_id"
+	var pr: Dictionary = _resolve_plot(rid, dd["plot_id"])
+	if not bool(pr["ok"]):
+		return str(pr.get("message", "plot 非法"))
+	var plot: Dictionary = pr["plot"]
+	if not bool(plot["cultivable"]):
+		return "非耕地不能田间管理"
+	if str(plot["status"]) == "growing":
+		if op == "plough":
+			return "在生地块不能整地；整地应在空闲/休耕地、播种前安排"
+	else:
+		if op != "plough":
+			return "%s 只能对在生作物执行" % op
+	var cid: String = ""
+	if str(plot["status"]) == "growing":
+		cid = str(plot["crop_id"])
+		if dd.has("crop_id"):
+			if typeof(dd["crop_id"]) != TYPE_STRING:
+				return "crop_id 必须为字符串"
+			if str(dd["crop_id"]) != "" and str(dd["crop_id"]) != cid:
+				return "crop_id 必须与在生作物一致：地块为 %s" % cid
+	else:
+		if dd.has("crop_id") and typeof(dd["crop_id"]) != TYPE_STRING:
+			return "crop_id 必须为字符串"
+		cid = str(dd.get("crop_id", ""))
+		if cid != "":
+			if not o["operations_by_crop"].has(cid):
+				return "空闲整地的显式 crop_id 不在操作参数表：%s" % cid
+		else:
+			cid = str(plot["last_crop_id"])
+			if cid == "" or not o["operations_by_crop"].has(cid):
+				cid = "millet"
+	var def: Dictionary = o["operations_by_crop"][cid][op]
+	if str(def["use"]) != use or int(def["priority"]) != prio:
+		return "田管 use/priority 必须取操作参数表：%s/%s" % [str(def["use"]), str(def["priority"])]
+	var area: int = int(plot["sown_area_mu"]) if str(plot["status"]) == "growing" else int(plot["area_mu"])
+	if dd.has("area_mu"):
+		if not ValueUtils.is_integral(dd["area_mu"]):
+			return "area_mu 必须为整数"
+		if int(dd["area_mu"]) != area:
+			return "area_mu 必须等于整块可作业面积 %d；不支持部分面积田间作业" % area
+	if _operation_days_for(cid, op, area) != need:
+		return "days_needed 必须等于 ceil(area_mu × days_per_mu_bp / 10000)"
+	var ar: Dictionary = _state["agronomy"]["regions"][rid]
+	var rt: Dictionary = ar["crops"].get(str(plot["id"]), {})
+	if str(plot["status"]) != "growing":
+		if not rt.is_empty() and bool(rt["management"]["plough"]["done"]):
+			return "该地块已整地，等待播种"
+		return ""
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var elapsed: int = today_abs - int(plot["sown_abs_day"])
+	if op == "harvest":
+		if today_abs < int(plot["expected_harvest_abs_day"]):
+			return "收获工日只能安排在成熟后：预计 %d，今日 %d" % [int(plot["expected_harvest_abs_day"]), today_abs]
+		if bool(rt.get("harvest_labor_ready", false)):
+			return "收获工日已足额预留，不得重复申请"
+		return ""
+	if elapsed >= int(_crop_or_error(cid)["grow_days"]):
+		return "作物已生理成熟，不能再执行田间管理"
+	var start_d: int = int(def.get("start_day", 0))
+	var end_d: int = int(def.get("end_day", int(_crop_or_error(cid)["grow_days"]) - 1))
+	if elapsed < start_d or elapsed > end_d:
+		return "%s 误农时：播后第 %d 日不在窗口 [%d,%d]" % [op, elapsed, start_d, end_d]
+	if bool(rt["management"][op]["done"]):
+		return "%s 本季已执行，不得重复" % op
+	if op == "fertilize_apply":
+		var am: Dictionary = ar["amendments"]
+		var need_units: int = area * int(o["amendment_types"]["manure"]["units_per_mu"])
+		if int(am["manure_units"]) < need_units:
+			return "粪肥库存不足：需 %d，余 %d" % [need_units, int(am["manure_units"])]
+	return ""
+
+func _complete_field_operation(rid: String, entry: Dictionary, date: Dictionary, year: int, month: int, day: int, out_facts: Array) -> void:
+	var reg: Dictionary = _state["regions"][rid]
+	var ar: Dictionary = _state["agronomy"]["regions"][rid]
+	var plot: Dictionary = _resolve_plot(rid, str(entry["plot_id"]))["plot"]
+	var pid: String = str(plot["id"])
+	var op: String = str(entry["operation"])
+	var rt: Dictionary = _ensure_plot_runtime(ar, pid)
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var cid: String = str(rt.get("crop_id", ""))
+	var o: Dictionary = _tables["operation_params"]
+	# 在生操作以真实作物为准；空闲待播整地保留分配请求里已校验的拟播作物。
+	var rate_cid: String = cid if cid != "" else str(entry.get("crop_id", ""))
+	if rate_cid == "" or not o["operations_by_crop"].has(rate_cid):
+		rate_cid = "millet"
+	var def: Dictionary = o["operations_by_crop"][rate_cid][op]
+	var start_d: int = int(def.get("start_day", 0))
+	var end_d: int = int(def.get("end_day", 100000))
+	var need: int = int(entry["days_needed"])
+	var allocated: int = int(entry["days_allocated"])
+	var window_start: int = int(rt["sown_abs"]) + start_d if cid != "" else -1
+	var window_end: int = int(rt["sown_abs"]) + end_d if cid != "" else -1
+	if cid != "" and op == "harvest":
+		var mgmt: Dictionary = _tables["operation_params"]["management"]
+		var cap_days: int = Agronomy.ceil_div(int(mgmt["late_harvest_cap_bp"]), maxi(1, int(mgmt["late_harvest_loss_bp_per_day_by_crop"][cid])))
+		window_start = int(rt["expected_abs"])
+		window_end = int(rt["expected_abs"]) + cap_days
+	if allocated < need:
+		out_facts.append(_append_fact({
+			"kind": "management_shortfall",
+			"date": date, "region_id": rid, "plot_id": pid, "operation": op,
+			"request_id": int(entry["request_id"]), "crop_id": cid,
+			"days_needed": need, "days_allocated": allocated, "shortfall_days": need - allocated,
+			"missed_window": false, "reason": "labor_shortage", "care_left_unfinished": true,
+			"window_start_abs": window_start, "window_end_abs": window_end,
+		}))
+		return
+	if op == "harvest":
+		# 收获工日必须足额才转为“可收”；短缺事实已留痕，不记半份工，收获时按作物表计 harvest_shortfall_loss。
+		rt["harvest_labor_ready"] = true
+		out_facts.append(_append_fact({
+			"kind": "management_operation", "date": date, "region_id": rid, "plot_id": pid, "operation": "harvest",
+			"request_id": int(entry["request_id"]), "crop_id": cid, "rate_crop_id": rate_cid,
+			"days_needed": need, "days_allocated": allocated, "area_mu": int(plot["sown_area_mu"]),
+			"fertility_before": int(plot["fertility"]), "fertility_after": int(plot["fertility"]), "fertility_gain_points": 0,
+			"amendment": "", "amendment_units_used": 0, "effective_until_abs": -1, "done_abs": today_abs,
+		}))
+		return
+	var before_f: int = int(plot["fertility"])
+	var gain_pts: int = 0
+	var used_units: int = 0
+	if op == "fertilize_apply":
+		var am: Dictionary = ar["amendments"]
+		var at: Dictionary = o["amendment_types"]["manure"]
+		var area: int = int(entry.get("area_mu", 0))
+		if area <= 0:
+			area = int(plot["sown_area_mu"])
+		used_units = area * int(at["units_per_mu"])
+		am["manure_units"] = int(am["manure_units"]) - used_units
+		gain_pts = int(at["fertility_gain_points"])
+		plot["fertility"] = mini(100, before_f + gain_pts)
+		gain_pts = int(plot["fertility"]) - before_f
+	var eff_until: int = -1
+	if op == "protect_pest" or op == "protect_frost":
+		eff_until = today_abs + int(def["effect_days"]) - 1
+	var slot: Dictionary = rt["management"][op]
+	slot["done"] = true
+	slot["done_abs"] = today_abs
+	if eff_until != -1:
+		slot["effective_until_abs"] = eff_until
+	out_facts.append(_append_fact({
+		"kind": "management_operation",
+		"date": date, "region_id": rid, "plot_id": pid, "operation": op,
+		"request_id": int(entry["request_id"]), "crop_id": cid, "rate_crop_id": rate_cid,
+		"days_needed": need, "days_allocated": allocated,
+		"area_mu": int(entry["area_mu"]),
+		"fertility_before": before_f, "fertility_after": int(plot["fertility"]), "fertility_gain_points": gain_pts,
+		"amendment": "manure" if op == "fertilize_apply" else "", "amendment_units_used": used_units,
+		"effective_until_abs": eff_until, "done_abs": today_abs,
+	}))
+
+func _expiry_key(cid_sown_abs: int, pid: String, op: String) -> String:
+	return "%s|%s|%d|%s" % [_state["active_nation_id"], pid, cid_sown_abs, op]
+
+func _emit_window_expired(ar: Dictionary, rid: String, plot: Dictionary, rt: Dictionary, op: String, area: int, start_abs: int, end_abs: int, y: int, m: int, d: int, out_facts: Array) -> void:
+	var pid: String = str(plot["id"])
+	var cid: String = str(rt["crop_id"])
+	var need: int = _operation_days_for(cid, op, area)
+	var key: String = _expiry_key(int(rt["sown_abs"]), pid, op)
+	ar["expired_windows"][key] = true
+	out_facts.append(_append_fact({
+		"kind": "management_shortfall", "date": _date_dict(y, m, d), "region_id": rid, "plot_id": pid,
+		"operation": op, "request_id": 0, "crop_id": cid, "days_needed": need, "days_allocated": 0,
+		"shortfall_days": need, "missed_window": true, "reason": "window_expired", "care_left_unfinished": true,
+		"window_start_abs": start_abs, "window_end_abs": end_abs,
+	}))
+
+## 农时到期检查：无随机、可重复调用。每个 (国,地块,播次,操作) 在 v3 状态永久留标记，只发一条 window_expired。
+## plough/hoe_weed/harvest 为必需；protect_* 与 fertilize_apply 为可选投入，不凭空补发缺窗事实。
+func evaluate_agronomy_deadlines(year: int, month: int, day: int) -> Dictionary:
+	if _schema_version != 3:
+		return _fail("SCHEMA_VERSION_MISMATCH", "农时到期检查只接受 v3 内核")
+	var date_err: String = _write_date_error(year, month, day)
+	if date_err != "":
+		return _fail("INVALID_DATE", date_err)
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var new_facts: Array = []
+	var mgmt: Dictionary = _tables["operation_params"]["management"]
+	for rid_v in _ordered_region_ids():
+		var rid: String = str(rid_v)
+		var ar: Dictionary = _state["agronomy"]["regions"][rid]
+		var reg: Dictionary = _state["regions"][rid]
+		var pw: Dictionary = ar["weather"]
+		if not pw.is_empty() and today_abs < Agronomy.abs_day(int(pw["year"]), int(pw["month"]), 1):
+			return _fail("STALE_DEADLINE_CHECK", "农时到期检查不得早于最近天气结算月")
+		var pids: Array = []
+		for pv in reg["plots"]:
+			if bool(pv["cultivable"]) and str(pv["status"]) == "growing":
+				pids.append(str(pv["id"]))
+		pids.sort()
+		for pid_v in pids:
+			var pid: String = str(pid_v)
+			var rt: Dictionary = ar["crops"].get(pid, {})
+			if rt.is_empty():
+				continue
+			var plot: Dictionary = _resolve_plot(rid, pid)["plot"]
+			var cid: String = str(rt["crop_id"])
+			var defs: Dictionary = _tables["operation_params"]["operations_by_crop"][cid]
+			var sown: int = int(rt["sown_abs"])
+			if today_abs < sown:
+				continue
+			var area: int = int(plot["sown_area_mu"])
+			var mg: Dictionary = rt["management"]
+			# 整地：必须在播种前 plough_valid_days 内完成；错过播期仍允许播种并接受既定罚分，到期仅留一次事实。
+			var pl: Dictionary = mg["plough"]
+			var timely_plough: bool = bool(pl["done"]) and int(pl["done_abs"]) <= sown and sown - int(pl["done_abs"]) <= int(_tables["operation_params"]["plough_valid_days"])
+			if not timely_plough:
+				var pk: String = _expiry_key(sown, pid, "plough")
+				if not ar["expired_windows"].has(pk):
+					_emit_window_expired(ar, rid, plot, rt, "plough", area, sown - int(_tables["operation_params"]["plough_valid_days"]), sown, year, month, day, new_facts)
+			# 中耕：窗口末日之后才到期；末日当天仍可申请，不提前补发。
+			var hd: Dictionary = defs["hoe_weed"]
+			var hend: int = sown + int(hd["end_day"])
+			if not bool(mg["hoe_weed"]["done"]) and today_abs > hend:
+				var hk: String = _expiry_key(sown, pid, "hoe_weed")
+				if not ar["expired_windows"].has(hk):
+					_emit_window_expired(ar, rid, plot, rt, "hoe_weed", area, sown + int(hd["start_day"]), hend, year, month, day, new_facts)
+			# 收获：成熟后允许迟收；迟收罚达上限后的次日视为错过原收获窗，仍不拒绝收获。
+			var cap_days: int = Agronomy.ceil_div(int(mgmt["late_harvest_cap_bp"]), maxi(1, int(mgmt["late_harvest_loss_bp_per_day_by_crop"][cid])))
+			var hend_h: int = int(rt["expected_abs"]) + cap_days
+			if today_abs > hend_h:
+				var hhk: String = _expiry_key(sown, pid, "harvest")
+				if not ar["expired_windows"].has(hhk):
+					_emit_window_expired(ar, rid, plot, rt, "harvest", area, int(rt["expected_abs"]), hend_h, year, month, day, new_facts)
+	return {"ok": true, "code": "OK", "message": "", "facts": new_facts, "already_applied": new_facts.is_empty()}
+
+func _txn_sow_v3(t: Dictionary, year: int, month: int, day: int) -> Dictionary:
+	var res: Dictionary = _txn_sow(t, year, month, day)
+	if not bool(res["ok"]):
+		return res
+	var fact: Dictionary = res["facts"][0]
+	var rid: String = str(fact["region_id"])
+	var pid: String = str(fact["plot_id"])
+	var ar: Dictionary = _state["agronomy"]["regions"][rid]
+	var old: Dictionary = ar["crops"].get(pid, {})
+	var mgmt: Dictionary = _empty_management_state()
+	if not old.is_empty() and bool(old["management"]["plough"]["done"]):
+		var today_abs: int = int(fact["sown_abs_day"])
+		var elapsed: int = today_abs - int(old["management"]["plough"]["done_abs"])
+		if elapsed >= 0 and elapsed <= int(_tables["operation_params"]["plough_valid_days"]):
+			mgmt["plough"] = (old["management"]["plough"] as Dictionary).duplicate(true)
+	ar["crops"][pid] = {
+		"crop_id": str(fact["crop_id"]), "sown_abs": int(fact["sown_abs_day"]), "expected_abs": int(fact["expected_harvest_abs_day"]),
+		"management": mgmt, "water_stress_sum": 0, "water_months": 0,
+		"injury_bp": 0, "injury_by_kind": {"drought": 0, "waterlog": 0, "pest": 0, "frost": 0},
+		"harvest_labor_ready": false,
+	}
+	return res
+
+func _audit_step(name: String, before_total: int, factor_bp: int, actual_per_mu_after: int, area: int) -> Dictionary:
+	var ideal_after: int = Agronomy.floor_div(before_total * factor_bp, 10000)
+	var actual_total: int = actual_per_mu_after * area
+	return {
+		"step": name, "before_total_he": before_total, "factor_bp": factor_bp,
+		"ideal_after_total_he": ideal_after, "actual_per_mu_after_he": actual_per_mu_after, "actual_after_total_he": actual_total,
+		"factor_loss_he": before_total - ideal_after, "rounding_tail_he": ideal_after - actual_total,
+	}
+
+func _txn_harvest_v3(t: Dictionary, year: int, month: int, day: int) -> Dictionary:
+	var ferr: String = _unknown_fields(t, ["kind", "region_id", "plot_id"])
+	if ferr != "":
+		return _fail("INVALID_ARGUMENTS", ferr)
+	if not t.has("region_id") or not t.has("plot_id") or typeof(t["region_id"]) != TYPE_STRING or typeof(t["plot_id"]) != TYPE_STRING:
+		return _fail("INVALID_ARGUMENTS", "harvest 需要字符串 region_id/plot_id")
+	var rc: Dictionary = _check_region(t["region_id"])
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(t["region_id"])
+	var pr: Dictionary = _resolve_plot(rid, t["plot_id"])
+	if not bool(pr["ok"]):
+		return pr
+	var plot: Dictionary = pr["plot"]
+	if str(plot["status"]) != "growing" or str(plot["crop_id"]) == "":
+		return _fail("PLOT_HAS_NO_CROP", "地块没有可收获的在生作物")
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	if today_abs < int(plot["expected_harvest_abs_day"]):
+		return _fail("CROP_NOT_MATURE", "作物未成熟")
+	var cid: String = str(plot["crop_id"])
+	var crop: Dictionary = _crop_or_error(cid)
+	if crop.is_empty():
+		return _fail("STATE_CORRUPT", "在生作物未知")
+	var ar: Dictionary = _state["agronomy"]["regions"][rid]
+	if not (ar["crops"] as Dictionary).has(str(plot["id"])):
+		return _fail("STATE_CORRUPT", "在生作物缺少田管/灾害运行时")
+	var rt: Dictionary = ar["crops"][str(plot["id"])]
+	var region: Dictionary = _state["regions"][rid]
+	var area: int = int(plot["sown_area_mu"])
+	var before_f: int = int(plot["fertility"])
+	var soil_factor: int = int(_tables["soil_params"]["fertility_factor_bp_by_fertility"][before_f])
+	var suit_bp: int = int(crop["suitability_by_region_bp"][rid])
+	var o: Dictionary = _tables["operation_params"]
+	var m: Dictionary = o["management"]
+	var base: int = int(crop["base_fiber_units_per_mu"]) if str(crop["output_kind"]) == "fiber" else int(crop["base_grain_he_per_mu"])
+	var pot1: int = _mul_bp(_mul_bp(base, suit_bp), soil_factor)
+	# 常规水分因子：累计每月生长期水分胁迫样本的整数均值；下限表定。
+	var water_bp: int = 10000
+	if int(rt["water_months"]) > 0:
+		water_bp = maxi(int(_tables["weather_params"]["min_water_bp"]), 10000 - Agronomy.floor_div(int(rt["water_stress_sum"]), int(rt["water_months"])))
+	var pot2: int = _mul_bp(pot1, water_bp)
+	# 管理因子：迟播 + 未在播前整地的惩罚；中耕未按期完成用缺席罚；追肥/粪肥一律不在此处。
+	var sow_start: int = _planting_window_start_abs(crop, int(plot["sown_abs_day"]))
+	var late_sow_days: int = maxi(0, int(plot["sown_abs_day"]) - sow_start)
+	var late_sow_penalty: int = mini(int(m["late_sow_cap_bp"]), late_sow_days * int(m["late_sow_penalty_bp_per_day"]))
+	var missed_plough: int = 0
+	if not bool(rt["management"]["plough"]["done"]):
+		missed_plough = int(m["missed_timely_plough_penalty_bp"])
+	elif int(rt["management"]["plough"]["done_abs"]) > int(plot["sown_abs_day"]):
+		missed_plough = int(m["missed_timely_plough_penalty_bp"])
+	elif int(plot["sown_abs_day"]) - int(rt["management"]["plough"]["done_abs"]) > int(o["plough_valid_days"]):
+		missed_plough = int(m["missed_timely_plough_penalty_bp"])
+	var missed_hoe: int = 0 if bool(rt["management"]["hoe_weed"]["done"]) else int(m["missed_hoe_weed_penalty_bp"])
+	var mgmt_bp: int = maxi(1000, int(m["base_bp"]) - late_sow_penalty - missed_plough - missed_hoe)
+	var pot3: int = _mul_bp(pot2, mgmt_bp)
+	var dis_remain: int = maxi(0, 10000 - int(rt["injury_bp"]))
+	# 上限 10000 正常因子；病害累加不封顶也可，但常规链按原值进入审计。
+	if water_bp > 10000:
+		water_bp = 10000
+	var pot4: int = _mul_bp(pot3, dis_remain)
+	var gross: int = pot4 * area
+	var overdue: int = maxi(0, today_abs - int(plot["expected_harvest_abs_day"]))
+	var base_loss: int = int(m["base_harvest_loss_bp_by_crop"][cid])
+	var late_loss: int = mini(int(m["late_harvest_cap_bp"]), overdue * int(m["late_harvest_loss_bp_per_day_by_crop"][cid]))
+	var missed_harvest_labor: int = 0
+	if not bool(rt.get("harvest_labor_ready", false)):
+		missed_harvest_labor = int(o["harvest_shortfall_loss_bp_by_crop"][cid])
+	var harvest_loss_bp: int = mini(int(m["max_harvest_loss_bp"]), base_loss + late_loss + missed_harvest_labor)
+	var field_loss: int = _mul_bp(gross, harvest_loss_bp)
+	var net: int = gross - field_loss
+	if str(crop["output_kind"]) == "fiber" and int(region["byproducts"]["fiber_units"]) + net > MAX_FACT_VALUE:
+		return _fail("BYPRODUCT_LIMIT_EXCEEDED", "麻纤维余额超限")
+	var theoretical: int = base * area
+	var steps: Array = []
+	steps.append(_audit_step("suitability", theoretical, suit_bp, pot1, area))
+	steps.append(_audit_step("water", pot1 * area, water_bp, pot2, area))
+	steps.append(_audit_step("management", pot2 * area, mgmt_bp, pot3, area))
+	steps.append(_audit_step("disaster_acute", pot3 * area, dis_remain, pot4, area))
+	steps.append(_audit_step("harvest_loss", gross, 10000 - harvest_loss_bp, pot4, area))
+	var factor_loss_sum: int = 0
+	var rounding_tail_sum: int = 0
+	for st in steps:
+		factor_loss_sum += int(st["factor_loss_he"])
+		rounding_tail_sum += int(st["rounding_tail_he"])
+	var breakdown: Dictionary = {
+		"basis": "W3-03_yield_breakdown_v1", "plot_id": str(plot["id"]), "crop_id": cid, "date": _date_dict(year, month, day),
+		"base_yield_he_per_mu": base, "base_value_per_mu": base, "output_kind": str(crop["output_kind"]), "suitability_bp": suit_bp, "fertility_before": before_f,
+		"fertility_factor_bp": soil_factor, "water_bp": water_bp, "management_bp": mgmt_bp, "disaster_bp_remain": dis_remain,
+		"potential_after_suitability": _mul_bp(base, suit_bp), "potential_after_fertility": _mul_bp(pot1, soil_factor),
+		"potential_after_water": _mul_bp(_mul_bp(pot1, soil_factor), water_bp),
+		"potential_he_per_mu": pot4, "sown_area_mu": area, "gross_candidate_he": gross, "harvest_loss_bp": harvest_loss_bp,
+		"field_harvest_loss_he": field_loss, "net_harvest_he": net,
+		"late_sow_days": late_sow_days, "late_sow_penalty_bp": late_sow_penalty, "missed_plough_penalty_bp": missed_plough,
+		"missed_hoe_weed_penalty_bp": missed_hoe, "harvest_overdue_days": overdue, "late_harvest_loss_bp": late_loss,
+		"harvest_labor_ready": bool(rt["harvest_labor_ready"]), "missed_harvest_labor_penalty_bp": missed_harvest_labor,
+		"water_stress_sum": int(rt["water_stress_sum"]), "water_months": int(rt["water_months"]),
+		"injury_bp_by_disaster": (rt["injury_by_kind"] as Dictionary).duplicate(true), "injury_bp_total": int(rt["injury_bp"]),
+		"theoretical_max_he": theoretical, "loss_audit_steps": steps,
+		"factor_loss_total_he": factor_loss_sum, "rounding_tail_total_he": rounding_tail_sum,
+		"audited_gap_he": theoretical - factor_loss_sum - rounding_tail_sum - net,
+	}
+	# potential 链若先乘 suitability 再乘 fertility 等，实现必须保持顺序：pot1=suit；fertility 只在完整链中体现，下面用统一顺序重算。
+	var chain1: int = _mul_bp(base, suit_bp)
+	var chain2: int = _mul_bp(chain1, soil_factor)
+	var chain3: int = _mul_bp(chain2, water_bp)
+	var chain4: int = _mul_bp(chain3, mgmt_bp)
+	var chain5: int = _mul_bp(chain4, dis_remain)
+	# 将完整六因子链写回（audit steps 同步展开 fertility 步，避免 pot1 命名歧义）。
+	var chain_steps: Array = []
+	chain_steps.append(_audit_step("suitability", theoretical, suit_bp, chain1, area))
+	chain_steps.append(_audit_step("fertility", chain1 * area, soil_factor, chain2, area))
+	chain_steps.append(_audit_step("water", chain2 * area, water_bp, chain3, area))
+	chain_steps.append(_audit_step("management", chain3 * area, mgmt_bp, chain4, area))
+	chain_steps.append(_audit_step("disaster_acute", chain4 * area, dis_remain, chain5, area))
+	var ideal_net: int = Agronomy.floor_div(gross * (10000 - harvest_loss_bp), 10000)
+	chain_steps.append({
+		"step": "harvest_loss", "before_total_he": gross, "factor_bp": 10000 - harvest_loss_bp,
+		"ideal_after_total_he": ideal_net, "actual_per_mu_after_he": -1, "actual_after_total_he": net,
+		"factor_loss_he": gross - ideal_net, "rounding_tail_he": ideal_net - net,
+	})
+	var fl2: int = 0
+	var rt2: int = 0
+	for st2 in chain_steps:
+		fl2 += int(st2["factor_loss_he"])
+		rt2 += int(st2["rounding_tail_he"])
+	breakdown["loss_audit_steps"] = chain_steps
+	breakdown["factor_loss_total_he"] = fl2
+	breakdown["rounding_tail_total_he"] = rt2
+	breakdown["audited_gap_he"] = theoretical - fl2 - rt2 - net
+	breakdown["potential_he_per_mu"] = chain5
+	breakdown["potential_after_suitability"] = chain1
+	breakdown["potential_after_fertility"] = chain2
+	breakdown["potential_after_water"] = chain3
+	breakdown["potential_after_management"] = chain4
+	# 对外语义别名：potential 为收获前已含灾损的实际毛产潜力（不会超过 gross 的亩均）；
+	# 麻的 base/he 字段名沿用历史命名，真实单位由 output_kind=fiber 标明，严禁把麻纤维折粮。
+	breakdown["potential_output_per_mu"] = chain5
+	breakdown["net_output_per_mu"] = Agronomy.floor_div(net, area)
+	breakdown["gross_candidate_units"] = gross
+	breakdown["field_harvest_loss_units"] = field_loss
+	# 草料与 W3-02 Agronomy.output_breakdown 的前缀完全同口径（base_fodder×suit×fert×area），
+	# 不乘 W3-03 的水分/管理/急性灾损；W3-06 读 fodder_units 时按此冻结契约接入。
+	var fodder_per_mu: int = _mul_bp(_mul_bp(int(crop["base_fodder_units_per_mu"]), suit_bp), soil_factor)
+	breakdown["fodder_basis"] = "W3-02_prefix_base_x_suit_x_fert"
+	breakdown["fodder_units"] = fodder_per_mu * area
+	# 连贯性直检
+	# harvest_loss 步骤的 factor_loss_he 已等于 gross−ideal_net（即经济上的田间收获损失），
+	# rounding_tail_he 只补 ideal_net−net 的尾差；故不能再加一次 field_loss。
+	if chain5 != pot4 or gross != chain5 * area or fl2 + rt2 + net != theoretical or field_loss != gross - net:
+		return _fail("STATE_CORRUPT", "产量链尾差审计未闭合")
+	var old_streak: int = int(plot["same_crop_streak"])
+	var new_streak: int = Agronomy.next_streak(str(plot["last_crop_id"]), old_streak, cid)
+	var fert_bd: Dictionary = Agronomy.fertility_breakdown(before_f, int(plot["area_mu"]), area, crop, str(plot["last_crop_id"]), old_streak)
+	var out_kind: String = str(crop["output_kind"])
+	# 纤维是 W3-02 既有的副产物单位，不是粮仓库存：过账状态必须能区分二者，
+	# 否则 W3-04 会对同一笔核产既看 PENDING 又只处理籽粒/草料，语义含混。
+	var posting_status: String = "PENDING_W3_04_NOT_POSTED" if out_kind == "grain" else "POSTED_W3_02_BYPRODUCTS"
+	var fact: Dictionary = _append_fact({
+		"kind": "harvest_yield", "yield_basis": "W3-03_yield_breakdown_v1",
+		"date": _date_dict(year, month, day), "region_id": rid, "plot_id": str(plot["id"]), "crop_id": cid,
+		"timely": overdue == 0, "sown_abs_day": int(plot["sown_abs_day"]), "expected_harvest_abs_day": int(plot["expected_harvest_abs_day"]),
+		"harvest_abs_day": today_abs, "sown_area_mu": area, "plot_area_mu": int(plot["area_mu"]),
+		"output_kind": out_kind, "output_units": net, "output_breakdown": breakdown.duplicate(true),
+		"yield_breakdown": breakdown, "fertility_breakdown": fert_bd,
+		# W3-04 尚未实现：籽粒只产出净产事实，不入粮仓；W3-04 才能过账一次。
+		# 纤维不是粮：本事务立即按 W3-02 既有 byproducts 口径入账并标 POSTED，
+		# 下游不得再把它当 pending 粮产重复入账。草料另由 fodder_units 前缀值交接。
+		"inventory_posting_status": posting_status,
+		"same_crop_streak_before": old_streak, "same_crop_streak_after": new_streak,
+	})
+	if out_kind == "fiber":
+		region["byproducts"]["fiber_units"] = int(region["byproducts"]["fiber_units"]) + net
+	plot["status"] = "idle"; plot["crop_id"] = ""; plot["sown_abs_day"] = -1; plot["expected_harvest_abs_day"] = -1
+	plot["sown_area_mu"] = 0; plot["fallow_since_abs_day"] = -1; plot["last_crop_id"] = cid; plot["same_crop_streak"] = new_streak
+	plot["fertility"] = int(fert_bd["after"])
+	ar["crops"].erase(str(plot["id"]))
+	return _ok([fact])
+
+func _validate_state_v3(state: Variant) -> String:
+	if typeof(state) != TYPE_DICTIONARY:
+		return "state 必须为字典"
+	var st: Dictionary = state as Dictionary
+	if not _has_exact_keys(st, V3_STATE_KEYS):
+		return "state 字段不符（v3 应为 active_nation_id/regions/agronomy）"
+	var old_view: Dictionary = {"active_nation_id": st.get("active_nation_id"), "regions": st.get("regions")}
+	var base_err: String = _validate_state_v2(old_view)
+	if base_err != "":
+		return base_err
+	if typeof(st["agronomy"]) != TYPE_DICTIONARY:
+		return "state.agronomy 必须为字典"
+	var agro: Dictionary = st["agronomy"]
+	if not _has_exact_keys(agro, ["version", "regions"]) or not _is_int_in(agro["version"], 1, 1) or typeof(agro["regions"]) != TYPE_DICTIONARY:
+		return "agronomy 顶层字段非法"
+	var rids: Array = _ordered_region_ids()
+	if not _has_exact_keys(agro["regions"], rids):
+		return "agronomy.regions 必须且仅含激活国 2 地区"
+	var w: Dictionary = _tables["weather_params"]
+	var op: Dictionary = _tables["operation_params"]
+	for rid in rids:
+		var ar: Dictionary = agro["regions"][rid]
+		if typeof(ar) != TYPE_DICTIONARY or not _has_exact_keys(ar, ["weather", "moisture_by_plot", "drought_streak_by_plot", "waterlog_streak_by_plot", "warm_winter_active", "warm_winter_judged_year", "warm_winter_pest_factor_bp", "expired_windows", "amendments", "crops"]):
+			return "agronomy.regions.%s 字段不符" % rid
+		var ww: Dictionary = _tables["warm_winter_params"]
+		if typeof(ar["warm_winter_active"]) != TYPE_BOOL or not _is_int_in(ar["warm_winter_judged_year"], -100000000, 100000000):
+			return "agronomy.%s.warm_winter 判定状态非法" % rid
+		if bool(ar["warm_winter_active"]) != (int(ar["warm_winter_pest_factor_bp"]) != 10000):
+			return "agronomy.%s.warm_winter 等级与虫压因子不一致" % rid
+		if typeof(ar["expired_windows"]) != TYPE_DICTIONARY:
+			return "agronomy.%s.expired_windows 必须为字典" % rid
+		for ek in (ar["expired_windows"] as Dictionary).keys():
+			if typeof(ek) != TYPE_STRING or not (str(ek).contains("|")) or typeof(ar["expired_windows"][ek]) != TYPE_BOOL or not bool(ar["expired_windows"][ek]):
+				return "agronomy.%s.expired_windows 标记非法" % rid
+		if not ValueUtils.is_integral(ar["warm_winter_pest_factor_bp"]) or not [10000, int(ww["pest_trigger_factor_bp"])].has(int(ar["warm_winter_pest_factor_bp"])):
+			return "agronomy.%s.warm_winter_pest_factor_bp 非法" % rid
+		if bool(ar["warm_winter_active"]):
+			# 暖冬活动的合法语义窗口：当年12月刚判定（judged_year=当年），或跨年后1–5月携带上一年判年；
+			# 6月入夏必须已清等级。规范重演仍会核对实际roll，这里拒绝范围合法但时间语义自相矛盾的状态。
+			if int(ar["warm_winter_pest_factor_bp"]) != int(ww["pest_trigger_factor_bp"]):
+				return "agronomy.%s.warm_winter active时虫压因子必须取表值" % rid
+			if typeof(ar["weather"]) != TYPE_DICTIONARY or not ar["weather"].has("year") or not ar["weather"].has("month"):
+				return "agronomy.%s.warm_winter active时缺当前天气月份" % rid
+			var wy_cur: int = int(ar["weather"]["year"])
+			var wm_cur: int = int(ar["weather"]["month"])
+			var wy_judged: int = int(ar["warm_winter_judged_year"])
+			if not ((wy_judged == wy_cur and wm_cur == 12) or (wy_judged == wy_cur - 1 and wm_cur >= 1 and wm_cur <= 5)):
+				return "agronomy.%s.warm_winter judged_year/active与当前天气月份语义不一致" % rid
+		var reg: Dictionary = (st["regions"] as Dictionary)[rid]
+		var plots: Array = reg["plots"]
+		var cult: Array = []
+		for p in plots:
+			if bool(p["cultivable"]):
+				cult.append(str(p["id"]))
+		for k in ["moisture_by_plot", "drought_streak_by_plot", "waterlog_streak_by_plot"]:
+			if typeof(ar[k]) != TYPE_DICTIONARY or not _has_exact_keys(ar[k], cult):
+				return "agronomy.%s.%s 必须恰含两块耕地" % [rid, k]
+		for pid in cult:
+			if not _is_int_in(ar["moisture_by_plot"][pid], 0, 100) or not _is_int_in(ar["drought_streak_by_plot"][pid], 0, 100000) or not _is_int_in(ar["waterlog_streak_by_plot"][pid], 0, 100000):
+				return "agronomy.%s.%s 水分/连续月计数非法" % [rid, pid]
+		if typeof(ar["amendments"]) != TYPE_DICTIONARY or not _has_exact_keys(ar["amendments"], ["manure_units", "lime_units"]):
+			return "agronomy.%s.amendments 字段非法" % rid
+		for ak in ["manure_units", "lime_units"]:
+			if not _is_int_in(ar["amendments"][ak], 0, MAX_FACT_VALUE):
+				return "agronomy.%s.amendments.%s 非法" % [rid, ak]
+		if typeof(ar["weather"]) != TYPE_DICTIONARY:
+			return "agronomy.%s.weather 必须为字典" % rid
+		if typeof(ar["crops"]) != TYPE_DICTIONARY:
+			return "agronomy.%s.crops 必须为字典" % rid
+		var allowed_runtime_pids: Array = []
+		for p2 in plots:
+			if bool(p2["cultivable"]):
+				allowed_runtime_pids.append(str(p2["id"]))
+		for cpid in (ar["crops"] as Dictionary).keys():
+			if typeof(cpid) != TYPE_STRING or not allowed_runtime_pids.has(str(cpid)):
+				return "agronomy.%s.crops 含非本地区耕地键：%s" % [rid, str(cpid)]
+			var crerr: String = _validate_crop_runtime_v3(reg, ar, str(cpid))
+			if crerr != "":
+				return "agronomy.%s.crops.%s：%s" % [rid, str(cpid), crerr]
+	return ""
+
+func _validate_crop_runtime_v3(reg: Dictionary, ar: Dictionary, pid: String) -> String:
+	var rt: Variant = ar["crops"][pid]
+	if typeof(rt) != TYPE_DICTIONARY or not _has_exact_keys(rt as Dictionary, ["crop_id", "sown_abs", "expected_abs", "management", "water_stress_sum", "water_months", "injury_bp", "injury_by_kind", "harvest_labor_ready"]):
+		return "运行时字段不符"
+	var r: Dictionary = rt
+	var plot: Dictionary = {}
+	for pv in reg["plots"]:
+		if str(pv["id"]) == pid:
+			plot = pv
+			break
+	if plot.is_empty():
+		return "地块不存在"
+	var growing: bool = str(plot["status"]) == "growing"
+	if typeof(r["crop_id"]) != TYPE_STRING or not _is_int_in(r["sown_abs"], -100000000, 100000000) or not _is_int_in(r["expected_abs"], -100000000, 100000000) or typeof(r["harvest_labor_ready"]) != TYPE_BOOL:
+		return "作物/播期/成熟期类型非法"
+	if growing:
+		if str(r["crop_id"]) != str(plot["crop_id"]) or int(r["sown_abs"]) != int(plot["sown_abs_day"]) or int(r["expected_abs"]) != int(plot["expected_harvest_abs_day"]):
+			return "运行时与在生地块作物/日期不一致"
+	else:
+		if str(r["crop_id"]) != "" or int(r["sown_abs"]) != -1 or int(r["expected_abs"]) != -1 or bool(r["harvest_labor_ready"]):
+			return "非在生地块运行时不得残留作物"
+	if typeof(r["management"]) != TYPE_DICTIONARY:
+		return "management 必须为字典"
+	var mg: Dictionary = r["management"]
+	if not _has_exact_keys(mg, ["plough", "hoe_weed", "fertilize_apply", "protect_pest", "protect_frost"]):
+		return "management 操作槽字段不符"
+	var first_done: bool = false
+	for opk in mg.keys():
+		if typeof(mg[opk]) != TYPE_DICTIONARY:
+			return "management.%s 必须为字典" % opk
+		var is_prot: bool = opk == "protect_pest" or opk == "protect_frost"
+		var want_keys: Array = ["done", "done_abs", "effective_until_abs"] if is_prot else ["done", "done_abs"]
+		if not _has_exact_keys(mg[opk], want_keys) or typeof(mg[opk]["done"]) != TYPE_BOOL or not _is_int_in(mg[opk]["done_abs"], -100000000, 100000000):
+			return "management.%s 字段/类型非法" % opk
+		var dn: bool = bool(mg[opk]["done"])
+		if dn != (int(mg[opk]["done_abs"]) != -1):
+			return "management.%s done/done_abs 不一致" % opk
+		if is_prot:
+			if not _is_int_in(mg[opk]["effective_until_abs"], -100000000, 100000000):
+				return "management.%s 时效非法" % opk
+			if dn and int(mg[opk]["effective_until_abs"]) < int(mg[opk]["done_abs"]):
+				return "management.%s 完成与时效不一致" % opk
+			if not dn and int(mg[opk]["effective_until_abs"]) != -1:
+				return "management.%s 未完成却有时效" % opk
+		if opk != "plough" and dn:
+			first_done = true
+		if not growing and dn:
+			if opk != "plough":
+				return "非在生地块只能保留待播整地状态"
+	if not growing:
+		if first_done or int(r["water_stress_sum"]) != 0 or int(r["water_months"]) != 0 or int(r["injury_bp"]) != 0:
+			return "空闲/休耕地不得残留生长期累计量"
+	if not _is_int_in(r["water_stress_sum"], 0, 1000000) or not _is_int_in(r["water_months"], 0, 1000) or not _is_int_in(r["injury_bp"], 0, 1000000):
+		return "水分胁迫/受伤累计越界"
+	if int(r["water_months"]) == 0 and int(r["water_stress_sum"]) != 0:
+		return "零个水分月却有胁迫和"
+	if int(r["water_stress_sum"]) > 10000 * int(r["water_months"]):
+		return "水分胁迫和超过 10000×月数"
+	if typeof(r["injury_by_kind"]) != TYPE_DICTIONARY or not _has_exact_keys(r["injury_by_kind"], ["drought", "waterlog", "pest", "frost"]):
+		return "injury_by_kind 字段不符"
+	var suminj: int = 0
+	for ik in ["drought", "waterlog", "pest", "frost"]:
+		if not _is_int_in(r["injury_by_kind"][ik], 0, 100000000):
+			return "injury_by_kind.%s 越界" % ik
+		suminj += int(r["injury_by_kind"][ik])
+	if int(r["injury_bp"]) != mini(1000000, suminj):
+		return "injury_bp 与分灾种累计（截顶 1000000）不一致"
+	return ""
+
+func _is_int_map(v: Variant, keys: Array) -> bool:
+	if typeof(v) != TYPE_DICTIONARY or not _has_exact_keys(v as Dictionary, keys):
+		return false
+	for k in keys:
+		if not ValueUtils.is_integral((v as Dictionary).get(k, null)):
+			return false
+	return true
+
+func _check_v3_fact(f: Dictionary, expected_id: int, rid: String) -> String:
+	var kind: String = str(f["kind"])
+	if kind == "weather_month":
+		var keys: Array = ["fact_id", "kind", "date", "region_id", "year", "month", "season_index", "rain_roll", "rain_level_index", "rain_level", "rain_rank", "rain_bp", "rain_base_points", "rain_points", "evap_points", "irrigation_points", "drainage_points", "drought_index_bp", "waterlog_index_bp", "pest_roll", "frost_roll", "warm_winter_roll", "warm_winter_judged", "warm_winter_signal", "source_stream", "rain_stream_draw_index", "frost_stream_draw_index", "warm_winter_stream_draw_index", "pest_source_stream", "pest_stream_draw_index"]
+		if not _has_exact_keys(f, keys):
+			return "ledger[%d] weather_month 字段不符" % expected_id
+		if typeof(f["warm_winter_judged"]) != TYPE_BOOL or typeof(f["warm_winter_signal"]) != TYPE_BOOL:
+			return "ledger[%d] weather_month 暖冬判定必须为布尔" % expected_id
+		for k in ["year", "month", "season_index", "rain_roll", "rain_level_index", "rain_rank", "rain_bp", "rain_base_points", "rain_points", "evap_points", "drought_index_bp", "waterlog_index_bp", "pest_roll", "frost_roll", "warm_winter_roll", "rain_stream_draw_index", "frost_stream_draw_index", "warm_winter_stream_draw_index", "pest_stream_draw_index"]:
+			if not ValueUtils.is_integral(f[k]) or int(f[k]) < -1000000 or int(f[k]) > 1000000:
+				return "ledger[%d] weather_month.%s 非法整数" % [expected_id, k]
+		if str(f["source_stream"]) != "weather" or str(f["pest_source_stream"]) != "pest":
+			return "ledger[%d] weather_month 域来源不符" % expected_id
+		var date: Dictionary = f["date"]
+		if int(f["year"]) != int(date["year"]) or int(f["month"]) != int(date["month"]) or int(date["day"]) != 1:
+			return "ledger[%d] weather_month 日期不符" % expected_id
+		if int(f["rain_roll"]) < 0 or int(f["pest_roll"]) < 0 or int(f["frost_roll"]) < 0 or int(f["warm_winter_roll"]) < 0 or int(f["pest_roll"]) > 9999 or int(f["frost_roll"]) > 9999 or int(f["rain_roll"]) > 9999 or int(f["warm_winter_roll"]) > 9999:
+			return "ledger[%d] weather_month roll 越界" % expected_id
+		# 天气电平必须能在本地区当期天气表找到同一档，拒绝伪造 rain_bp/rank/season。
+		var wtab: Dictionary = _tables["weather_params"]
+		var lv: Array = wtab["rain_levels"]
+		if not _is_int_in(f["rain_level_index"], 0, lv.size() - 1) or not _is_int_in(f["month"], 1, 12):
+			return "ledger[%d] weather_month 雨量档/月非法" % expected_id
+		var lv_ref: Dictionary = lv[int(f["rain_level_index"])]
+		if int(f["rain_bp"]) != int(lv_ref["rain_bp"]) or int(f["rain_rank"]) != int(lv_ref["rank"]) or str(f["rain_level"]) != str(lv_ref["id"]):
+			return "ledger[%d] weather_month rain_bp/rank/rain_level 与档位表不符" % expected_id
+		if int(f["season_index"]) != int(wtab["season_by_month"][int(f["month"]) - 1]):
+			return "ledger[%d] weather_month season_index 与月份表不符" % expected_id
+		var wr: String = str(f["region_id"])
+		var wrids: Array = _ordered_region_ids()
+		var wridx: int = wrids.find(wr)
+		if wridx < 0:
+			return "ledger[%d] weather_month region_id 不属于激活地区" % expected_id
+		# 用新表按同月同 roll 唯一重算整条天气记录（含雨量、蒸发、索引），不允许快照自证。
+		var canonical: Dictionary = _weather_fact_for(wridx, wr, int(f["year"]), int(f["month"]), {"rain_roll": int(f["rain_roll"]), "pest_roll": int(f["pest_roll"]), "frost_roll": int(f["frost_roll"]), "warm_winter_roll": int(f["warm_winter_roll"])})
+		for wk in canonical.keys():
+			if f[wk] != canonical[wk]:
+				return "ledger[%d] weather_month.%s 与天气表/roll 的规范结果不符" % [expected_id, str(wk)]
+		return ""
+	if kind == "management_operation":
+		var keys3: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "operation", "request_id", "crop_id", "rate_crop_id", "days_needed", "days_allocated", "area_mu", "fertility_before", "fertility_after", "fertility_gain_points", "amendment", "amendment_units_used", "effective_until_abs", "done_abs"]
+		if not _has_exact_keys(f, keys3):
+			return "ledger[%d] management_operation 字段不符" % expected_id
+		if not V3_FIELD_OPS.has(str(f["operation"])):
+			return "ledger[%d] management_operation operation 非法" % expected_id
+		return _common_v3_plot_fact(f, expected_id, rid)
+	if kind == "management_shortfall":
+		var keys4: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "operation", "request_id", "crop_id", "days_needed", "days_allocated", "shortfall_days", "missed_window", "reason", "care_left_unfinished", "window_start_abs", "window_end_abs"]
+		if not _has_exact_keys(f, keys4):
+			return "ledger[%d] management_shortfall 字段不符" % expected_id
+		if not V3_FIELD_OPS.has(str(f["operation"])) or typeof(f["missed_window"]) != TYPE_BOOL or typeof(f["care_left_unfinished"]) != TYPE_BOOL:
+			return "ledger[%d] management_shortfall 类型/操作非法" % expected_id
+		if not _is_int_in(f["shortfall_days"], 1, MAX_FACT_VALUE) or int(f["shortfall_days"]) != int(f["days_needed"]) - int(f["days_allocated"]):
+			return "ledger[%d] management_shortfall 缺口不闭合" % expected_id
+		if int(f["days_allocated"]) < 0 or int(f["days_needed"]) < 1 or not bool(f["care_left_unfinished"]):
+			return "ledger[%d] management_shortfall 合法短缺语义不符" % expected_id
+		var why: String = str(f["reason"])
+		if why == "labor_shortage":
+			if bool(f["missed_window"]) or int(f["request_id"]) < 1:
+				return "ledger[%d] management_shortfall 申请期短缺须 missed_window=false/labor_shortage" % expected_id
+		elif why == "window_expired":
+			if not bool(f["missed_window"]) or int(f["request_id"]) != 0 or int(f["days_allocated"]) != 0 or not ["plough", "hoe_weed", "harvest"].has(str(f["operation"])) or int(f["window_end_abs"]) < int(f["window_start_abs"]):
+				return "ledger[%d] management_shortfall 到期事实语义不符" % expected_id
+		else:
+			return "ledger[%d] management_shortfall 未知 reason" % expected_id
+		return _common_v3_plot_fact(f, expected_id, rid)
+	if kind == "disaster":
+		var keys5: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "crop_id", "disaster_kind", "stage", "sown_area_mu", "severity_bp", "base_loss_bp", "protected", "protection_remain_bp", "moisture_points", "trigger_roll", "trigger_threshold_bp", "consecutive_months", "injury_bp_before", "injury_bp_after"]
+		if not _has_exact_keys(f, keys5):
+			return "ledger[%d] disaster 字段不符" % expected_id
+		if not ["drought", "waterlog", "pest", "frost"].has(str(f["disaster_kind"])) or typeof(f["protected"]) != TYPE_BOOL:
+			return "ledger[%d] disaster 类别/保护标记非法" % expected_id
+		for k5 in ["severity_bp", "base_loss_bp", "protection_remain_bp", "moisture_points", "injury_bp_before", "injury_bp_after"]:
+			if not _is_int_in(f[k5], 0, 1000000):
+				return "ledger[%d] disaster.%s 越界" % [expected_id, k5]
+		if int(f["injury_bp_after"]) != mini(1000000, int(f["injury_bp_before"]) + int(f["severity_bp"])):
+			return "ledger[%d] disaster 伤害不闭合" % expected_id
+		return _common_v3_plot_fact(f, expected_id, rid)
+	if kind == "harvest_yield":
+		var bd: Variant = f.get("yield_breakdown", null)
+		if typeof(bd) != TYPE_DICTIONARY:
+			return "ledger[%d] harvest_yield 缺少 YieldBreakdown" % expected_id
+		var b: Dictionary = bd
+		var herr: String = _validate_yield_breakdown_v3(b, f, rid)
+		if herr != "":
+			return "ledger[%d] harvest_yield：%s" % [expected_id, herr]
+		return _common_v3_plot_fact(f, expected_id, rid)
+	return "ledger[%d] 未知 v3 kind" % expected_id
+
+func _common_v3_plot_fact(f: Dictionary, expected_id: int, rid: String) -> String:
+	if typeof(f.get("plot_id", null)) != TYPE_STRING or not _plot_owners.has(str(f["plot_id"])) or str(_plot_owners[str(f["plot_id"])]["region_id"]) != rid:
+		return "ledger[%d] %s plot 不属于地区 %s" % [expected_id, str(f["kind"]), rid]
+	if str(f["kind"]) == "management_operation" or str(f["kind"]) == "management_shortfall":
+		if not _is_int_in(f.get("request_id", -1), 1, 9007199254740992) and not (str(f["kind"]) == "management_shortfall" and str(f.get("reason", "")) == "window_expired" and int(f["request_id"]) == 0):
+			return "ledger[%d] %s request_id 非法" % [expected_id, str(f["kind"])]
+	for k in ["days_needed", "days_allocated"]:
+		if f.has(k) and not _is_int_in(f[k], 0, MAX_FACT_VALUE):
+			return "ledger[%d] %s.%s 非法" % [expected_id, str(f["kind"]), k]
+	if f.has("fertility_before") and (not _is_int_in(f["fertility_before"], 0, 100) or not _is_int_in(f["fertility_after"], 0, 100)):
+		return "ledger[%d] management_operation 地力越界" % expected_id
+	return ""
+
+func _validate_yield_breakdown_v3(b: Dictionary, f: Dictionary, rid: String) -> String:
+	var bkeys: Array = ["basis", "plot_id", "crop_id", "date", "base_yield_he_per_mu", "base_value_per_mu", "output_kind", "suitability_bp", "fertility_before", "fertility_factor_bp", "water_bp", "management_bp", "disaster_bp_remain", "potential_after_suitability", "potential_after_fertility", "potential_after_water", "potential_he_per_mu", "sown_area_mu", "gross_candidate_he", "harvest_loss_bp", "field_harvest_loss_he", "net_harvest_he", "late_sow_days", "late_sow_penalty_bp", "missed_plough_penalty_bp", "missed_hoe_weed_penalty_bp", "harvest_overdue_days", "late_harvest_loss_bp", "harvest_labor_ready", "missed_harvest_labor_penalty_bp", "water_stress_sum", "water_months", "injury_bp_by_disaster", "injury_bp_total", "theoretical_max_he", "loss_audit_steps", "factor_loss_total_he", "rounding_tail_total_he", "audited_gap_he", "potential_after_management", "potential_output_per_mu", "net_output_per_mu", "gross_candidate_units", "field_harvest_loss_units", "fodder_basis", "fodder_units"]
+	if not _has_exact_keys(b, bkeys) or str(b["basis"]) != "W3-03_yield_breakdown_v1" or str(b["fodder_basis"]) != "W3-02_prefix_base_x_suit_x_fert":
+		return "YieldBreakdown 字段/口径不符"
+	var f_out_kind: String = str(f.get("output_kind", ""))
+	var expected_posting: String = "PENDING_W3_04_NOT_POSTED" if f_out_kind == "grain" else "POSTED_W3_02_BYPRODUCTS"
+	if str(f.get("yield_basis", "")) != "W3-03_yield_breakdown_v1" or not ["grain", "fiber"].has(f_out_kind) or str(f.get("inventory_posting_status", "")) != expected_posting or typeof(f.get("timely", null)) != TYPE_BOOL:
+		return "事实口径/过账状态/及时标记不符"
+	var cid: String = str(f["crop_id"])
+	var crop: Dictionary = _crop_or_error(cid)
+	if crop.is_empty() or str(b["crop_id"]) != cid or str(b["plot_id"]) != str(f["plot_id"]) or b["date"] != f["date"]:
+		return "YieldBreakdown 与事实的作物/地块/日期不一致"
+	var ints: Array = ["base_yield_he_per_mu", "base_value_per_mu", "suitability_bp", "fertility_before", "fertility_factor_bp", "water_bp", "management_bp", "disaster_bp_remain", "potential_after_suitability", "potential_after_fertility", "potential_after_water", "potential_he_per_mu", "sown_area_mu", "gross_candidate_he", "harvest_loss_bp", "field_harvest_loss_he", "net_harvest_he", "late_sow_days", "late_sow_penalty_bp", "missed_plough_penalty_bp", "missed_hoe_weed_penalty_bp", "harvest_overdue_days", "late_harvest_loss_bp", "missed_harvest_labor_penalty_bp", "water_stress_sum", "water_months", "injury_bp_total", "theoretical_max_he", "factor_loss_total_he", "audited_gap_he", "potential_after_management", "potential_output_per_mu", "net_output_per_mu", "gross_candidate_units", "field_harvest_loss_units", "fodder_units"]
+	for ik in ints:
+		if not _is_int_in(b[ik], 0, 9007199254740992):
+			return "YieldBreakdown.%s 必须为非负整数" % str(ik)
+	if not _is_int_in(b["rounding_tail_total_he"], -1, 9007199254740992):
+		return "YieldBreakdown.rounding_tail_total_he 必须为整数（各步尾差合计，最少可为末段-1）"
+	if typeof(b["harvest_labor_ready"]) != TYPE_BOOL or typeof(b["injury_bp_by_disaster"]) != TYPE_DICTIONARY or not _has_exact_keys(b["injury_bp_by_disaster"], ["drought", "waterlog", "pest", "frost"]):
+		return "YieldBreakdown 标记/灾害分布形状非法"
+	for ik2 in ["drought", "waterlog", "pest", "frost"]:
+		if not _is_int_in(b["injury_bp_by_disaster"][ik2], 0, 100000000):
+			return "YieldBreakdown 灾害分布数值非法"
+	var soil: Array = _tables["soil_params"]["fertility_factor_bp_by_fertility"]
+	if int(b["fertility_before"]) > 100 or int(b["fertility_factor_bp"]) != int(soil[int(b["fertility_before"])]):
+		return "YieldBreakdown 地力因子与地力表不符"
+	var base: int = int(b["base_yield_he_per_mu"])
+	var expect_base: int = int(crop["base_fiber_units_per_mu"]) if str(crop["output_kind"]) == "fiber" else int(crop["base_grain_he_per_mu"])
+	if base != expect_base or int(b["base_value_per_mu"]) != base or str(b["output_kind"]) != str(crop["output_kind"]) or str(f["output_kind"]) != str(crop["output_kind"]):
+		return "YieldBreakdown 基础产量/产出单位与作物表不符"
+	if int(b["suitability_bp"]) != int(crop["suitability_by_region_bp"][rid]):
+		return "YieldBreakdown 适宜度与作物地区表不符"
+	var area: int = int(b["sown_area_mu"])
+	if area < 1 or area != int(f["sown_area_mu"]) or int(b["theoretical_max_he"]) != base * area or int(b["gross_candidate_units"]) != int(b["gross_candidate_he"]) or int(b["field_harvest_loss_units"]) != int(b["field_harvest_loss_he"]):
+		return "YieldBreakdown 面积/毛产/损失字段不一致"
+	if int(b["water_bp"]) > 10000 or int(b["management_bp"]) > 10000 or int(b["management_bp"]) < 1000 or int(b["disaster_bp_remain"]) > 10000 or int(b["harvest_loss_bp"]) > 10000 or int(b["water_stress_sum"]) > 10000 * int(b["water_months"]):
+		return "YieldBreakdown 因子/水分累计越界"
+	if int(b["injury_bp_total"]) != mini(1000000, int(b["injury_bp_by_disaster"]["drought"]) + int(b["injury_bp_by_disaster"]["waterlog"]) + int(b["injury_bp_by_disaster"]["pest"]) + int(b["injury_bp_by_disaster"]["frost"])) or int(b["disaster_bp_remain"]) != maxi(0, 10000 - int(b["injury_bp_total"])):
+		return "YieldBreakdown 受伤累计与灾害剩余因子不一致"
+	var suit: int = int(b["suitability_bp"])
+	var fert: int = int(b["fertility_factor_bp"])
+	var water: int = int(b["water_bp"])
+	var mgmt: int = int(b["management_bp"])
+	var remain: int = int(b["disaster_bp_remain"])
+	var chain1: int = _mul_bp(base, suit)
+	var chain2: int = _mul_bp(chain1, fert)
+	var chain3: int = _mul_bp(chain2, water)
+	var chain4: int = _mul_bp(chain3, mgmt)
+	var chain5: int = _mul_bp(chain4, remain)
+	if int(b["potential_after_suitability"]) != chain1 or int(b["potential_after_fertility"]) != chain2 or int(b["potential_after_water"]) != chain3 or int(b["potential_after_management"]) != chain4 or int(b["potential_he_per_mu"]) != chain5 or int(b["potential_output_per_mu"]) != chain5:
+		return "YieldBreakdown 逐级潜力链不闭合"
+	var gross: int = chain5 * area
+	var bp: int = int(b["harvest_loss_bp"])
+	var field_loss: int = _mul_bp(gross, bp)
+	var net: int = gross - field_loss
+	if int(b["gross_candidate_he"]) != gross or int(b["field_harvest_loss_he"]) != field_loss or int(b["net_harvest_he"]) != net or int(b["net_output_per_mu"]) != Agronomy.floor_div(net, area):
+		return "YieldBreakdown 毛产/田损/净产不闭合"
+	if int(f["output_units"]) != net or int(f["sown_area_mu"]) != area or int(f["harvest_abs_day"]) - int(f["expected_harvest_abs_day"]) != int(b["harvest_overdue_days"]) or bool(f["timely"]) != (int(b["harvest_overdue_days"]) == 0):
+		return "YieldBreakdown 与收获事实不一致"
+	var steps: Variant = b["loss_audit_steps"]
+	if typeof(steps) != TYPE_ARRAY or (steps as Array).size() != 6:
+		return "YieldBreakdown 审计步骤数量不符"
+	var names: Array = ["suitability", "fertility", "water", "management", "disaster_acute"]
+	var befores: Array = [base * area, chain1 * area, chain2 * area, chain3 * area, chain4 * area]
+	var factors: Array = [suit, fert, water, mgmt, remain]
+	var afters: Array = [chain1, chain2, chain3, chain4, chain5]
+	for si in range(5):
+		if (steps as Array)[si] != _audit_step(str(names[si]), int(befores[si]), int(factors[si]), int(afters[si]), area):
+			return "YieldBreakdown 审计步骤 %s 不可由因子重算" % str(names[si])
+	var ideal_net: int = Agronomy.floor_div(gross * (10000 - bp), 10000)
+	var last_step: Dictionary = {"step": "harvest_loss", "before_total_he": gross, "factor_bp": 10000 - bp, "ideal_after_total_he": ideal_net, "actual_per_mu_after_he": -1, "actual_after_total_he": net, "factor_loss_he": gross - ideal_net, "rounding_tail_he": ideal_net - net}
+	if (steps as Array)[5] != last_step:
+		return "YieldBreakdown 收获损失步骤不可由因子重算"
+	var fls: int = 0
+	var rts: int = 0
+	for st in steps:
+		fls += int(st["factor_loss_he"])
+		rts += int(st["rounding_tail_he"])
+	if int(b["factor_loss_total_he"]) != fls or int(b["rounding_tail_total_he"]) != rts or int(b["audited_gap_he"]) != 0 or base * area != fls + rts + net:
+		return "YieldBreakdown 审计总计不闭合"
+	var fodder_per_mu: int = _mul_bp(_mul_bp(int(crop["base_fodder_units_per_mu"]), suit), fert)
+	if int(b["fodder_units"]) != fodder_per_mu * area:
+		return "YieldBreakdown 草料前缀产量与旧口径/作物表不符"
+	return ""
+
+## v3 快照语义复核：从可信标准初态独立重演全部天气/灾害/田管/播种/休耕/收获事实，再比对最终 agronomy。
+## 不复用被检对象的 state 或游标；事实本身仍先通过逐条规范校验与工日台账对账。
+func _replay_agronomy_v3(ledger: Array) -> String:
+	var created: Dictionary = create_v3(_tables, str(_state["active_nation_id"]), -770, 1)
+	if not bool(created.get("ok", false)):
+		return "agronomy 重演初态创建失败"
+	var scratch: RefCounted = created["core"]
+	scratch._ledger = []
+	scratch._next_fact_id = 1
+	var last_weather_abs: int = -1
+	var rids: Array = scratch._ordered_region_ids()
+	# 信任锚：v3 田管操作的 labor_allocation 账本事实本身携带经申请校验的
+	# operation/area_mu/crop_id。持久化 demands/archive 已与账本绑定，仅作对账副本；
+	# 这里的动作必须从账本事实重建，并在规范初态上重新检查原始申请条件。
+	var harvest_derived_kinds: Array = ["weather_month", "disaster", "management_operation", "management_shortfall", "harvest_yield", "fallow_recovery"]
+	for fi_v in ledger:
+		var fi: Dictionary = fi_v
+		var kind: String = str(fi["kind"])
+		var y: int = int(fi["date"]["year"])
+		var m: int = int(fi["date"]["month"])
+		var d: int = int(fi["date"]["day"])
+		if kind == "weather_month":
+			var wa: int = Agronomy.abs_day(y, m, d)
+			last_weather_abs = wa
+			var sw: Dictionary = scratch._state["agronomy"]["regions"][rids[0]]["weather"]
+			if sw.is_empty() or int(sw["year"]) != y or int(sw["month"]) != m:
+				var rolls: Array = []
+				for rr_v in rids:
+					var wf: Dictionary = {}
+					for cand_v in ledger:
+						var cand: Dictionary = cand_v
+						if str(cand["kind"]) == "weather_month" and str(cand["region_id"]) == str(rr_v) and int(cand["date"]["year"]) == y and int(cand["date"]["month"]) == m:
+							wf = cand
+							break
+					if wf.is_empty():
+						return "agronomy 重演缺少 %s 的 %d-%02d 天气事实" % [str(rr_v), y, m]
+					rolls.append({"rain_roll": int(wf["rain_roll"]), "pest_roll": int(wf["pest_roll"]), "frost_roll": int(wf["frost_roll"]), "warm_winter_roll": int(wf["warm_winter_roll"])})
+				for rr2 in rids:
+					var lm: Dictionary = scratch._state["regions"][rr2]["labor_month"]
+					lm["year"] = y
+					lm["month"] = m
+				var wr: Dictionary = scratch.ensure_weather_month(y, m, d, rolls)
+				if not bool(wr.get("ok", false)):
+					return "agronomy 重演天气失败：%s" % str(wr.get("message", ""))
+			continue
+		if kind == "sow":
+			var rid_s: String = str(fi["region_id"])
+			var pid_s: String = str(fi["plot_id"])
+			var ar_s: Dictionary = scratch._state["agronomy"]["regions"][rid_s]
+			var old_s: Dictionary = ar_s["crops"].get(pid_s, {})
+			var mg_s: Dictionary = scratch._empty_management_state()
+			var sown_s: int = int(fi["sown_abs_day"])
+			if not old_s.is_empty() and bool(old_s["management"]["plough"]["done"]):
+				var elapsed_s: int = sown_s - int(old_s["management"]["plough"]["done_abs"])
+				if elapsed_s >= 0 and elapsed_s <= int(scratch._tables["operation_params"]["plough_valid_days"]):
+					mg_s["plough"] = (old_s["management"]["plough"] as Dictionary).duplicate(true)
+			var plot_s: Dictionary = scratch._resolve_plot(rid_s, pid_s)["plot"]
+			plot_s["status"] = "growing"; plot_s["crop_id"] = str(fi["crop_id"]); plot_s["sown_abs_day"] = sown_s
+			plot_s["expected_harvest_abs_day"] = int(fi["expected_harvest_abs_day"]); plot_s["sown_area_mu"] = int(fi["sown_area_mu"]); plot_s["fallow_since_abs_day"] = -1
+			ar_s["crops"][pid_s] = {"crop_id": str(fi["crop_id"]), "sown_abs": sown_s, "expected_abs": int(fi["expected_harvest_abs_day"]), "management": mg_s, "water_stress_sum": 0, "water_months": 0, "injury_bp": 0, "injury_by_kind": {"drought": 0, "waterlog": 0, "pest": 0, "frost": 0}, "harvest_labor_ready": false}
+			continue
+		if kind == "management_operation":
+			# 只允许由下方 labor_allocation 锚触发产生；这里绝不执行 ledger 自报动作。
+			continue
+		if kind == "management_shortfall":
+			# labor_shortage 由真实配工锚经 _complete_field_operation 派生；
+			# window_expired 只能由 canonical 到期评估器在当日独立计算。
+			if str(fi["reason"]) == "window_expired":
+				var due_r: Dictionary = scratch.evaluate_agronomy_deadlines(y, m, d)
+				if not bool(due_r.get("ok", false)):
+					return "agronomy 重演到期评估失败：%s" % str(due_r.get("message", ""))
+			continue
+		if kind == "labor_allocation":
+			if fi.has("operation"):
+				var anchor_rid: String = str(fi["region_id"])
+				var anchor_req: int = int(fi["request_id"])
+				var entry_a: Dictionary = {
+					"request_id": anchor_req, "demander": str(fi["demander"]),
+					"use": str(fi["use"]), "priority": int(fi["priority"]),
+					"days_needed": int(fi["days_needed"]), "days_allocated": int(fi["days_allocated"]),
+					"shortfall": int(fi["shortfall"]), "plot_id": str(fi["plot_id"]), "asset_id": str(fi["asset_id"]),
+					"operation": str(fi["operation"]), "area_mu": int(fi["area_mu"]), "crop_id": str(fi["crop_id"]),
+				}
+				# 账本事实给出规范化动作与参数，但动作仍须在按序重演的当时状态下合法。
+				# 覆盖操作/use/priority、归属、整块面积、作物/费率、工时公式、窗口/成熟、
+				# 重复完成/已 ready 及追肥库存；完成后的肥力/事实由全量派生对账兜底。
+				var canonical_err: String = scratch._operation_demand_error(anchor_rid, entry_a, str(entry_a["use"]), int(entry_a["priority"]), int(entry_a["days_needed"]), y, m, d)
+				if canonical_err != "":
+					return "REPLAY_FIELD_OPERATION_REJECTED：request_id=%d %s" % [anchor_req, canonical_err]
+				scratch._complete_field_operation(anchor_rid, entry_a, fi["date"], y, m, d, [])
+			continue
+		if kind == "harvest_yield":
+			var hr: Dictionary = scratch._txn_harvest_v3({"kind": "harvest", "region_id": fi["region_id"], "plot_id": fi["plot_id"]}, y, m, d)
+			if not bool(hr.get("ok", false)):
+				return "agronomy 重演收获失败：%s" % str(hr.get("message", ""))
+			continue
+		if kind == "fallow_start":
+			var fr: Dictionary = scratch._txn_set_fallow({"kind": "set_fallow", "region_id": fi["region_id"], "plot_id": fi["plot_id"]}, y, m, d)
+			if not bool(fr.get("ok", false)):
+				return "agronomy 重演休耕开始失败：%s" % str(fr.get("message", ""))
+			continue
+		if kind == "fallow_recovery":
+			var fr2: Dictionary = scratch.apply_fallow_recovery(y, m, d)
+			if not bool(fr2.get("ok", false)):
+				return "agronomy 重演休耕恢复失败：%s" % str(fr2.get("message", ""))
+			continue
+	for wrp in scratch._ordered_region_ids():
+		var swp: Dictionary = scratch._state["agronomy"]["regions"][str(wrp)]["weather"]
+		var awp: Dictionary = _state["agronomy"]["regions"][str(wrp)]["weather"]
+		if not swp.is_empty() and not awp.is_empty():
+			swp["fact_id"] = awp["fact_id"]
+	# 天气/急性灾害是确定性派生事实：将独立重算结果（含按 seed 认证的 roll、阶段、保护与阈值）与台账逐条规范对账。
+	var derived_kinds: Array = harvest_derived_kinds
+	var actual_derived: Array = []
+	for af in ledger:
+		if derived_kinds.has(str(af["kind"])):
+			var ac: Dictionary = (af as Dictionary).duplicate(true)
+			ac.erase("fact_id")
+			actual_derived.append(ac)
+	var replay_derived: Array = []
+	for rf in scratch._ledger:
+		if derived_kinds.has(str(rf["kind"])):
+			var rc: Dictionary = (rf as Dictionary).duplicate(true)
+			rc.erase("fact_id")
+			replay_derived.append(rc)
+	if EconomyLoader.canonical_text(actual_derived) != EconomyLoader.canonical_text(replay_derived):
+		return "SNAPSHOT_DERIVED_FACT_MISMATCH：派生台账与可信重算不一致（actual=%d replay=%d）" % [actual_derived.size(), replay_derived.size()]
+	# 单产读取的地块土壤/在生/轮作/副产等字段也必须由同一事实账重演，不能只对账 agronomy 影子状态。
+	for rq in scratch._ordered_region_ids():
+		var srq: Dictionary = scratch._state["regions"][str(rq)]
+		var arq: Dictionary = _state["regions"][str(rq)]
+		if EconomyLoader.canonical_text(srq["plots"]) != EconomyLoader.canonical_text(arq["plots"]):
+			return "SNAPSHOT_REGION_MISMATCH：%s.plots 与天气/管理/收获事实重演不一致" % str(rq)
+		for era in ["byproducts", "stocks", "stock", "production", "fallow"]:
+			if srq.has(era) or arq.has(era):
+				if EconomyLoader.canonical_text(srq.get(era)) != EconomyLoader.canonical_text(arq.get(era)):
+					return "SNAPSHOT_REGION_MISMATCH：%s.%s 与事实重演不一致" % [str(rq), era]
+	if EconomyLoader.canonical_text(scratch._state["agronomy"]) != EconomyLoader.canonical_text(_state["agronomy"]):
+		for drid in scratch._ordered_region_ids():
+			var ea: Dictionary = scratch._state["agronomy"]["regions"][drid]
+			var aa: Dictionary = _state["agronomy"]["regions"][drid]
+			for dk in ea.keys():
+				if EconomyLoader.canonical_text(ea[dk]) != EconomyLoader.canonical_text(aa.get(dk)):
+					return "SNAPSHOT_AGRONOMY_MISMATCH：%s.%s 重演值=%s 快照值=%s" % [str(drid), str(dk), EconomyLoader.canonical_text(ea[dk]).left(420), EconomyLoader.canonical_text(aa.get(dk)).left(420)]
+		return "SNAPSHOT_AGRONOMY_MISMATCH：agronomy 无法由可信初态与台账事实确定性重放"
+	return ""
+
+static func from_snapshot_v3(snapshot: Variant, tables_input: Variant, expected_year: int, expected_month: int, expected_day: int = 1) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "economy 快照必须为字典"}
+	if expected_year < -100000 or expected_year > 100000 or expected_month < 1 or expected_month > 12 or expected_day < 1 or expected_day > 30:
+		return {"ok": false, "error": "期望时钟非法"}
+	var raw: Dictionary = snapshot as Dictionary
+	if not _has_exact_keys(raw, SNAPSHOT_KEYS) or not _is_int_in(raw.get("w3_economy_schema_version", null), 3, 3):
+		return {"ok": false, "error": "v3 快照顶层字段或版本不符"}
+	var tr: Dictionary = EconomyLoader.validate_tables_v3(tables_input)
+	if not bool(tr.get("ok", false)):
+		return {"ok": false, "error": str(tr.get("error", "数据表校验失败"))}
+	var norm: Variant = EconomyLoader._normalize_integral(raw)
+	if typeof(norm) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "economy 快照规范化失败"}
+	var snap: Dictionary = norm as Dictionary
+	if str(snap.get("table_hash", "")) != str(tr["table_hash"]):
+		return {"ok": false, "error": "table_hash 与九表 v3 数据表不一致"}
+	if typeof(snap.get("ledger", null)) != TYPE_ARRAY:
+		return {"ok": false, "error": "ledger 必须为数组"}
+	for ck in ["next_fact_id", "next_lot_id", "next_request_id"]:
+		if not _is_int_in(snap.get(ck, null), 1, 9007199254740992):
+			return {"ok": false, "error": "经济快照计数器必须为正整数"}
+	if typeof(snap.get("idempotency_keys", null)) != TYPE_DICTIONARY or typeof(snap.get("remainder_carries", null)) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "幂等键/余数容器类型非法"}
+	var core: RefCounted = load("res://godot/scripts/economy/economy_core.gd").new()
+	core._setup(tr["tables"], str(tr["table_hash"]), 3)
+	var cand: Variant = snap.get("state", null)
+	if typeof(cand) != TYPE_DICTIONARY or typeof((cand as Dictionary).get("active_nation_id", null)) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(cand["active_nation_id"])):
+		return {"ok": false, "error": "state.active_nation_id/regions 非法"}
+	# 校验器（与运行期共用）按 _state 的激活地区计算期望集合；先挂接深拷贝副本校验。
+	core._state = (cand as Dictionary).duplicate(true)
+	var st_err: String = core._validate_state_v3(cand)
+	if st_err != "":
+		return {"ok": false, "error": st_err}
+	for reg in core._state["regions"].values():
+		(reg["cohorts"] as Array).sort_custom(core._cohort_less)
+	var ledger: Array = snap["ledger"]
+	var today_abs: int = Agronomy.abs_day(expected_year, expected_month, expected_day)
+	var initial_abs: int = Agronomy.abs_day(-770, 1, 1)
+	if today_abs < initial_abs:
+		return {"ok": false, "error": "BEFORE_INITIAL_DAY"}
+	if int(snap["next_fact_id"]) != ledger.size() + 1:
+		return {"ok": false, "error": "next_fact_id 必须等于 ledger.size()+1"}
+	var max_request_id: int = 0
+	var last_clock_abs: int = initial_abs
+	var last_weather: Dictionary = {}
+	for i in range(ledger.size()):
+		var ferr: String = core._check_fact(ledger[i], i + 1)
+		if ferr != "":
+			return {"ok": false, "error": ferr}
+		var fi: Dictionary = ledger[i]
+		var fabs: int = Agronomy.abs_day(int(fi["date"]["year"]), int(fi["date"]["month"]), int(fi["date"]["day"]))
+		if fabs > today_abs or fabs < last_clock_abs:
+			return {"ok": false, "error": "ledger[%d] 事实日期逆序或晚于当前时钟" % (i + 1)}
+		last_clock_abs = fabs
+		if str(fi["kind"]) == "labor_allocation":
+			max_request_id = maxi(max_request_id, int(fi["request_id"]))
+		if str(fi["kind"]) == "weather_month":
+			last_weather[str(fi["region_id"])] = fi
+	for rid3 in core._state["regions"].keys():
+		var reg3: Dictionary = core._state["regions"][rid3]
+		for d in reg3["labor_month"]["demands"]:
+			max_request_id = maxi(max_request_id, int(d["request_id"]))
+		for ad in reg3["labor_archive"]:
+			max_request_id = maxi(max_request_id, int(ad["request_id"]))
+		var arw: Dictionary = core._state["agronomy"]["regions"][rid3]["weather"]
+		if last_weather.has(rid3) and arw != last_weather[rid3]:
+			return {"ok": false, "error": "agronomy.%s.weather 与最后一条 WeatherMonthFact 不一致" % rid3}
+		if not last_weather.has(rid3) and not arw.is_empty():
+			return {"ok": false, "error": "agronomy.%s.weather 无台账依据" % rid3}
+	if int(snap["next_request_id"]) <= max_request_id:
+		return {"ok": false, "error": "next_request_id 必须大于已用 request_id"}
+	for k in snap["idempotency_keys"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or typeof(snap["idempotency_keys"][k]) != TYPE_BOOL or not bool(snap["idempotency_keys"][k]):
+			return {"ok": false, "error": "idempotency_keys 非法"}
+	for k in snap["remainder_carries"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or not _is_int_in(snap["remainder_carries"][k], 0, 9999):
+			return {"ok": false, "error": "remainder_carries 非法"}
+	core._ledger = ledger.duplicate(true)
+	core._next_fact_id = int(snap["next_fact_id"])
+	core._next_lot_id = int(snap["next_lot_id"])
+	core._next_request_id = int(snap["next_request_id"])
+	core._idempotency_keys = (snap["idempotency_keys"] as Dictionary).duplicate(true)
+	core._remainder_carries = (snap["remainder_carries"] as Dictionary).duplicate(true)
+	var audit_err: String = core._validate_labor_ledger_consistency(expected_year, expected_month, expected_day)
+	if audit_err != "":
+		return {"ok": false, "error": audit_err}
+	var replay_err: String = core._replay_agronomy_v3(core._ledger)
+	if replay_err != "":
+		return {"ok": false, "error": replay_err}
+	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}
