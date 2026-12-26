@@ -3,7 +3,7 @@ extends Control
 ## 背景：boot_diagnostics.gd 负责做一次只读自检并把结果压成字符串/数字；这里只负责画出来。
 
 const ThemeKit = preload("res://godot/scripts/ui/theme/n1_theme.gd")
-const BootDiagnostics = preload("res://godot/scripts/ui/boot_diagnostics.gd")
+const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 
 const C_BG := Color("#091019")
 const C_PANEL := Color("#101b28")

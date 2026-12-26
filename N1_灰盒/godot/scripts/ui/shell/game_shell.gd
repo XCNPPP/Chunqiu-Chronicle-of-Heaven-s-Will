@@ -4,7 +4,7 @@ extends Control
 
 const UI = preload("res://godot/scripts/ui/theme/n1_theme.gd")
 const W2ViewProvider = preload("res://godot/scripts/readmodel/w2_view_provider.gd")
-const BootDiagnostics = preload("res://godot/scripts/ui/boot_diagnostics.gd")
+const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 const NavButton = preload("res://godot/scripts/ui/shell/nav_button.gd")
 const OverviewPage = preload("res://godot/scripts/ui/pages/overview_page.gd")
 const MapPage = preload("res://godot/scripts/ui/pages/map_page.gd")

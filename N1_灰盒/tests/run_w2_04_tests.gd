@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot…console.exe --headless --path N1_灰盒 --script res://tests/run_w2_04_tests.gd
 
 const W2ViewProvider = preload("res://godot/scripts/readmodel/w2_view_provider.gd")
-const BootDiagnostics = preload("res://godot/scripts/ui/boot_diagnostics.gd")
+const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 const PAGE_IDS: Array[String] = ["overview", "map", "granary", "finance", "officials", "council", "history", "settings"]
 const EXPECTED_HASH := {
 	"w2_demo_view.json": "4e3bf97d3870dd2c090307cde5b8798b0f13b5f2cc01f0badf21285790c37fca",
