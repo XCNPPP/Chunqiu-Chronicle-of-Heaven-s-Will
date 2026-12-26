@@ -28,6 +28,10 @@ const C_LABEL := Color("#f1e8d2")
 const C_LABEL_SHADOW := Color(0.03, 0.05, 0.07, 0.92)
 const C_ALERT := Color("#ff6b57")
 const C_TERRAIN_EDGE := Color(0.04, 0.07, 0.09, 0.95)
+## W2-06 可读性基线：季候徽标 14px；地图标签 1×/2×/3× 分别为 14/16/18px。
+## 每个实体独立取字号，region 与 town/field 等不再共用被分支改写的局部 fs。
+const SEASON_BADGE_FONT_PX := 14
+const LABEL_FONT_BY_ZOOM: Array[int] = [14, 16, 18]
 
 var _data: Dictionary
 var _map: Dictionary
@@ -494,7 +498,7 @@ func _draw_season(canvas: CanvasItem, camera, font: Font = null) -> void:
 	if text.is_empty():
 		return
 	var f: Font = font if font != null else ThemeDB.fallback_font
-	var fs: int = 13
+	var fs: int = SEASON_BADGE_FONT_PX
 	var ts: Vector2 = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var pad_x: float = 9.0
 	var pad_y: float = 5.0
@@ -648,7 +652,7 @@ func _draw_labels(canvas: CanvasItem, camera, font: Font, viewport: Vector2) -> 
 		return
 	var zoom: int = int(camera.zoom_level)
 	var s: float = float(zoom)
-	var fs: int = 12 + (zoom - 1) * 2
+	var fs: int = label_font_px(zoom)
 	for e in _entities:
 		var ent: Dictionary = e as Dictionary
 		var text: String = str(ent.get("label", ""))
@@ -664,7 +668,6 @@ func _draw_labels(canvas: CanvasItem, camera, font: Font, viewport: Vector2) -> 
 		match kind:
 			"region":
 				pos = p + Vector2(14.0 * s, -10.0 * s)
-				fs = max(12, 12 + (zoom - 1) * 2)
 			"town":
 				pos = p + Vector2(9.0 * s, 4.0 * s)
 			"project":
@@ -680,3 +683,7 @@ func _draw_labels(canvas: CanvasItem, camera, font: Font, viewport: Vector2) -> 
 			col = Color("#f4ead6")
 		canvas.draw_string(font, pos + Vector2(1.2, 1.2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, C_LABEL_SHADOW)
 		canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+func label_font_px(zoom: int) -> int:
+	return LABEL_FONT_BY_ZOOM[clampi(zoom - 1, 0, LABEL_FONT_BY_ZOOM.size() - 1)]

@@ -580,12 +580,14 @@ func _test_page() -> void:
 	await _frame()
 	_check("鼠标移出地图：tooltip 隐藏、不产生选中", not tooltip.visible and map_view.get_selected_id() == "")
 
-	# 边缘夹紧：直接以视口右下角为光标位置触发 tooltip。
-	page.call("_on_entity_hovered", hover_id, Vector2(map_host.size.x - 2.0, map_host.size.y - 2.0))
+	# 边缘夹紧：W2-06 起图例列占满右侧全高（内部滚动），右下角已属于图例叠加层；
+	# 取图例列左缘外侧、紧贴地图底边的自由地图区右下角触发 tooltip。
+	var free_bottom_right: Vector2 = Vector2(overlay_local.position.x - 6.0, map_host.size.y - 2.0)
+	page.call("_on_entity_hovered", hover_id, free_bottom_right)
 	await _frame()
 	tip_size = tooltip.size
 	tip_pos = tooltip.position
-	_check("tooltip 靠右下角时钳制在地图内", tooltip.visible and tip_pos.x >= 8.0 and tip_pos.y >= 8.0 and tip_pos.x + tip_size.x <= map_host.size.x - 8.0 + 0.01 and tip_pos.y + tip_size.y <= map_host.size.y - 8.0 + 0.01, "%s / host %s" % [str(Rect2(tip_pos, tip_size)), str(map_host.size)])
+	_check("tooltip 靠自由地图区右下角时钳制在地图内且不压图例", tooltip.visible and tip_pos.x >= 8.0 and tip_pos.y >= 8.0 and tip_pos.x + tip_size.x <= map_host.size.x - 8.0 + 0.01 and tip_pos.y + tip_size.y <= map_host.size.y - 8.0 + 0.01 and not Rect2(tip_pos, tip_size).intersects(overlay_local.grow(-1.0)), "%s / host %s / overlay %s" % [str(Rect2(tip_pos, tip_size)), str(map_host.size), str(overlay_local)])
 	page.call("_on_entity_hover_cleared")
 
 	# 点击选中：tooltip 消失、详情卡出现。

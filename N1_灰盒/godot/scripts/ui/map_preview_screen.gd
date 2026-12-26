@@ -21,6 +21,9 @@ const DETAIL_CARD_MARGIN := 14.0
 const DETAIL_CARD_PADDING := 14.0
 const DETAIL_CONTENT_WIDTH := 340.0
 const TOOLTIP_MARGIN := 8.0
+## W2-06 可读性字号：图例标题 20px，其余图例文字统一 14px（不删项、不缩字）。
+const LEGEND_TITLE_FONT_PX := 20
+const LEGEND_BODY_FONT_PX := 14
 
 
 class Backdrop:
@@ -37,7 +40,9 @@ class Backdrop:
 var _map_host: Control
 var _map_view
 var _legend_overlay: PanelContainer
+var _legend_scroll: ScrollContainer
 var _legend_vbox: VBoxContainer
+var _legend_error_vbox: VBoxContainer
 var _source_label: Label
 var _fixture_label: Label
 var _zoom_label: Label
@@ -245,19 +250,32 @@ func _build_ui() -> void:
 	_legend_overlay.anchor_left = 1.0
 	_legend_overlay.anchor_right = 1.0
 	_legend_overlay.anchor_top = 0.0
-	_legend_overlay.anchor_bottom = 0.0
+	_legend_overlay.anchor_bottom = 1.0
 	_legend_overlay.offset_left = -344.0
 	_legend_overlay.offset_right = -14.0
 	_legend_overlay.offset_top = 14.0
-	_legend_overlay.offset_bottom = 14.0
+	_legend_overlay.offset_bottom = -14.0
 	_legend_overlay.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_legend_overlay.grow_vertical = Control.GROW_DIRECTION_END
 
+	# W2-06：字号提升后图例内容变高，用只读 ScrollContainer 包住全部图例项。
+	# 条目全部保留、字号不缩；滚动容器是 W2-05 白名单里的合法 scroll_view。
+	_legend_scroll = ScrollContainer.new()
+	_legend_scroll.name = "LegendScroll"
+	_legend_scroll.set_meta("n1_readonly_action", "scroll_view")
+	_legend_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_legend_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_legend_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_legend_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_legend_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	_legend_overlay.add_child(_legend_scroll)
+
 	_legend_vbox = VBoxContainer.new()
 	_legend_vbox.name = "LegendContent"
-	_legend_vbox.add_theme_constant_override("separation", 3)
+	_legend_vbox.add_theme_constant_override("separation", 4)
+	_legend_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_legend_vbox.mouse_filter = Control.MOUSE_FILTER_STOP
-	_legend_overlay.add_child(_legend_vbox)
+	_legend_scroll.add_child(_legend_vbox)
 
 	_build_detail_card()
 	_build_tooltip()
@@ -282,7 +300,7 @@ func _build_ui() -> void:
 	info_row.add_child(_click_label)
 
 	if not embed_mode:
-		var footer: Label = _label("只读浏览 · 无治理操作入口 · 悬停看名称，点击锁定详卡；点空白 / Esc / 清除选择取消 · 图层开关只改本地显示 · W2-03 占位夹具页，正式外壳留 W2-04。", 12, C_GREY)
+		var footer: Label = _label("只读浏览 · 无治理操作入口 · 悬停看名称，点击锁定详卡；点空白 / Esc / 清除选择取消 · 图层开关只改本地显示 · W2-03 占位夹具页，正式外壳留 W2-04。", LEGEND_BODY_FONT_PX, C_GREY)
 		col.add_child(footer)
 
 
@@ -413,34 +431,70 @@ func _clear_legend_children() -> void:
 	_layer_buttons.clear()
 
 
+func _detach_legend_error_box() -> void:
+	if _legend_error_vbox != null and is_instance_valid(_legend_error_vbox):
+		if _legend_error_vbox.get_parent() != null:
+			_legend_error_vbox.get_parent().remove_child(_legend_error_vbox)
+		_legend_error_vbox.queue_free()
+	_legend_error_vbox = null
+
+
+## 普通/压测夹具：图例内容放进带 scroll_view 标签的垂直滚动容器，铺满右侧图例列并保持面板内滚动。
+func _show_legend_scroll_layout() -> void:
+	_detach_legend_error_box()
+	if _legend_scroll.get_parent() != _legend_overlay:
+		if _legend_scroll.get_parent() != null:
+			_legend_scroll.get_parent().remove_child(_legend_scroll)
+		_legend_overlay.add_child(_legend_scroll)
+	_legend_overlay.anchor_bottom = 1.0
+	_legend_overlay.offset_bottom = -14.0
+
+
+## 夹具错误态：不挂 ScrollContainer（W2-05 守卫口径：错误态 scroll_count/scrollbar_count 仍为 0），
+## 使用紧凑的只读错误文本列，保持与原来一致的右上角提示卡观感。
+func _show_legend_error_layout() -> void:
+	if _legend_scroll.get_parent() == _legend_overlay:
+		_legend_overlay.remove_child(_legend_scroll)
+	_detach_legend_error_box()
+	_legend_error_vbox = VBoxContainer.new()
+	_legend_error_vbox.name = "LegendErrorContent"
+	_legend_error_vbox.add_theme_constant_override("separation", 4)
+	_legend_error_vbox.mouse_filter = Control.MOUSE_FILTER_STOP
+	_legend_overlay.add_child(_legend_error_vbox)
+	_legend_overlay.anchor_bottom = 0.0
+	_legend_overlay.offset_bottom = 14.0
+
+
 func _populate_provider_error(message: String) -> void:
 	_clear_legend_children()
-	_legend_vbox.add_child(_label("图层与图例不可用", 14, C_GOLD))
-	var err: Label = _label("夹具加载失败：%s" % message, 12, Color("#ffb4a8"))
+	_show_legend_error_layout()
+	_legend_error_vbox.add_child(_label("图层与图例不可用", LEGEND_TITLE_FONT_PX, C_GOLD))
+	var err: Label = _label("夹具加载失败：%s" % message, LEGEND_BODY_FONT_PX, Color("#ffb4a8"))
 	err.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	err.custom_minimum_size = Vector2(300, 0)
-	_legend_vbox.add_child(err)
+	_legend_error_vbox.add_child(err)
 
 
 func _populate_legend(data: Dictionary, source_path: String) -> void:
+	_show_legend_scroll_layout()
 	_clear_legend_children()
 	var legend: Dictionary = data.get("legend", {}) as Dictionary
 	var head: HBoxContainer = HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_legend_vbox.add_child(head)
-	var head_title: Label = _label("图层与图例", 15, C_GOLD)
+	var head_title: Label = _label("图层与图例", LEGEND_TITLE_FONT_PX, C_GOLD)
 	head.add_child(head_title)
 	var head_spacer: Control = Control.new()
 	head_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(head_spacer)
-	var badge: Label = _label("W2 占位", 11, C_GOLD_DIM)
+	var badge: Label = _label("W2 占位", LEGEND_BODY_FONT_PX, C_GOLD_DIM)
 	head.add_child(badge)
 
-	var hint: Label = _label("只切换本地显示，不改规则状态。", 12, C_DIM)
+	var hint: Label = _label("只切换本地显示，不改规则状态。", LEGEND_BODY_FONT_PX, C_DIM)
 	_legend_vbox.add_child(hint)
 
-	_legend_vbox.add_child(_label("显示图层", 12, C_GOLD_DIM))
+	_legend_vbox.add_child(_label("显示图层", LEGEND_BODY_FONT_PX, C_GOLD_DIM))
 	var layer_grid: GridContainer = GridContainer.new()
 	layer_grid.name = "LayerToggleGrid"
 	layer_grid.columns = 2
@@ -459,7 +513,7 @@ func _populate_legend(data: Dictionary, source_path: String) -> void:
 		cb.text = str(ld.get("label", lid))
 		cb.button_pressed = true
 		cb.focus_mode = Control.FOCUS_NONE
-		cb.add_theme_font_size_override("font_size", 12)
+		cb.add_theme_font_size_override("font_size", LEGEND_BODY_FONT_PX)
 		cb.add_theme_color_override("font_color", C_TEXT)
 		cb.add_theme_color_override("font_hover_color", Color("#fff0cf"))
 		cb.add_theme_color_override("font_pressed_color", C_TEXT)
@@ -471,7 +525,7 @@ func _populate_legend(data: Dictionary, source_path: String) -> void:
 		layer_grid.add_child(cb)
 		_layer_buttons[lid] = cb
 
-	_legend_vbox.add_child(_label("季候色（占位）", 12, C_GOLD_DIM))
+	_legend_vbox.add_child(_label("季候色（占位）", LEGEND_BODY_FONT_PX, C_GOLD_DIM))
 	var seasons: Dictionary = (data.get("map", {}) as Dictionary).get("seasons", {}) as Dictionary
 	var season_grid: GridContainer = GridContainer.new()
 	season_grid.name = "SeasonLegendGrid"
@@ -489,17 +543,17 @@ func _populate_legend(data: Dictionary, source_path: String) -> void:
 		srow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var swatch: ColorRect = ColorRect.new()
 		swatch.color = Color.from_string(str(sd.get("overlay_color", "#999999")), Color("#999999"))
-		swatch.custom_minimum_size = Vector2(10, 10)
+		swatch.custom_minimum_size = Vector2(12, 12)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		srow.add_child(swatch)
 		var slabel: String = "%s·%s" % [str(sd.get("label", skey)), str(sd.get("weather", ""))]
-		var sl: Label = _label(slabel, 12, C_TEXT)
+		var sl: Label = _label(slabel, LEGEND_BODY_FONT_PX, C_TEXT)
 		sl.tooltip_text = "%s 覆色 %s（占位，仅视觉效果）" % [str(sd.get("name", skey)), str(sd.get("overlay_color", ""))]
 		srow.add_child(sl)
 		season_grid.add_child(srow)
 
-	_legend_vbox.add_child(_label("标记图例（形状 + 颜色）", 12, C_GOLD_DIM))
+	_legend_vbox.add_child(_label("标记图例（形状 + 颜色）", LEGEND_BODY_FONT_PX, C_GOLD_DIM))
 	var kind_grid: GridContainer = GridContainer.new()
 	kind_grid.name = "KindLegendGrid"
 	kind_grid.columns = 2
@@ -517,18 +571,18 @@ func _populate_legend(data: Dictionary, source_path: String) -> void:
 		row.tooltip_text = "%s · 形状“%s” + 颜色 %s（占位）" % [str(kd.get("label", kind)), str(kd.get("symbol", "·")), str(kd.get("color", ""))]
 		var swatch: ColorRect = ColorRect.new()
 		swatch.color = Color.from_string(str(kd.get("color", "#d7d2c2")), Color("#d7d2c2"))
-		swatch.custom_minimum_size = Vector2(10, 10)
+		swatch.custom_minimum_size = Vector2(12, 12)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(swatch)
-		var kl: Label = _label("%s  %s" % [str(kd.get("symbol", "·")), str(kd.get("label", kind))], 12, C_TEXT)
+		var kl: Label = _label("%s  %s" % [str(kd.get("symbol", "·")), str(kd.get("label", kind))], LEGEND_BODY_FONT_PX, C_TEXT)
 		row.add_child(kl)
 		kind_grid.add_child(row)
 
-	_source_label = _label("数据：%s · fixture=true · read_only=true" % source_path, 11, C_GREY)
+	_source_label = _label("数据：%s · fixture=true · read_only=true" % source_path, LEGEND_BODY_FONT_PX, C_GREY)
 	_source_label.name = "SourceNote"
 	_source_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_source_label.custom_minimum_size = Vector2(300, 0)
+	_source_label.custom_minimum_size = Vector2(0, 0)
 	_source_label.tooltip_text = str(data.get("notice", ""))
 	_legend_vbox.add_child(_source_label)
 

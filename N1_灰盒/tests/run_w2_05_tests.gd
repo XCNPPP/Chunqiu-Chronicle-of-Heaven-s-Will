@@ -617,13 +617,16 @@ func _test_shell_runtime() -> void:
 	var violations: Array = san["violations"]
 	_check("真实 GameShell 扫描 ok、violations 为空", bool(san["ok"]) and violations.is_empty(), str(violations))
 	# 详情卡是懒构建：默认态只有 8 导航 + 11 图层 + 1 隐藏重试 = 20 个动作控件，
-	# 滚动容器为 7 个页滚动 + 1 个已建但隐藏的 DetailScroll = 8；
-	# 选中实体后才生成清除按钮（21 / 8）；清除后回到 20 / 8。
+	# 滚动容器为 7 个页滚动 + 1 个已建但隐藏的 DetailScroll + W2-06 的图例 LegendScroll = 9；
+	# 选中实体后才生成清除按钮（22 / 9）；清除后回到 21 / 9。
 	_check("初始 GameShell interactive_count=20（8 导航+11 图层+重试）", int(san["interactive_count"]) == 20, str(san["interactive_count"]))
-	_check("初始 GameShell scroll_count=8（7 PageScroll + 已建但隐藏的 DetailScroll）", int(san["scroll_count"]) == 8, str(san["scroll_count"]))
-	_check("初始 GameShell scrollbar_count=16（8×2 内部滚动条）", int(san["scrollbar_count"]) == 16, str(san["scrollbar_count"]))
+	_check("初始 GameShell scroll_count=9（7 PageScroll + 已建但隐藏的 DetailScroll + W2-06 LegendScroll）", int(san["scroll_count"]) == 9, str(san["scroll_count"]))
+	_check("初始 GameShell scrollbar_count=18（9×2 内部滚动条）", int(san["scrollbar_count"]) == 18, str(san["scrollbar_count"]))
 	var counts: Dictionary = _action_counts(san)
-	_check("初始动作计数 nav_page=8 / layer_toggle=11 / retry_fixture_load=1 / scroll_view=8", int(counts.get("nav_page", 0)) == 8 and int(counts.get("layer_toggle", 0)) == 11 and int(counts.get("clear_selection", 0)) == 0 and int(counts.get("retry_fixture_load", 0)) == 1 and int(counts.get("scroll_view", 0)) == 8, str(counts))
+	_check("初始动作计数 nav_page=8 / layer_toggle=11 / retry_fixture_load=1 / scroll_view=9（含 W2-06 图例）", int(counts.get("nav_page", 0)) == 8 and int(counts.get("layer_toggle", 0)) == 11 and int(counts.get("clear_selection", 0)) == 0 and int(counts.get("retry_fixture_load", 0)) == 1 and int(counts.get("scroll_view", 0)) == 9, str(counts))
+	# W2-06：图例滚动容器也在白名单内且可真实纵向滚动。
+	var legend_scroll: ScrollContainer = shell.find_child("LegendScroll", true, false) as ScrollContainer
+	_check("W2-06 LegendScroll 存在且带 scroll_view 元数据", legend_scroll != null and str(legend_scroll.get_meta(Guard.ACTION_META_KEY, "")) == "scroll_view")
 	print("CONTROLS_INITIAL counts=%s scroll=%d scrollbars=%d" % [str(counts), int(san["scroll_count"]), int(san["scrollbar_count"])])
 	for item in san["inventory"]:
 		var inv: Dictionary = item as Dictionary
@@ -723,8 +726,8 @@ func _test_shell_runtime() -> void:
 	_check("地图选中 town_jin 生效（仅 UI 选中）", str(map_view.call("get_selected_id")) == "town_jin")
 	var san_sel: Dictionary = Guard.scan_tree(shell, root)
 	var counts_sel: Dictionary = _action_counts(san_sel)
-	_check("选中打开详情卡后扫描全绿，interactive_count=21、scroll_count=8、scrollbar_count=16", bool(san_sel["ok"]) and int(san_sel["interactive_count"]) == 21 and int(san_sel["scroll_count"]) == 8 and int(san_sel["scrollbar_count"]) == 16, str(san_sel["violations"]))
-	_check("选中后动作计数补齐 clear_selection=1 / scroll_view=8", int(counts_sel.get("nav_page", 0)) == 8 and int(counts_sel.get("layer_toggle", 0)) == 11 and int(counts_sel.get("clear_selection", 0)) == 1 and int(counts_sel.get("retry_fixture_load", 0)) == 1 and int(counts_sel.get("scroll_view", 0)) == 8, str(counts_sel))
+	_check("选中打开详情卡后扫描全绿，interactive_count=21、scroll_count=9、scrollbar_count=18", bool(san_sel["ok"]) and int(san_sel["interactive_count"]) == 21 and int(san_sel["scroll_count"]) == 9 and int(san_sel["scrollbar_count"]) == 18, str(san_sel["violations"]))
+	_check("选中后动作计数补齐 clear_selection=1 / scroll_view=9（含 W2-06 图例）", int(counts_sel.get("nav_page", 0)) == 8 and int(counts_sel.get("layer_toggle", 0)) == 11 and int(counts_sel.get("clear_selection", 0)) == 1 and int(counts_sel.get("retry_fixture_load", 0)) == 1 and int(counts_sel.get("scroll_view", 0)) == 9, str(counts_sel))
 	print("CONTROLS_SELECTED counts=%s scroll=%d scrollbars=%d" % [str(counts_sel), int(san_sel["scroll_count"]), int(san_sel["scrollbar_count"])])
 	var txt_sel: Dictionary = Guard.scan_controls_text(shell)
 	_check("选中后交互控件文字扫描 0 违规、interactive_controls=21", (txt_sel["violations"] as Array).is_empty() and int(txt_sel["interactive_controls"]) == 21, str(txt_sel))
@@ -766,7 +769,7 @@ func _test_shell_runtime() -> void:
 		await _frames(3)
 	_check("点击清除选择后 selected_id 清空、图层保持全开", str(map_view.call("get_selected_id")) == "" and bool((map_view.call("get_active_layers") as Dictionary).get("labels", false)))
 	var san_cleared: Dictionary = Guard.scan_tree(shell, root)
-	_check("清除选择后详情按钮移除、详情滚动容器保留，扫描回到 interactive_count=20、scroll_count=8、scrollbar_count=16", bool(san_cleared["ok"]) and int(san_cleared["interactive_count"]) == 20 and int(san_cleared["scroll_count"]) == 8 and int(san_cleared["scrollbar_count"]) == 16, str(san_cleared["violations"]))
+	_check("清除选择后详情按钮移除、详情滚动容器保留，扫描回到 interactive_count=20、scroll_count=9、scrollbar_count=18", bool(san_cleared["ok"]) and int(san_cleared["interactive_count"]) == 20 and int(san_cleared["scroll_count"]) == 9 and int(san_cleared["scrollbar_count"]) == 18, str(san_cleared["violations"]))
 
 	# 交互 5：再切到设置页，确认页面切换也没有写入。
 	var settings_btn: Button = shell.call("get_nav_button", "settings") as Button
@@ -827,7 +830,7 @@ func _test_shell_runtime() -> void:
 	_check("点击重试后恢复：夹具有效、默认地图、8 页", bool(error_shell.call("is_fixture_ok")) and str(error_shell.call("get_current_page_id")) == "map" and (error_shell.call("get_pages") as Dictionary).size() == 8)
 	var rec_scan: Dictionary = Guard.scan_tree(error_shell, root)
 	var rec_counts: Dictionary = _action_counts(rec_scan)
-	_check("重试恢复后扫描全绿：20 动作控件、8 滚动、16 滚动条、nav=8/layer=11/retry=1", bool(rec_scan["ok"]) and int(rec_scan["interactive_count"]) == 20 and int(rec_scan["scroll_count"]) == 8 and int(rec_scan["scrollbar_count"]) == 16 and int(rec_counts.get("nav_page", 0)) == 8 and int(rec_counts.get("layer_toggle", 0)) == 11 and int(rec_counts.get("retry_fixture_load", 0)) == 1, str(rec_scan["violations"]))
+	_check("重试恢复后扫描全绿：20 动作控件、9 滚动（含 W2-06 图例）、18 滚动条、nav=8/layer=11/retry=1", bool(rec_scan["ok"]) and int(rec_scan["interactive_count"]) == 20 and int(rec_scan["scroll_count"]) == 9 and int(rec_scan["scrollbar_count"]) == 18 and int(rec_counts.get("nav_page", 0)) == 8 and int(rec_counts.get("layer_toggle", 0)) == 11 and int(rec_counts.get("retry_fixture_load", 0)) == 1, str(rec_scan["violations"]))
 	await _free_shell(error_shell)
 
 
