@@ -1,0 +1,247 @@
+# W3-02 采集日志（2026-12-27；两次独立运行，证明摘要哈希稳定）
+--- RUN 1 ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-02 evidence capture ==
+  PASS  DataCatalog 读取时钟与 registry
+  PASS  五表 v2 加载
+  PASS  旧两表 v1 加载
+EVIDENCE_WRITTEN w3_02_initial_lands.json
+  PASS  静态全表：8地区24地块，初态4在生+4休耕
+  PASS  QIN 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  JIN 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  QI 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  CHU 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  六作物日历参数与确认黄金表逐项一致
+  PASS  abs_day 负年往返
+EVIDENCE_WRITTEN w3_02_crop_calendar_summary.json
+  PASS  millet 播期/五阶段/成熟/收获窗边界
+  PASS  broomcorn 播期/五阶段/成熟/收获窗边界
+  PASS  soybean 播期/五阶段/成熟/收获窗边界
+  PASS  wheat 播期/五阶段/成熟/收获窗边界
+  PASS  rice 播期/五阶段/成熟/收获窗边界
+  PASS  hemp 播期/五阶段/成熟/收获窗边界
+  PASS  连作 -770 到2/1
+  PASS  连作 -770 播粟
+  PASS  连作 -770 到7/1
+  PASS  连作 -770 收粟
+  PASS  连作 -769 到2/1
+  PASS  连作 -769 播粟
+  PASS  连作 -769 到7/1
+  PASS  连作 -769 收粟
+  PASS  连作 -768 到2/1
+  PASS  连作 -768 播粟
+  PASS  连作 -768 到7/1
+  PASS  连作 -768 收粟
+  PASS  轮作 1 到2/1
+  PASS  轮作 1 播粟
+  PASS  轮作 1 到7/1
+  PASS  轮作 1 收粟
+  PASS  轮作 2 到4/1
+  PASS  轮作 2 播菽
+  PASS  轮作 2 到8/1
+  PASS  轮作 2 收菽
+  PASS  轮作 3 到2/1
+  PASS  轮作 3 播粟
+  PASS  轮作 3 到7/1
+  PASS  轮作 3 收粟
+EVIDENCE_WRITTEN w3_02_rotation_vs_continuity.json
+EVIDENCE_WRITTEN w3_02_rotation_vs_continuity.md
+  PASS  种子夹具推进到2/1
+  PASS  strict 种子不足：INSUFFICIENT_SEED 且状态/账本/游标/幂等键无变化
+  PASS  strict=false：160→133亩，shortfall 27亩/162合，用种798，余2
+  PASS  零可负担亩夹具到2/1
+  PASS  5合<一亩6合：strict=false 缩为0亩→NO_AFFORDABLE_AREA 且无变化
+  PASS  5合 strict=true→INSUFFICIENT_SEED 且无变化
+EVIDENCE_WRITTEN w3_02_seed_strict_vs_shrink.json
+EVIDENCE_WRITTEN w3_02_seed_strict_vs_shrink.md
+  PASS  QIN 推进30天（1月结算）
+  PASS  1月月末：渭北p02 52→54，+2，1事实/1幂等键
+  PASS  QIN 再推进30天（2月结算）
+  PASS  2月月末：渭北p02 54→56，再+2，新键|-770|2
+  PASS  CHU 到3/1
+  PASS  CHU p01 3/1 set_fallow 成功
+  PASS  同日休耕地播水稻10亩成功
+  PASS  CHU 到水稻成熟8/1
+  PASS  同日转休耕再播未清连作：新 streak=旧+1
+  PASS  CHU2 到3/1
+  PASS  CHU2 3/1 set_fallow
+  PASS  CHU2 到4/1（跨过3/30结算）
+  PASS  CHU2 4/1 复播水稻10亩
+  PASS  过月末恢复后复播：连作已清零（3月恢复事实1条，播时 streak=0）
+  PASS  CHU2 到复播水稻成熟期
+  PASS  恢复后新开第一季：收获 streak 0→1
+EVIDENCE_WRITTEN w3_02_fallow_recovery.json
+EVIDENCE_WRITTEN w3_02_fallow_recovery.md
+  PASS  肥力0 到2/1
+  PASS  肥力0 播粟成功
+  PASS  肥力0 到7/1
+  PASS  肥力0 粟整块：raw=-5→after0，夹取+5，实收后地力0
+  PASS  肥力1 到2/1
+  PASS  肥力1 播粟成功
+  PASS  肥力1 到7/1
+  PASS  肥力1 粟整块：raw=-4→after0，夹取+4，实收后地力0
+  PASS  肥力99 到4/1
+  PASS  肥力99 播菽成功
+  PASS  肥力99 到8/1
+  PASS  肥力99 菽整块：raw=102→after100，夹取-2，实收后地力100
+  PASS  肥力100 到4/1
+  PASS  肥力100 播菽成功
+  PASS  肥力100 到8/1
+  PASS  肥力100 菽整块：raw=103→after100，夹取-3，实收后地力100
+  PASS  部分亩到2/1
+  PASS  部分亩播粟80亩
+  PASS  部分亩到7/1
+  PASS  部分亩80/160：耗地ceil(5×80/160)=3，raw84→81，无夹取
+  PASS  部分亩实际产量=单产×80亩（非×160）
+EVIDENCE_WRITTEN w3_02_fertility_clamp_and_rounding.json
+EVIDENCE_WRITTEN w3_02_fertility_clamp_and_rounding.md
+  PASS  双熟A到-770-09-01
+  PASS  双熟A冬麦播种
+  PASS  双熟A到冬麦成熟日
+  PASS  双熟A收麦：72→67，streak1→2
+  PASS  双熟A收麦当日接播菽
+  PASS  双熟A到菽成熟日
+  PASS  双熟A收菽：67→70（菽养地+3净），新档 streak=1
+  PASS  对照B到-769-02-01
+  PASS  对照B播粟
+  PASS  对照B到7/1
+  PASS  对照B收粟
+  PASS  对照C到4/1
+  PASS  对照C播菽
+  PASS  对照C到8/1
+  PASS  对照C收菽
+  PASS  双熟总粮=283680 > 单粟226880、单菽124480；地力轨迹 A 72→67→70、B 72→67、C 72→75
+EVIDENCE_WRITTEN w3_02_double_crop_vs_single.json
+EVIDENCE_WRITTEN w3_02_double_crop_vs_single.md
+  PASS  v2 工日归属适配：耕地 farm_core、牧场 pasture_herding、无 plot 旧申请均可用
+  PASS  v2 工日归属拒绝：旱地不可牧场用途、牧场不可大田、异国/异地区拒
+  PASS  旧 v1 core：sow 未知 kind 拒，旧无 plot 的 farm_core 申请仍可用
+  PASS  旧两表哈希不变、五表合并哈希区别于旧哈希
+EVIDENCE_WRITTEN w3_02_v2_interface_contract.json
+EVIDENCE_WRITTEN w3_02_summary.md
+EVIDENCE_CAPTURE_TESTS passed=103 failed=0 elapsed_ms=1926
+EVIDENCE_OK
+--- RUN 2 ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-02 evidence capture ==
+  PASS  DataCatalog 读取时钟与 registry
+  PASS  五表 v2 加载
+  PASS  旧两表 v1 加载
+EVIDENCE_WRITTEN w3_02_initial_lands.json
+  PASS  静态全表：8地区24地块，初态4在生+4休耕
+  PASS  QIN 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  JIN 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  QI 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  CHU 会话：6块/9键规则/五表哈希/跨国拒
+  PASS  六作物日历参数与确认黄金表逐项一致
+  PASS  abs_day 负年往返
+EVIDENCE_WRITTEN w3_02_crop_calendar_summary.json
+  PASS  millet 播期/五阶段/成熟/收获窗边界
+  PASS  broomcorn 播期/五阶段/成熟/收获窗边界
+  PASS  soybean 播期/五阶段/成熟/收获窗边界
+  PASS  wheat 播期/五阶段/成熟/收获窗边界
+  PASS  rice 播期/五阶段/成熟/收获窗边界
+  PASS  hemp 播期/五阶段/成熟/收获窗边界
+  PASS  连作 -770 到2/1
+  PASS  连作 -770 播粟
+  PASS  连作 -770 到7/1
+  PASS  连作 -770 收粟
+  PASS  连作 -769 到2/1
+  PASS  连作 -769 播粟
+  PASS  连作 -769 到7/1
+  PASS  连作 -769 收粟
+  PASS  连作 -768 到2/1
+  PASS  连作 -768 播粟
+  PASS  连作 -768 到7/1
+  PASS  连作 -768 收粟
+  PASS  轮作 1 到2/1
+  PASS  轮作 1 播粟
+  PASS  轮作 1 到7/1
+  PASS  轮作 1 收粟
+  PASS  轮作 2 到4/1
+  PASS  轮作 2 播菽
+  PASS  轮作 2 到8/1
+  PASS  轮作 2 收菽
+  PASS  轮作 3 到2/1
+  PASS  轮作 3 播粟
+  PASS  轮作 3 到7/1
+  PASS  轮作 3 收粟
+EVIDENCE_WRITTEN w3_02_rotation_vs_continuity.json
+EVIDENCE_WRITTEN w3_02_rotation_vs_continuity.md
+  PASS  种子夹具推进到2/1
+  PASS  strict 种子不足：INSUFFICIENT_SEED 且状态/账本/游标/幂等键无变化
+  PASS  strict=false：160→133亩，shortfall 27亩/162合，用种798，余2
+  PASS  零可负担亩夹具到2/1
+  PASS  5合<一亩6合：strict=false 缩为0亩→NO_AFFORDABLE_AREA 且无变化
+  PASS  5合 strict=true→INSUFFICIENT_SEED 且无变化
+EVIDENCE_WRITTEN w3_02_seed_strict_vs_shrink.json
+EVIDENCE_WRITTEN w3_02_seed_strict_vs_shrink.md
+  PASS  QIN 推进30天（1月结算）
+  PASS  1月月末：渭北p02 52→54，+2，1事实/1幂等键
+  PASS  QIN 再推进30天（2月结算）
+  PASS  2月月末：渭北p02 54→56，再+2，新键|-770|2
+  PASS  CHU 到3/1
+  PASS  CHU p01 3/1 set_fallow 成功
+  PASS  同日休耕地播水稻10亩成功
+  PASS  CHU 到水稻成熟8/1
+  PASS  同日转休耕再播未清连作：新 streak=旧+1
+  PASS  CHU2 到3/1
+  PASS  CHU2 3/1 set_fallow
+  PASS  CHU2 到4/1（跨过3/30结算）
+  PASS  CHU2 4/1 复播水稻10亩
+  PASS  过月末恢复后复播：连作已清零（3月恢复事实1条，播时 streak=0）
+  PASS  CHU2 到复播水稻成熟期
+  PASS  恢复后新开第一季：收获 streak 0→1
+EVIDENCE_WRITTEN w3_02_fallow_recovery.json
+EVIDENCE_WRITTEN w3_02_fallow_recovery.md
+  PASS  肥力0 到2/1
+  PASS  肥力0 播粟成功
+  PASS  肥力0 到7/1
+  PASS  肥力0 粟整块：raw=-5→after0，夹取+5，实收后地力0
+  PASS  肥力1 到2/1
+  PASS  肥力1 播粟成功
+  PASS  肥力1 到7/1
+  PASS  肥力1 粟整块：raw=-4→after0，夹取+4，实收后地力0
+  PASS  肥力99 到4/1
+  PASS  肥力99 播菽成功
+  PASS  肥力99 到8/1
+  PASS  肥力99 菽整块：raw=102→after100，夹取-2，实收后地力100
+  PASS  肥力100 到4/1
+  PASS  肥力100 播菽成功
+  PASS  肥力100 到8/1
+  PASS  肥力100 菽整块：raw=103→after100，夹取-3，实收后地力100
+  PASS  部分亩到2/1
+  PASS  部分亩播粟80亩
+  PASS  部分亩到7/1
+  PASS  部分亩80/160：耗地ceil(5×80/160)=3，raw84→81，无夹取
+  PASS  部分亩实际产量=单产×80亩（非×160）
+EVIDENCE_WRITTEN w3_02_fertility_clamp_and_rounding.json
+EVIDENCE_WRITTEN w3_02_fertility_clamp_and_rounding.md
+  PASS  双熟A到-770-09-01
+  PASS  双熟A冬麦播种
+  PASS  双熟A到冬麦成熟日
+  PASS  双熟A收麦：72→67，streak1→2
+  PASS  双熟A收麦当日接播菽
+  PASS  双熟A到菽成熟日
+  PASS  双熟A收菽：67→70（菽养地+3净），新档 streak=1
+  PASS  对照B到-769-02-01
+  PASS  对照B播粟
+  PASS  对照B到7/1
+  PASS  对照B收粟
+  PASS  对照C到4/1
+  PASS  对照C播菽
+  PASS  对照C到8/1
+  PASS  对照C收菽
+  PASS  双熟总粮=283680 > 单粟226880、单菽124480；地力轨迹 A 72→67→70、B 72→67、C 72→75
+EVIDENCE_WRITTEN w3_02_double_crop_vs_single.json
+EVIDENCE_WRITTEN w3_02_double_crop_vs_single.md
+  PASS  v2 工日归属适配：耕地 farm_core、牧场 pasture_herding、无 plot 旧申请均可用
+  PASS  v2 工日归属拒绝：旱地不可牧场用途、牧场不可大田、异国/异地区拒
+  PASS  旧 v1 core：sow 未知 kind 拒，旧无 plot 的 farm_core 申请仍可用
+  PASS  旧两表哈希不变、五表合并哈希区别于旧哈希
+EVIDENCE_WRITTEN w3_02_v2_interface_contract.json
+EVIDENCE_WRITTEN w3_02_summary.md
+EVIDENCE_CAPTURE_TESTS passed=103 failed=0 elapsed_ms=1832
+EVIDENCE_OK

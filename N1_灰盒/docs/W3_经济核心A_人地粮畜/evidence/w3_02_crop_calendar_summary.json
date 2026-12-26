@@ -1,0 +1,694 @@
+{
+  "evidence_id": "w3_02_crop_calendar_summary",
+  "step": "W3-02",
+  "source_table": "data/w3/w3_crops.json",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "calendar_basis": "平年十二个月每月30日（游戏历法；无闰月分支）；播种年取 -770 计算示例",
+  "crops": [
+    {
+      "id": "millet",
+      "name": "粟",
+      "golden_matches": true,
+      "plant_start_md": 201,
+      "plant_end_md": 330,
+      "grow_days": 150,
+      "stage_end_days": [
+        15,
+        75,
+        115
+      ],
+      "harvest_start_md": 701,
+      "harvest_end_md": 910,
+      "soil_cost_points": 5,
+      "cont_step_points": 2,
+      "cont_cap_points": 6,
+      "legume_gain_points": 0,
+      "seed_rate_he_per_mu": 6,
+      "base_output_per_mu": 1800,
+      "output_kind": "grain",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 7500,
+        "chu_yunmeng": 7200,
+        "jin_fenghui": 9500,
+        "jin_jinbeiyuan": 9000,
+        "qi_haibin": 8200,
+        "qi_linzi": 8500,
+        "qin_qixi": 9800,
+        "qin_weibei": 9600
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -277170,
+      "expected_abs": -277020,
+      "expected_date": {
+        "year": -770,
+        "month": 7,
+        "day": 1
+      },
+      "harvest_window_abs": {
+        "start": -277020,
+        "end": -276951
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 14,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 15,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 74,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 75,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 114,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 115,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 149,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 150,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 151,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    },
+    {
+      "id": "broomcorn",
+      "name": "黍",
+      "golden_matches": true,
+      "plant_start_md": 201,
+      "plant_end_md": 330,
+      "grow_days": 120,
+      "stage_end_days": [
+        15,
+        60,
+        95
+      ],
+      "harvest_start_md": 601,
+      "harvest_end_md": 830,
+      "soil_cost_points": 3,
+      "cont_step_points": 1,
+      "cont_cap_points": 3,
+      "legume_gain_points": 0,
+      "seed_rate_he_per_mu": 5,
+      "base_output_per_mu": 1300,
+      "output_kind": "grain",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 7000,
+        "chu_yunmeng": 6800,
+        "jin_fenghui": 9200,
+        "jin_jinbeiyuan": 8800,
+        "qi_haibin": 8000,
+        "qi_linzi": 8200,
+        "qin_qixi": 9500,
+        "qin_weibei": 9300
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -277170,
+      "expected_abs": -277050,
+      "expected_date": {
+        "year": -770,
+        "month": 6,
+        "day": 1
+      },
+      "harvest_window_abs": {
+        "start": -277050,
+        "end": -276961
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 14,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 15,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 59,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 60,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 94,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 95,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 119,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 120,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 121,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    },
+    {
+      "id": "soybean",
+      "name": "菽",
+      "golden_matches": true,
+      "plant_start_md": 401,
+      "plant_end_md": 530,
+      "grow_days": 120,
+      "stage_end_days": [
+        15,
+        60,
+        95
+      ],
+      "harvest_start_md": 801,
+      "harvest_end_md": 1030,
+      "soil_cost_points": 1,
+      "cont_step_points": 1,
+      "cont_cap_points": 3,
+      "legume_gain_points": 4,
+      "seed_rate_he_per_mu": 8,
+      "base_output_per_mu": 1100,
+      "output_kind": "grain",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 9000,
+        "chu_yunmeng": 8800,
+        "jin_fenghui": 8500,
+        "jin_jinbeiyuan": 8300,
+        "qi_haibin": 9000,
+        "qi_linzi": 9200,
+        "qin_qixi": 8800,
+        "qin_weibei": 8600
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -277110,
+      "expected_abs": -276990,
+      "expected_date": {
+        "year": -770,
+        "month": 8,
+        "day": 1
+      },
+      "harvest_window_abs": {
+        "start": -276990,
+        "end": -276901
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 14,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 15,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 59,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 60,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 94,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 95,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 119,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 120,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 121,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    },
+    {
+      "id": "wheat",
+      "name": "麦（冬麦）",
+      "golden_matches": true,
+      "plant_start_md": 901,
+      "plant_end_md": 1030,
+      "grow_days": 240,
+      "stage_end_days": [
+        20,
+        120,
+        180
+      ],
+      "harvest_start_md": 501,
+      "harvest_end_md": 730,
+      "soil_cost_points": 4,
+      "cont_step_points": 1,
+      "cont_cap_points": 3,
+      "legume_gain_points": 0,
+      "seed_rate_he_per_mu": 9,
+      "base_output_per_mu": 1600,
+      "output_kind": "grain",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 7000,
+        "chu_yunmeng": 6800,
+        "jin_fenghui": 8800,
+        "jin_jinbeiyuan": 9000,
+        "qi_haibin": 9200,
+        "qi_linzi": 9500,
+        "qin_qixi": 8000,
+        "qin_weibei": 8200
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -276960,
+      "expected_abs": -276720,
+      "expected_date": {
+        "year": -769,
+        "month": 5,
+        "day": 1
+      },
+      "harvest_window_abs": {
+        "start": -276720,
+        "end": -276631
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 19,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 20,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 119,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 120,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 179,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 180,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 239,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 240,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 241,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    },
+    {
+      "id": "rice",
+      "name": "稻",
+      "golden_matches": true,
+      "plant_start_md": 301,
+      "plant_end_md": 430,
+      "grow_days": 150,
+      "stage_end_days": [
+        15,
+        75,
+        115
+      ],
+      "harvest_start_md": 801,
+      "harvest_end_md": 1030,
+      "soil_cost_points": 6,
+      "cont_step_points": 2,
+      "cont_cap_points": 6,
+      "legume_gain_points": 0,
+      "seed_rate_he_per_mu": 10,
+      "base_output_per_mu": 2600,
+      "output_kind": "grain",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 10000,
+        "chu_yunmeng": 9800,
+        "jin_fenghui": 0,
+        "jin_jinbeiyuan": 0,
+        "qi_haibin": 0,
+        "qi_linzi": 0,
+        "qin_qixi": 0,
+        "qin_weibei": 0
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -277140,
+      "expected_abs": -276990,
+      "expected_date": {
+        "year": -770,
+        "month": 8,
+        "day": 1
+      },
+      "harvest_window_abs": {
+        "start": -276990,
+        "end": -276901
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 14,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 15,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 74,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 75,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 114,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 115,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 149,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 150,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 151,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    },
+    {
+      "id": "hemp",
+      "name": "麻",
+      "golden_matches": true,
+      "plant_start_md": 301,
+      "plant_end_md": 430,
+      "grow_days": 100,
+      "stage_end_days": [
+        10,
+        45,
+        75
+      ],
+      "harvest_start_md": 610,
+      "harvest_end_md": 910,
+      "soil_cost_points": 4,
+      "cont_step_points": 1,
+      "cont_cap_points": 3,
+      "legume_gain_points": 0,
+      "seed_rate_he_per_mu": 7,
+      "base_output_per_mu": 900,
+      "output_kind": "fiber",
+      "suitability_by_region_bp": {
+        "chu_jianghan": 9000,
+        "chu_yunmeng": 9200,
+        "jin_fenghui": 6000,
+        "jin_jinbeiyuan": 5800,
+        "qi_haibin": 8500,
+        "qi_linzi": 8800,
+        "qin_qixi": 6000,
+        "qin_weibei": 5500
+      },
+      "first_day_ok": true,
+      "last_day_ok": true,
+      "first_minus_1_ok": false,
+      "last_plus_1_ok": false,
+      "sown_first_abs": -277140,
+      "expected_abs": -277040,
+      "expected_date": {
+        "year": -770,
+        "month": 6,
+        "day": 11
+      },
+      "harvest_window_abs": {
+        "start": -277041,
+        "end": -276951
+      },
+      "stage_boundaries": [
+        {
+          "elapsed_days": 0,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 9,
+          "stage": "emergence"
+        },
+        {
+          "elapsed_days": 10,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 44,
+          "stage": "vegetative"
+        },
+        {
+          "elapsed_days": 45,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 74,
+          "stage": "reproductive"
+        },
+        {
+          "elapsed_days": 75,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 99,
+          "stage": "filling"
+        },
+        {
+          "elapsed_days": 100,
+          "stage": "mature"
+        },
+        {
+          "elapsed_days": 101,
+          "stage": "mature"
+        }
+      ],
+      "mature_before": false,
+      "mature_on": true,
+      "mature_after": true,
+      "timely_first": true,
+      "timely_last": true,
+      "timely_before": false,
+      "timely_after": false
+    }
+  ],
+  "abs_day_roundtrip": [
+    {
+      "year": -770,
+      "month": 1,
+      "day": 1,
+      "abs_day": -277200,
+      "back": {
+        "year": -770,
+        "month": 1,
+        "day": 1
+      },
+      "roundtrip_ok": true
+    },
+    {
+      "year": -770,
+      "month": 12,
+      "day": 30,
+      "abs_day": -276841,
+      "back": {
+        "year": -770,
+        "month": 12,
+        "day": 30
+      },
+      "roundtrip_ok": true
+    },
+    {
+      "year": -769,
+      "month": 1,
+      "day": 1,
+      "abs_day": -276840,
+      "back": {
+        "year": -769,
+        "month": 1,
+        "day": 1
+      },
+      "roundtrip_ok": true
+    },
+    {
+      "year": -770,
+      "month": 9,
+      "day": 1,
+      "abs_day": -276960,
+      "back": {
+        "year": -770,
+        "month": 9,
+        "day": 1
+      },
+      "roundtrip_ok": true
+    },
+    {
+      "year": -769,
+      "month": 5,
+      "day": 10,
+      "abs_day": -276711,
+      "back": {
+        "year": -769,
+        "month": 5,
+        "day": 10
+      },
+      "roundtrip_ok": true
+    }
+  ],
+  "floor_div_checks": [
+    {
+      "a": -1,
+      "b": 10,
+      "floor_div": -1,
+      "expected": -1
+    },
+    {
+      "a": -10,
+      "b": 10,
+      "floor_div": -1,
+      "expected": -1
+    },
+    {
+      "a": 19,
+      "b": 10,
+      "floor_div": 1,
+      "expected": 1
+    },
+    {
+      "a": -277200,
+      "b": 360,
+      "floor_div": -770,
+      "expected": -770
+    }
+  ],
+  "ceil_div_checks": [
+    {
+      "a": 1,
+      "b": 10,
+      "ceil_div": 1,
+      "expected": 1
+    },
+    {
+      "a": 20,
+      "b": 10,
+      "ceil_div": 2,
+      "expected": 2
+    },
+    {
+      "a": 0,
+      "b": 10,
+      "ceil_div": 0,
+      "expected": 0
+    }
+  ],
+  "negative_inputs_ok": true
+}

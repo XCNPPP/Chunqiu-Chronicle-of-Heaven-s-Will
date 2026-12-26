@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chunqiu:w3:v1:w3_initial_lands",
+  "title": "W3 经济核心 · W3-02 初始田地与种子表",
+  "description": "八地区各三块地（两可耕、一非耕）与种子专账初值；地块全静态、每会话只注入当前活跃国的两块地区。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "regions"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "table_id": {"const": "w3_initial_lands"},
+    "regions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["region_id", "plots", "seed_store", "byproducts"],
+        "properties": {
+          "region_id": {"type": "string", "enum": ["chu_jianghan", "chu_yunmeng", "jin_fenghui", "jin_jinbeiyuan", "qi_haibin", "qi_linzi", "qin_qixi", "qin_weibei"]},
+          "plots": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "region_id", "area_mu", "kind", "cultivable", "status", "crop_id", "sown_abs_day", "expected_harvest_abs_day", "sown_area_mu", "last_crop_id", "same_crop_streak", "fallow_since_abs_day", "fertility"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[a-z_]+_p0[1-3]$"},
+                "region_id": {"type": "string", "enum": ["chu_jianghan", "chu_yunmeng", "jin_fenghui", "jin_jinbeiyuan", "qi_haibin", "qi_linzi", "qin_qixi", "qin_weibei"]},
+                "area_mu": {"type": "integer", "minimum": 1, "maximum": 100000},
+                "kind": {"type": "string", "enum": ["dryland", "paddy", "pasture", "hillside", "marsh", "woodland"]},
+                "cultivable": {"type": "boolean"},
+                "status": {"type": "string", "enum": ["idle", "growing", "fallow"]},
+                "crop_id": {"type": "string", "enum": ["", "millet", "broomcorn", "soybean", "wheat", "rice", "hemp"]},
+                "sown_abs_day": {"type": "integer", "minimum": -36000000, "maximum": 36000359},
+                "expected_harvest_abs_day": {"type": "integer", "minimum": -36000000, "maximum": 36000359},
+                "sown_area_mu": {"type": "integer", "minimum": 0, "maximum": 100000},
+                "last_crop_id": {"type": "string", "enum": ["", "millet", "broomcorn", "soybean", "wheat", "rice", "hemp"]},
+                "same_crop_streak": {"type": "integer", "minimum": 0, "maximum": 100},
+                "fallow_since_abs_day": {"type": "integer", "minimum": -36000000, "maximum": 36000359},
+                "fertility": {"type": "integer", "minimum": 0, "maximum": 100}
+              }
+            }
+          },
+          "seed_store": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["millet", "broomcorn", "soybean", "wheat", "rice", "hemp"],
+            "properties": {
+              "millet": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+              "broomcorn": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+              "soybean": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+              "wheat": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+              "rice": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+              "hemp": {"type": "integer", "minimum": 0, "maximum": 1000000000}
+            }
+          },
+          "byproducts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fiber_units"],
+            "properties": {
+              "fiber_units": {"type": "integer", "minimum": 0, "maximum": 1000000000}
+            }
+          }
+        }
+      }
+    }
+  }
+}

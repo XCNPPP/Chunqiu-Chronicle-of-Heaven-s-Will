@@ -1,0 +1,139 @@
+{
+  "evidence_id": "w3_02_double_crop_vs_single",
+  "step": "W3-02",
+  "classification": "W3-02 阶段有意保留的高投入主策略纸面基线；不是最终平衡结论，未含 W3-03/04/06/09 的水、灾害、仓储、役畜、种子品质与膳食营养约束。",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "fixture": {
+    "region": "qin_qixi",
+    "plot": "qin_qixi_p01",
+    "initial_fertility": 72,
+    "initial_last_crop": "wheat",
+    "initial_same_crop_streak": 1,
+    "sown_area_mu": 160,
+    "scope": "三组均从同一初态 clone/new；A 在 -770-09-01 播冬麦，B、C 从同一初态以 -769 年单季运行；全部成熟日整块收获，无灾/无缺水。"
+  },
+  "wheat_then_soybean": {
+    "sequence": [
+      "wheat",
+      "soybean"
+    ],
+    "sow_dates": [
+      "-770-09-01",
+      "-769-05-01"
+    ],
+    "harvests": [
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -769,
+        "crop": "wheat",
+        "grain": 164640,
+        "fodder": 123360,
+        "fertility_before": 72,
+        "fertility_after": 67,
+        "soil_cost": 4,
+        "cont_penalty": 1,
+        "legume_gain": 0,
+        "streak_before": 1,
+        "streak_after": 2,
+        "last_crop_after": "wheat",
+        "plot_fertility_after": 67
+      },
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -769,
+        "crop": "soybean",
+        "grain": 119040,
+        "fodder": 97440,
+        "fertility_before": 67,
+        "fertility_after": 70,
+        "soil_cost": 1,
+        "cont_penalty": 0,
+        "legume_gain": 4,
+        "streak_before": 2,
+        "streak_after": 1,
+        "last_crop_after": "soybean",
+        "plot_fertility_after": 70
+      }
+    ],
+    "total_grain_he": 283680,
+    "total_fodder_units": 220800,
+    "fertility_trajectory": [
+      72,
+      67,
+      70
+    ]
+  },
+  "single_millet": {
+    "sequence": [
+      "millet"
+    ],
+    "sow_date": "-769-02-01",
+    "harvest": {
+      "ok": true,
+      "code": "OK",
+      "year": -769,
+      "crop": "millet",
+      "grain": 226880,
+      "fodder": 188960,
+      "fertility_before": 72,
+      "fertility_after": 67,
+      "soil_cost": 5,
+      "cont_penalty": 0,
+      "legume_gain": 0,
+      "streak_before": 1,
+      "streak_after": 1,
+      "last_crop_after": "millet",
+      "plot_fertility_after": 67
+    },
+    "total_grain_he": 226880,
+    "total_fodder_units": 188960,
+    "fertility_trajectory": [
+      72,
+      67
+    ]
+  },
+  "single_soybean": {
+    "sequence": [
+      "soybean"
+    ],
+    "sow_date": "-769-04-01",
+    "harvest": {
+      "ok": true,
+      "code": "OK",
+      "year": -769,
+      "crop": "soybean",
+      "grain": 124480,
+      "fodder": 101760,
+      "fertility_before": 72,
+      "fertility_after": 75,
+      "soil_cost": 1,
+      "cont_penalty": 0,
+      "legume_gain": 4,
+      "streak_before": 1,
+      "streak_after": 1,
+      "last_crop_after": "soybean",
+      "plot_fertility_after": 75
+    },
+    "total_grain_he": 124480,
+    "total_fodder_units": 101760,
+    "fertility_trajectory": [
+      72,
+      75
+    ]
+  },
+  "comparison": {
+    "double_crop_minus_single_millet_grain": 56800,
+    "double_crop_minus_single_soybean_grain": 159200,
+    "double_crop_total_grain_gt_both": true
+  },
+  "interpretation": "在无灾无缺水的纸面基线上，冬麦→菽 的两季谷物合计高于任一单季，同时多耗一次播期工/种/役畜、跨年管理、收获时间窗与仓储容量；地力先耗后略养，不等同于免费增益。W3-03/04/06 的真实水/天气/工/役畜/粪肥/仓容/种子约束以及 W3-09 最终校准必须重新评估其净收益与风险。",
+  "limitations": [
+    "未模拟 W3-03 的土壤水、旱涝、冷害、晚收田损",
+    "未模拟 W3-04 的谷物入库容量、种子预留、损耗与营养",
+    "未模拟 W3-06 的役畜、劳力机会成本与粪肥",
+    "未模拟 W3-07 的膳食结构对菽的需求",
+    "W3-02 没有双熟特殊奖励乘数；双熟只因两次都在播期窗内且成熟"
+  ]
+}

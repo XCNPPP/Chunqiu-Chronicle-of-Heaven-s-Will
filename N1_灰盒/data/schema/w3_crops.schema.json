@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chunqiu:w3:v1:w3_crops",
+  "title": "W3 经济核心 · W3-02 六作物日历参数表",
+  "description": "六作物、两季输出、整数亩产/种子/地力/抗逆与八地区适宜度；仅规则数据，不含实现代码。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "crop_ids", "region_ids", "crops"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "table_id": {"const": "w3_crops"},
+    "crop_ids": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"type": "string", "enum": ["millet", "broomcorn", "soybean", "wheat", "rice", "hemp"]}
+    },
+    "region_ids": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {"type": "string", "enum": ["chu_jianghan", "chu_yunmeng", "jin_fenghui", "jin_jinbeiyuan", "qi_haibin", "qi_linzi", "qin_qixi", "qin_weibei"]}
+    },
+    "crops": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "name", "output_kind", "kind_allowed",
+          "plant_start_md", "plant_end_md", "grow_days",
+          "harvest_start_md", "harvest_end_md", "stage_end_days",
+          "base_grain_he_per_mu", "base_fiber_units_per_mu", "base_fodder_units_per_mu",
+          "seed_rate_he_per_mu", "soil_cost_points", "legume_gain_points",
+          "cont_step_points", "cont_cap_points",
+          "drought_tolerance_bp", "waterlog_tolerance_bp", "cold_tolerance_bp",
+          "suitability_by_region_bp"
+        ],
+        "properties": {
+          "id": {"type": "string", "enum": ["millet", "broomcorn", "soybean", "wheat", "rice", "hemp"]},
+          "name": {"type": "string", "minLength": 1, "maxLength": 24},
+          "output_kind": {"type": "string", "enum": ["grain", "fiber"]},
+          "kind_allowed": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {"type": "string", "enum": ["dryland", "paddy"]}
+          },
+          "plant_start_md": {"type": "integer", "minimum": 101, "maximum": 1230},
+          "plant_end_md": {"type": "integer", "minimum": 101, "maximum": 1230},
+          "grow_days": {"type": "integer", "minimum": 1, "maximum": 360},
+          "harvest_start_md": {"type": "integer", "minimum": 101, "maximum": 1230},
+          "harvest_end_md": {"type": "integer", "minimum": 101, "maximum": 1230},
+          "stage_end_days": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"type": "integer", "minimum": 1, "maximum": 359}
+          },
+          "base_grain_he_per_mu": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+          "base_fiber_units_per_mu": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+          "base_fodder_units_per_mu": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+          "seed_rate_he_per_mu": {"type": "integer", "minimum": 1, "maximum": 1000000},
+          "soil_cost_points": {"type": "integer", "minimum": 0, "maximum": 100},
+          "legume_gain_points": {"type": "integer", "minimum": 0, "maximum": 100},
+          "cont_step_points": {"type": "integer", "minimum": 0, "maximum": 100},
+          "cont_cap_points": {"type": "integer", "minimum": 0, "maximum": 100},
+          "drought_tolerance_bp": {"type": "integer", "minimum": 0, "maximum": 10000},
+          "waterlog_tolerance_bp": {"type": "integer", "minimum": 0, "maximum": 10000},
+          "cold_tolerance_bp": {"type": "integer", "minimum": 0, "maximum": 10000},
+          "suitability_by_region_bp": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["chu_jianghan", "chu_yunmeng", "jin_fenghui", "jin_jinbeiyuan", "qi_haibin", "qi_linzi", "qin_qixi", "qin_weibei"],
+            "properties": {
+              "chu_jianghan": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "chu_yunmeng": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "jin_fenghui": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "jin_jinbeiyuan": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "qi_haibin": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "qi_linzi": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "qin_qixi": {"type": "integer", "minimum": 0, "maximum": 10000},
+              "qin_weibei": {"type": "integer", "minimum": 0, "maximum": 10000}
+            }
+          }
+        }
+      }
+    }
+  }
+}

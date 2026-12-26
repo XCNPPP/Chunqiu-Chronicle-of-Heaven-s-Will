@@ -2,14 +2,17 @@ extends RefCounted
 ## W3-01 会话门面：未改动的 W1 RulesCore + TickEngine 与 W3 EconomyCore 的组合，唯一经济写入口。
 ## W3Snapshot = {w3_schema_version:1, rules:<W1 v1 九键原样>, economy:<W3 economy snapshot v1>}。
 ## 事务/日推进两半配对回滚：TickEngine 回滚 W1；本门面在失败时回滚经济半。
+## W3-02 追加 create_v2/from_snapshot_v2；from_snapshot 按外层版本 1/2 分派，v1 路径保持原行为。
 
 const RulesCore = preload("res://godot/scripts/core/rules_core.gd")
 const TickEngine = preload("res://godot/scripts/core/tick_engine.gd")
 const EconomyCore = preload("res://godot/scripts/economy/economy_core.gd")
 const EconomyLoader = preload("res://godot/scripts/economy/economy_loader.gd")
+const Agronomy = preload("res://godot/scripts/economy/economy_agronomy.gd")
 const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
 
 const SNAPSHOT_VERSION := 1
+const SNAPSHOT_VERSION_V2 := 2
 const SNAPSHOT_KEYS := ["w3_schema_version", "rules", "economy"]
 const W3_STAGES := ["production", "consumption", "disaster", "settlement"]
 
@@ -77,13 +80,55 @@ static func create(seed_value: Variant, clock_config: Dictionary, raw_registry: 
 	return {"ok": true, "error": "", "session": session}
 
 
+static func create_v2(seed_value: Variant, clock_config: Dictionary, raw_registry: Dictionary, nation_id: String, w3_tables_v2: Dictionary, initial_args: Dictionary = {}) -> Dictionary:
+	if typeof(clock_config) != TYPE_DICTIONARY or typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables_v2) != TYPE_DICTIONARY:
+		return _fail("clock_config/raw_registry/w3_tables_v2 必须为字典")
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(nation_id):
+		return _fail("未知国家：%s" % str(nation_id))
+	if typeof(initial_args) != TYPE_DICTIONARY:
+		return _fail("initial_args 必须为字典")
+	for k in initial_args.keys():
+		if not ["inject_settlement_failure"].has(str(k)):
+			return _fail("initial_args 含未知键：%s" % str(k))
+	# 初态在种/休耕的绝对日由标准开局日推出；且 W1 开局只能是正月一日，故只接受 start_year=-770。
+	var start_year_ok: bool = ValueUtils.is_integral(clock_config.get("start_year", null)) and int(clock_config["start_year"]) == -770
+	var start_month_ok: bool = true
+	if clock_config.has("start_month"):
+		start_month_ok = ValueUtils.is_integral(clock_config["start_month"]) and int(clock_config["start_month"]) == 1
+	if not start_year_ok or not start_month_ok:
+		return _fail("UNSUPPORTED_START_CLOCK：W3-02 v2 只支持标准开局 start_year=-770、start_month=1")
+	var rules_res: Dictionary = RulesCore.create(seed_value, clock_config, raw_registry, nation_id)
+	if not bool(rules_res.get("ok", false)):
+		return _fail(str(rules_res.get("error", "W1 RulesCore 创建失败")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	if int(clock["year"]) != -770 or int(clock["month"]) != 1 or int(clock["day"]) != 1:
+		return _fail("UNSUPPORTED_START_CLOCK：W3-02 v2 只支持标准开局 -770-01-01")
+	var econ_res: Dictionary = EconomyCore.create_v2(w3_tables_v2, nation_id, int(clock["year"]), int(clock["month"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail(str(econ_res.get("error", "W3 v2 数据表/经济内核初始化失败")))
+	var core: RefCounted = econ_res["core"]
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, initial_args)
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+
 static func from_snapshot(snapshot: Variant, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
 	if typeof(snapshot) != TYPE_DICTIONARY:
 		return _fail("W3Snapshot 必须为字典")
 	var snap: Dictionary = snapshot as Dictionary
 	if not EconomyCore._has_exact_keys(snap, SNAPSHOT_KEYS):
 		return _fail("W3Snapshot 顶层字段必须恰为 w3_schema_version/rules/economy")
-	if not ValueUtils.is_integral(snap["w3_schema_version"]) or int(snap["w3_schema_version"]) != SNAPSHOT_VERSION:
+	if not ValueUtils.is_integral(snap["w3_schema_version"]):
+		return _fail("W3Snapshot w3_schema_version 不支持")
+	var version: int = int(snap["w3_schema_version"])
+	if version == SNAPSHOT_VERSION_V2:
+		if typeof(w3_tables) != TYPE_DICTIONARY:
+			return _fail("raw_registry/w3_tables 必须为字典")
+		return _from_snapshot_v2_checked(snap, raw_registry, w3_tables)
+	if version != SNAPSHOT_VERSION:
 		return _fail("W3Snapshot w3_schema_version 不支持")
 	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
 		return _fail("W3Snapshot rules/economy 必须为字典")
@@ -98,6 +143,44 @@ static func from_snapshot(snapshot: Variant, raw_registry: Dictionary, w3_tables
 	var econ_res: Dictionary = EconomyCore.from_snapshot((snap["economy"] as Dictionary).duplicate(true), w3_tables, int(clock["year"]), int(clock["month"]), int(clock["day"]))
 	if not bool(econ_res.get("ok", false)):
 		return _fail("W3 economy 快照无效：%s" % str(econ_res.get("error", "")))
+	var core: RefCounted = econ_res["core"]
+	if str(rules.nation_id()) != core.active_nation_id():
+		return _fail("W1 rules.nation_id 与 W3 economy.active_nation_id 不一致")
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, {})
+	if not bool(setup_res.get("ok", false)):
+		return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+
+static func from_snapshot_v2(snapshot: Variant, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot 必须为字典")
+	var snap: Dictionary = snapshot as Dictionary
+	if not EconomyCore._has_exact_keys(snap, SNAPSHOT_KEYS):
+		return _fail("W3Snapshot 顶层字段必须恰为 w3_schema_version/rules/economy")
+	if not ValueUtils.is_integral(snap["w3_schema_version"]) or int(snap["w3_schema_version"]) != SNAPSHOT_VERSION_V2:
+		return _fail("W3Snapshot w3_schema_version 必须为 2")
+	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot rules/economy 必须为字典")
+	if typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables) != TYPE_DICTIONARY:
+		return _fail("raw_registry/w3_tables 必须为字典")
+	return _from_snapshot_v2_checked(snap, raw_registry, w3_tables)
+
+
+static func _from_snapshot_v2_checked(snap: Dictionary, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
+	if typeof(raw_registry) != TYPE_DICTIONARY:
+		return _fail("raw_registry/w3_tables 必须为字典")
+	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY:
+		return _fail("W3Snapshot rules/economy 必须为字典")
+	var rules_res: Dictionary = RulesCore.from_snapshot((snap["rules"] as Dictionary).duplicate(true), raw_registry)
+	if not bool(rules_res.get("ok", false)):
+		return _fail("W1 rules 快照无效：%s" % str(rules_res.get("error", "")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	var econ_res: Dictionary = EconomyCore.from_snapshot_v2((snap["economy"] as Dictionary).duplicate(true), w3_tables, int(clock["year"]), int(clock["month"]), int(clock["day"]))
+	if not bool(econ_res.get("ok", false)):
+		return _fail("W3 economy v2 快照无效：%s" % str(econ_res.get("error", "")))
 	var core: RefCounted = econ_res["core"]
 	if str(rules.nation_id()) != core.active_nation_id():
 		return _fail("W1 rules.nation_id 与 W3 economy.active_nation_id 不一致")
@@ -126,6 +209,11 @@ func _stage_disaster(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 
 
 func _stage_settlement(_rules_arg: RefCounted, ctx: Dictionary) -> Dictionary:
+	if bool(ctx.get("is_month_end", false)) and _core.schema_version() == 2:
+		var clock_m: Dictionary = _rules.clock_snapshot()
+		var fallow_res: Dictionary = _core.apply_fallow_recovery(int(clock_m["year"]), int(clock_m["month"]), int(clock_m["day"]))
+		if not bool(fallow_res.get("ok", false)):
+			return {"ok": false, "error": str(fallow_res.get("message", "月末休耕恢复失败"))}
 	if bool(ctx.get("is_year_end", false)):
 		var clock: Dictionary = _rules.clock_snapshot()
 		var res: Dictionary = _core.year_end_population(int(clock["year"]), int(clock["month"]), int(clock["day"]))
@@ -156,6 +244,34 @@ func checkpoint_pair() -> Dictionary:
 
 func preview_labor(region_id: Variant) -> Dictionary:
 	return _core.preview_labor(region_id)
+
+
+func get_plot(plot_id: Variant, today_abs_value: int = -1) -> Dictionary:
+	return _core.get_plot(plot_id, _query_today_abs(today_abs_value))
+
+
+func list_region_plots(region_id: Variant, today_abs_value: int = -1) -> Dictionary:
+	return _core.list_region_plots(region_id, _query_today_abs(today_abs_value))
+
+
+## 只读派生查询默认使用 W1 真实时钟日（年/月/日），不再用 labor_month 的月初占位。
+func _query_today_abs(today_abs_value: int) -> int:
+	if today_abs_value != -1:
+		return today_abs_value
+	var c: Dictionary = _rules.clock_snapshot()
+	return Agronomy.abs_day(int(c["year"]), int(c["month"]), int(c["day"]))
+
+
+func get_crop_calendar(crop_id: Variant, region_id: Variant) -> Dictionary:
+	return _core.get_crop_calendar(crop_id, region_id)
+
+
+func get_region_seed_balance(region_id: Variant) -> Dictionary:
+	return _core.get_region_seed_balance(region_id)
+
+
+func get_region_byproducts(region_id: Variant) -> Dictionary:
+	return _core.get_region_byproducts(region_id)
 
 
 # ============================================================ public write facade
@@ -256,7 +372,7 @@ func run_days(count: int) -> Dictionary:
 
 func snapshot() -> Dictionary:
 	return {
-		"w3_schema_version": SNAPSHOT_VERSION,
+		"w3_schema_version": _core.schema_version(),
 		"rules": _rules.snapshot(),
 		"economy": _core.snapshot(),
 	}

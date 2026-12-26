@@ -1,6 +1,6 @@
 # N1 灰盒 · 可玩核心
 
-> **当前状态（2026-12-26）：D1–D10、D-W2-01～08、修订后 D-W3-01～12 已确认；W1 与 W2-01～06 全部通过独立复核与用户验收并关闭，W2 总验收通过；已创建轻量标签 `n1-w2` → `01ddefc`（未合并/推送）。** 最终 W2 回归 **W1 223 / W2-01 60 / W2-02 99 / W2-03 103 / W2-04 102 / W2-05 150 / W2-06 64 全绿**；W2-06 实现 S1 `ebf24ac` / S2 `10719d9` / S3 `508fd83`、S4 收口 `1394c1c`、哈希补记 `01ddefc`。**W3-01「人口与劳力」已实现、自测 352/0、W1/W2 回归全绿、证据已重跑并核对一致；前六轮独立只读 QA 的 P0/P1/P2 均已修，第七轮独立只读复核 PASS（无 P0/P1/P2），实现/证据/文档已提交并补记哈希，停在用户 W3-01 抽检。** W3-02～09 尚未开始，W4～W8 未开始；W3 目前无 UI/截图，不是可玩 Demo。详见 [`W3 README`](docs/W3_经济核心A_人地粮畜/README.md) 与 [`W3-01 人口与劳力`](docs/W3_经济核心A_人地粮畜/steps/W3-01_人口与劳力.md)。
+> **当前状态（2026-12-27）：D1–D10、D-W2-01～08、修订后 D-W3-01～12 及 D-W3-02-01～07 已确认；W1 与 W2-01～06 全部通过独立复核与用户验收并关闭，W2 总验收通过；已创建轻量标签 `n1-w2` → `01ddefc`（未合并/推送）。** 最终 W2 回归 **W1 223 / W2-01 60 / W2-02 99 / W2-03 103 / W2-04 102 / W2-05 150 / W2-06 64 全绿**；W2-06 实现 S1 `ebf24ac` / S2 `10719d9` / S3 `508fd83`、S4 收口 `1394c1c`、哈希补记 `01ddefc`。**W3-01「人口与劳力」已实现、自测 352/0、W1/W2 回归全绿、证据已重跑并核对一致；前六轮独立只读 QA 的 P0/P1/P2 均已修，第七轮独立只读复核 PASS（无 P0/P1/P2），实现/证据/文档已提交 `12276d3` 并补记哈希 `75b511e`，用户于 2026-12-27 验收通过并关闭。W3-02「土地与作物」用户已确认并开工实现：规则层/3 张新表+3 schema/v2 loader-core-session/纯农艺模块/播种·收获·休耕事务与只读查询已落盘，自测 613/0、证据采集自检 103/0、全套回归 1766/0；独立运行态 QA 已 PASS（无 P0/P1；1×P2 已闭合），待用户 W3-02 抽检，实现未提交，不宣称 W3-02 或整体 W3 验收通过；W3-03～09 尚未开始，W4～W8 未开始；W3 无新 UI/截图，不是可玩 Demo。** 详见 [`W3 README`](docs/W3_经济核心A_人地粮畜/README.md)、[`W3-02 实现记录`](docs/W3_经济核心A_人地粮畜/steps/W3-02_土地与作物.md) 与 [`W3-01 人口与劳力`](docs/W3_经济核心A_人地粮畜/steps/W3-01_人口与劳力.md)。
 > 完整计划见 [`docs/00_本轮任务清单.md`](docs/00_本轮任务清单.md)；文档总索引见 [`docs/README.md`](docs/README.md)；W1 契约与验收见 [`docs/04_W1_工程与数据契约.md`](docs/04_W1_工程与数据契约.md)；W2 文档包见 [`docs/W2_2D灰盒地图与只读界面/README.md`](docs/W2_2D灰盒地图与只读界面/README.md)；决策留痕见 [`docs/决策记录/`](docs/决策记录/)。
 >
 > **开发前先查资料库**：`D:\AI做游戏\资料库\`（参考项目本体固定在 `E:\参考项目\`）。按工作包反查应读哪篇总结： [`01_按开发环节查询.md`](../../资料库/01_按开发环节查询.md)；台账：[`00_参考项目台账.md`](../../资料库/00_参考项目台账.md)。参考项目只借思路/反例，冲突时以本项目已确认文档为准。
@@ -23,14 +23,14 @@ N1 出口是「3 个游戏年可看、规则不崩、经济与官员确实在互
 
 | 目录 | 用途 | 当前状态（W1 后） |
 |---|---|---|
-| [`docs/`](docs/) | 任务清单、确认表、验收标准、命名约定、W1 契约、W2 文档包/步骤卡/证据、W3 设计文档包与 W3-01 实现记录、决策记录 | W1、W2-01～06 已验收关闭；**修订后 D-W3 已确认，W3-01 已实现并自测 352/0，第七轮独立复核 PASS，待用户 W3-01 抽检；W3-02～09 未开始** |
-| `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-04 GameShell 只读入口（默认地图页）；W2-03 独立预览保留；W1 启动页归档；**W3-01 新增 `godot/scripts/economy/economy_{core,loader,session}.gd`（无 UI 接入）** |
-| [`data/`](data/) | `config/`、`schema/`、`fixtures/`、`w3/`（W3 数据） | 配置 2 份、schema 17 份（W1 14 + W2 只读视图 1 + W3-01 参数/地区 2）、W2 占位夹具 2 份；W3-01 新增 `w3_population_params.json`、`w3_regions.json` |
+| [`docs/`](docs/) | 任务清单、确认表、验收标准、命名约定、W1 契约、W2 文档包/步骤卡/证据、W3 设计文档包与 W3-01/W3-02 实现记录、决策记录 | W1、W2-01～06 已验收关闭；修订后 D-W3 已确认；**W3-01 已实现、自测 352/0、第七轮独立复核 PASS，用户于 2026-12-27 验收通过并关闭；W3-02 已确认并实现规则层/数据/测试/证据（自测 613/0、采集 103/0、全量回归 1766/0），独立运行态 QA 已 PASS（无 P0/P1；1×P2 已闭合），待用户抽检、未验收；W3-03～09 未开始** |
+| `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-04 GameShell 只读入口（默认地图页）；W2-03 独立预览保留；W1 启动页归档；**W3-01 新增 `economy_{core,loader,session}.gd`；W3-02 新增 `economy_agronomy.gd` 并扩展 core/loader/session（规则层无 UI 接入）** |
+| [`data/`](data/) | `config/`、`schema/`、`fixtures/`、`w3/`（W3 数据） | 配置 2 份、schema 20 份 + `manifest.json`（W1 14 + W2 只读视图 1 + W3-01 参数/地区 2 + W3-02 作物/土壤/初始地块 3）、W2 占位夹具 2 份；W3 新增 `w3_population_params.json`、`w3_regions.json`（旧两表未改）及 `w3_crops.json`、`w3_soil_params.json`、`w3_initial_lands.json` |
 | [`art/source/aseprite/`](art/source/aseprite/) | Aseprite 母版 `.aseprite`，由 MCP 读写 | 仍空；W2-01 的占位图是代码绘制的，不是正式素材；正式占位像素包留 W8 |
 | [`art/export/`](art/export/) | Godot 使用的导出 PNG/JSON（maps/sprites/ui/fx） | 仍空（占位） |
 | [`art/reference/`](art/reference/) | 风格参考、考订图、试稿（不入运行时） | 仍空 |
 | [`audio/sfx/`](audio/sfx/)、[`audio/bgm/`](audio/bgm/) | 占位提示音与后续音乐 | 仍空（N1 可不用音频） |
-| [`tests/`](tests/) | 自动测试、固定种子回放、验收输出 | W1 223 + W2-01 60 + W2-02 99 + W2-03 103 + W2-04 102 + W2-05 **150** + W2-06 **64** + **W3-01 352（第七轮独立只读复核 PASS，无 P0/P1/P2）**；`tests/helpers/readonly_guard.gd` 只读守卫；`tests/tools/run_w2_all.ps1` W1/W2 全量回归、`run_w2_perf.ps1` 真实窗口 60s 性能；`tests/run_w3_01_tests.gd`、`tests/capture_w3_01_evidence.gd`；W2 截图/性能/Windows-MCP 取证脚本保留 |
+| [`tests/`](tests/) | 自动测试、固定种子回放、验收输出 | W1 223 + W2-01 60 + W2-02 99 + W2-03 103 + W2-04 102 + W2-05 **150** + W2-06 **64** + **W3-01 352（第七轮独立只读复核 PASS，无 P0/P1/P2）** + **W3-02 613/0（独立运行态 QA 已 PASS）**，全量回归 1766/0；`tests/helpers/readonly_guard.gd` 只读守卫；`tests/tools/run_w2_all.ps1` W1/W2 全量回归、`run_w2_perf.ps1` 真实窗口 60s 性能；`tests/run_w3_01_tests.gd`、`tests/capture_w3_01_evidence.gd`、`tests/run_w3_02_tests.gd`、`tests/capture_w3_02_evidence.gd`；W2 截图/性能/Windows-MCP 取证脚本保留 |
 | [`tools/`](tools/) | 仅服务于 N1 的导入/校验工具 | 空（占位） |
 | `build/` | 构建输出（不纳入 Git） | 空 |
 
@@ -96,10 +96,10 @@ W2-04 证据（28 张 PNG = 12 张 1280×720 + 16 张 960×540、自测/真实�
 
 - 基线版本：`v0.2.0`（`main`）。
 - 当前开发分支：`n1-greybox`；W1 已单独提交（标签 `n1-w1`→`31fe4a4`）；W2-01～06 已提交并经用户验收关闭；**W2 总验收通过，轻量标签 `n1-w2`→`01ddefc`**；未合并/推送。
-- 工作包提交：一个包一个可回滚提交；W2-04 实现 `3812b1e`；W2-05 `3deda5d`/`27bf1ee`；W2-06 S1 `ebf24ac`/S2 `10719d9`/S3 `508fd83`、S4 `1394c1c`、哈希补记 `01ddefc`；**W3 设计文档初版 `74c1b3c`/`33c6631`、独立审查修订 `3cc3d10`/回填 `e781cd5`；W3-01 实现/证据/测试/文档提交 `12276d3`（`feat(W3-01): implement population and labor core`），哈希补记单独 `docs(W3-01)` 提交，不混入 W3-02**。
+- 工作包提交：一个包一个可回滚提交；W2-04 实现 `3812b1e`；W2-05 `3deda5d`/`27bf1ee`；W2-06 S1 `ebf24ac`/S2 `10719d9`/S3 `508fd83`、S4 `1394c1c`、哈希补记 `01ddefc`；**W3 设计文档初版 `74c1b3c`/`33c6631`、独立审查修订 `3cc3d10`/回填 `e781cd5`；W3-01 实现/证据/测试/文档提交 `12276d3`（`feat(W3-01): implement population and labor core`），哈希补记 `75b511e`，不混入 W3-02**。
 - 提交前看 [`docs/02_验收标准.md`](docs/02_验收标准.md)；命名看 [`docs/03_目录与命名约定.md`](docs/03_目录与命名约定.md)。
 - Aseprite MCP 已安装并实测（在仓库外工作区工具目录 + DSH bundle），W1 未生成任何正式素材。
 
 ## 下一步
 
-**W2-06 与整个 W2 已获用户验收通过并关闭（`n1-w2`→`01ddefc`）；修订后的 W3 文档已由用户确认，W3-01「人口与劳力」已实现、自测 352/0、回归全绿、证据已重跑并核对一致；前六轮独立只读 QA 的 P0/P1/P2 已修，第七轮独立只读复核 PASS（无 P0/P1/P2），实现/证据/文档已提交并补记哈希，停在用户 W3-01 抽检。** W3 入口：[`W3_经济核心A_人地粮畜/README.md`](docs/W3_经济核心A_人地粮畜/README.md)，步骤与证据：[`W3-01_人口与劳力.md`](docs/W3_经济核心A_人地粮畜/steps/W3-01_人口与劳力.md)、[`evidence/w3_qa.md`](docs/W3_经济核心A_人地粮畜/evidence/w3_qa.md)；W3-02～09 尚未开始，W4～W8 未开始；未打 `n1-w3`、不自动合并/推送。复核 W2 见 [`W2-06 文档目录`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/README.md) 与 [`w2_verification.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/evidence/w2_verification.md)。
+**W2-06 与整个 W2 已获用户验收通过并关闭（`n1-w2`→`01ddefc`）；修订后的 W3 文档与 W3-02 实现建议已由用户确认；W3-01「人口与劳力」已实现、自测 352/0、回归全绿、证据已重跑并核对一致，前六轮独立只读 QA 的 P0/P1/P2 已修，第七轮独立只读复核 PASS（无 P0/P1/P2），实现/证据/文档已提交 `12276d3` 并补记哈希 `75b511e`，用户于 2026-12-27 验收通过并关闭。** W3-01 仍只属 W3 的局部验收；**W3-02「土地与作物」规则层已实现并通过本地自测 613/0、采集自检 103/0、全套回归 1766/0，但独立运行态 QA 已 PASS（无 P0/P1；1×P2 已闭合），待用户 W3-02 抽检，实现未提交、未验收，不开始 W3-03**。W3 入口：[`W3_经济核心A_人地粮畜/README.md`](docs/W3_经济核心A_人地粮畜/README.md)，步骤与证据：[`W3-01_人口与劳力.md`](docs/W3_经济核心A_人地粮畜/steps/W3-01_人口与劳力.md)、[`W3-02_土地与作物.md`](docs/W3_经济核心A_人地粮畜/steps/W3-02_土地与作物.md)、[`evidence/w3_qa.md`](docs/W3_经济核心A_人地粮畜/evidence/w3_qa.md)、[`evidence/w3_02_summary.md`](docs/W3_经济核心A_人地粮畜/evidence/w3_02_summary.md)；W4～W8 未开始；未打 `n1-w3`、不自动合并/推送。复核 W2 见 [`W2-06 文档目录`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/README.md) 与 [`w2_verification.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/evidence/w2_verification.md)。

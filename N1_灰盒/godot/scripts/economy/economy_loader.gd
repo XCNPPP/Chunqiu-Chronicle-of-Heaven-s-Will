@@ -4,11 +4,25 @@ extends RefCounted
 
 const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
 const SchemaValidator = preload("res://godot/scripts/core/schema_validator.gd")
+const Agronomy = preload("res://godot/scripts/economy/economy_agronomy.gd")
 
 const PARAMS_PATH := "res://data/w3/w3_population_params.json"
 const REGIONS_PATH := "res://data/w3/w3_regions.json"
 const PARAMS_SCHEMA_PATH := "res://data/schema/w3_population_params.schema.json"
 const REGIONS_SCHEMA_PATH := "res://data/schema/w3_regions.schema.json"
+const CROPS_PATH := "res://data/w3/w3_crops.json"
+const SOIL_PATH := "res://data/w3/w3_soil_params.json"
+const INITIAL_LANDS_PATH := "res://data/w3/w3_initial_lands.json"
+const CROPS_SCHEMA_PATH := "res://data/schema/w3_crops.schema.json"
+const SOIL_SCHEMA_PATH := "res://data/schema/w3_soil_params.schema.json"
+const INITIAL_LANDS_SCHEMA_PATH := "res://data/schema/w3_initial_lands.schema.json"
+const V2_TABLE_KEYS := ["population_params", "regions", "crops", "soil_params", "initial_lands"]
+const MAX_FACT_VALUE := 1000000000
+const PLOT_KEYS := [
+	"id", "region_id", "area_mu", "kind", "cultivable", "status", "crop_id",
+	"sown_abs_day", "expected_harvest_abs_day", "sown_area_mu", "last_crop_id",
+	"same_crop_streak", "fallow_since_abs_day", "fertility",
+]
 
 const CLASS_IDS := ["farmers", "crafts", "shi", "merchants", "officials", "bonded", "refugees"]
 const STATUS_IDS := ["regular", "hidden", "refugee"]
@@ -76,6 +90,13 @@ static func hash_tables(tables: Dictionary) -> String:
 	return _sha256(canonical_text({"population_params": tables.get("population_params", {}), "regions": tables.get("regions", {})}))
 
 
+static func hash_tables_v2(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V2_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+
 static func _schema_validate(doc: Variant, schema_path: String) -> String:
 	var sr: Dictionary = _read_json(schema_path)
 	if not bool(sr.get("ok", false)):
@@ -100,6 +121,20 @@ static func load_tables() -> Dictionary:
 	if not bool(rr.get("ok", false)):
 		return {"ok": false, "error": str(rr.get("error", "地区表不可读"))}
 	return validate_tables({"population_params": pr["value"], "regions": rr["value"]})
+
+
+static func load_tables_v2() -> Dictionary:
+	var docs: Dictionary = {}
+	var paths: Dictionary = {
+		"population_params": PARAMS_PATH, "regions": REGIONS_PATH,
+		"crops": CROPS_PATH, "soil_params": SOIL_PATH, "initial_lands": INITIAL_LANDS_PATH,
+	}
+	for key in V2_TABLE_KEYS:
+		var r: Dictionary = _read_json(str(paths[key]))
+		if not bool(r.get("ok", false)):
+			return _fail("%s 表不可读：%s" % [key, str(r.get("error", ""))])
+		docs[key] = r["value"]
+	return validate_tables_v2(docs)
 
 
 static func _same_string_array(value: Variant, expected: Array) -> bool:
@@ -339,3 +374,299 @@ static func validate_tables(raw_tables: Variant) -> Dictionary:
 	tables["population_params"] = params
 	tables["regions"] = region_doc
 	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables(tables)}
+
+
+static func _crop_less(a: Dictionary, b: Dictionary) -> bool:
+	return Agronomy.CROP_IDS.find(str(a.get("id", ""))) < Agronomy.CROP_IDS.find(str(b.get("id", "")))
+
+
+static func _initial_region_less(a: Dictionary, b: Dictionary) -> bool:
+	return Agronomy.REGION_IDS.find(str(a.get("region_id", ""))) < Agronomy.REGION_IDS.find(str(b.get("region_id", "")))
+
+
+static func _expected_output_kind(crop_id: String) -> String:
+	return "fiber" if crop_id == "hemp" else "grain"
+
+
+static func _expected_kinds(crop_id: String) -> Array:
+	return ["paddy"] if crop_id == "rice" else ["dryland"]
+
+
+static func _validate_crop_cross(crop_doc: Dictionary) -> String:
+	if not _same_string_array(crop_doc["crop_ids"], Agronomy.CROP_IDS):
+		return "crops.crop_ids 必须按固定六作物顺序"
+	if not _same_string_array(crop_doc["region_ids"], Agronomy.REGION_IDS):
+		return "crops.region_ids 必须按固定八地区顺序"
+	var seen: Dictionary = {}
+	for crop in crop_doc["crops"]:
+		var cid: String = str(crop["id"])
+		if seen.has(cid):
+			return "crops 重复 id：%s" % cid
+		seen[cid] = true
+		if not Agronomy.CROP_IDS.has(cid):
+			return "crops 含未知 id：%s" % cid
+		if str(crop["name"]).strip_edges() == "":
+			return "crop %s name 不能为空" % cid
+		if str(crop["output_kind"]) != _expected_output_kind(cid):
+			return "crop %s output_kind 必须为 %s" % [cid, _expected_output_kind(cid)]
+		var kinds: Array = crop["kind_allowed"]
+		var exp_kinds: Array = _expected_kinds(cid)
+		if kinds.size() != exp_kinds.size():
+			return "crop %s kind_allowed 不符合固定地类约束" % cid
+		for k in exp_kinds:
+			if not kinds.has(k):
+				return "crop %s kind_allowed 必须只含 %s" % [cid, str(exp_kinds)]
+		var ps: int = int(crop["plant_start_md"])
+		var pe: int = int(crop["plant_end_md"])
+		var hs: int = int(crop["harvest_start_md"])
+		var he: int = int(crop["harvest_end_md"])
+		if not Agronomy.is_valid_md(ps) or not Agronomy.is_valid_md(pe) or ps > pe:
+			return "crop %s 播种窗非法" % cid
+		if not Agronomy.is_valid_md(hs) or not Agronomy.is_valid_md(he) or hs > he:
+			return "crop %s 收获窗非法" % cid
+		var grow: int = int(crop["grow_days"])
+		var stages: Array = crop["stage_end_days"]
+		if grow < 1 or grow > 360 or stages.size() != 3:
+			return "crop %s grow_days/stage_end_days 非法" % cid
+		for si in range(3):
+			if int(stages[si]) < 1 or int(stages[si]) >= grow:
+				return "crop %s stage_end_days[%d] 必须落在 1..grow_days-1" % [cid, si]
+			if si > 0 and int(stages[si]) <= int(stages[si - 1]):
+				return "crop %s stage_end_days 必须严格递增" % cid
+		if int(crop["base_grain_he_per_mu"]) < 0 or int(crop["base_fiber_units_per_mu"]) < 0 or int(crop["base_fodder_units_per_mu"]) < 0:
+			return "crop %s 产出基数不得为负" % cid
+		if str(crop["output_kind"]) == "grain":
+			if int(crop["base_grain_he_per_mu"]) <= 0 or int(crop["base_fiber_units_per_mu"]) != 0:
+				return "crop %s 粮食主产必须 base_grain>0 且 base_fiber=0" % cid
+		else:
+			if int(crop["base_fiber_units_per_mu"]) <= 0 or int(crop["base_grain_he_per_mu"]) != 0:
+				return "crop %s 纤维主产必须 base_fiber>0 且 base_grain=0" % cid
+		if int(crop["seed_rate_he_per_mu"]) < 1:
+			return "crop %s seed_rate_he_per_mu 必须 ≥ 1" % cid
+		if int(crop["soil_cost_points"]) < 0 or int(crop["soil_cost_points"]) > 100:
+			return "crop %s soil_cost_points 超出 0..100" % cid
+		if int(crop["legume_gain_points"]) < 0 or int(crop["legume_gain_points"]) > 100:
+			return "crop %s legume_gain_points 超出 0..100" % cid
+		if int(crop["cont_step_points"]) < 0 or int(crop["cont_cap_points"]) < int(crop["cont_step_points"]) or int(crop["cont_cap_points"]) > 100:
+			return "crop %s cont_step/cont_cap 非法" % cid
+		var suit: Dictionary = crop["suitability_by_region_bp"]
+		if not _has_exact_keys(suit, Agronomy.REGION_IDS):
+			return "crop %s suitability_by_region_bp 必须覆盖八地区" % cid
+		for rid in Agronomy.REGION_IDS:
+			var sbp: int = int(suit[rid])
+			if sbp < 0 or sbp > 10000:
+				return "crop %s 对 %s 适宜度越界" % [cid, rid]
+			if cid == "rice" and str(Agronomy.NATION_BY_REGION[rid]) == "CHU" and sbp <= 0:
+				return "稻对楚两地区适宜度必须 > 0"
+			if cid == "rice" and str(Agronomy.NATION_BY_REGION[rid]) != "CHU" and sbp != 0:
+				return "稻对非楚地区适宜度必须为 0"
+			if cid != "rice" and sbp <= 0:
+				return "旱作/麻 %s 对 %s 适宜度必须 > 0" % [cid, rid]
+		# 播种窗内每一个合法日期都必须恰好在其成熟年的收获窗内。
+		var plant_dates: Array = Agronomy.all_mds_in_window(ps, pe)
+		if plant_dates.is_empty():
+			return "crop %s 播种窗内无合法日期" % cid
+		for md in plant_dates:
+			var sown_abs: int = Agronomy.abs_day(0, int(md) / 100, int(md) % 100)
+			var expected_abs: int = sown_abs + grow
+			var win: Dictionary = Agronomy.harvest_window_abs(crop, expected_abs)
+			if expected_abs < int(win["start"]) or expected_abs > int(win["end"]):
+				return "crop %s 在播种日 %d 的成熟日 %d 不在收获窗 %d..%d" % [cid, int(md), expected_abs, int(win["start"]), int(win["end"])]
+	for cid in Agronomy.CROP_IDS:
+		if not seen.has(cid):
+			return "crops 缺少作物：%s" % cid
+	return ""
+
+
+static func _validate_soil_cross(soil_doc: Dictionary) -> String:
+	var factors: Array = soil_doc["fertility_factor_bp_by_fertility"]
+	if factors.size() != 101:
+		return "soil fertility_factor_bp_by_fertility 必须恰 101 项"
+	for f in range(101):
+		if int(factors[f]) != 3000 + 70 * f:
+			return "soil fertility_factor_bp_by_fertility[%d] 必须为 %d" % [f, 3000 + 70 * f]
+	var bands: Array = soil_doc["fallow_recovery_bands"]
+	if bands.size() != 4:
+		return "soil fallow_recovery_bands 必须恰 4 带"
+	var expected_bounds: Array = [[0, 29, 3], [30, 59, 2], [60, 79, 1], [80, 100, 0]]
+	for i in range(4):
+		var band: Dictionary = bands[i]
+		if not _has_exact_keys(band, ["min_fertility", "max_fertility", "points_per_month"]):
+			return "soil fallow_recovery_bands[%d] 字段不完整" % i
+		var exp: Array = expected_bounds[i]
+		if int(band["min_fertility"]) != int(exp[0]) or int(band["max_fertility"]) != int(exp[1]) or int(band["points_per_month"]) != int(exp[2]):
+			return "soil fallow_recovery_bands[%d] 必须为 %d..%d→%d" % [i, int(exp[0]), int(exp[1]), int(exp[2])]
+	return ""
+
+
+static func _validate_initial_plot_common(plot: Dictionary, rid: String) -> String:
+	if not _has_exact_keys(plot, PLOT_KEYS):
+		return "initial plot %s 字段必须恰为 14 键" % plot.get("id", "?")
+	if str(plot["region_id"]) != rid:
+		return "initial plot %s.region_id 必须等于 %s" % [str(plot["id"]), rid]
+	if int(plot["area_mu"]) < 1:
+		return "initial plot %s.area_mu 必须 ≥ 1" % str(plot["id"])
+	var kind: String = str(plot["kind"])
+	var cultivable: bool = bool(plot["cultivable"])
+	if cultivable:
+		if not Agronomy.CULTIVABLE_KINDS.has(kind):
+			return "initial plot %s cultivable=true 但 kind 非 dryland/paddy" % str(plot["id"])
+	else:
+		if not Agronomy.NON_CULTIVABLE_KINDS.has(kind):
+			return "initial plot %s cultivable=false 但 kind 非非耕地地类" % str(plot["id"])
+	var last: String = str(plot["last_crop_id"])
+	var streak: int = int(plot["same_crop_streak"])
+	if last != "" and not Agronomy.CROP_IDS.has(last):
+		return "initial plot %s last_crop_id 非六作物或空" % str(plot["id"])
+	if streak < 0 or streak > MAX_FACT_VALUE:
+		return "initial plot %s same_crop_streak 非法" % str(plot["id"])
+	if last == "" and streak != 0:
+		return "initial plot %s last_crop_id 为空时 streak 必须 0" % str(plot["id"])
+	if int(plot["fertility"]) < 0 or int(plot["fertility"]) > 100:
+		return "initial plot %s fertility 超出 0..100" % str(plot["id"])
+	return ""
+
+
+static func _validate_initial_lands_cross(initial_doc: Dictionary, region_doc: Dictionary, crop_doc: Dictionary) -> String:
+	var regions_by_id: Dictionary = {}
+	for reg in region_doc["regions"]:
+		regions_by_id[str(reg["id"])] = reg
+	var crops_by_id: Dictionary = {}
+	for crop in crop_doc["crops"]:
+		crops_by_id[str(crop["id"])] = crop
+	var initial_abs: int = Agronomy.abs_day(-770, 1, 1)
+	var entries: Array = initial_doc["regions"]
+	if entries.size() != 8:
+		return "initial_lands.regions 必须恰 8 地区"
+	var seen_regions: Dictionary = {}
+	var seen_plots: Dictionary = {}
+	for entry in entries:
+		if not _has_exact_keys(entry, ["region_id", "plots", "seed_store", "byproducts"]):
+			return "initial_lands region 条目字段非法"
+		var rid: String = str(entry["region_id"])
+		if not regions_by_id.has(rid) or seen_regions.has(rid):
+			return "initial_lands region_id 未知或重复：%s" % rid
+		seen_regions[rid] = true
+		var reg_doc: Dictionary = regions_by_id[rid]
+		if not (reg_doc["plot_ids"] as Array).is_empty() or not (reg_doc["pasture_ids"] as Array).is_empty():
+			return "v2 下 regions.%s.plot_ids/pasture_ids 必须为空（由 initial_lands 提供）" % rid
+		var plots: Array = entry["plots"]
+		if plots.size() != 3:
+			return "initial_lands %s 必须恰 3 块地" % rid
+		var expected_ids: Array = [rid + "_p01", rid + "_p02", rid + "_p03"]
+		var cultivable_count: int = 0
+		for pi in range(3):
+			var plot: Dictionary = plots[pi]
+			var cid: String = str(plot["id"])
+			if cid != str(expected_ids[pi]) or seen_plots.has(cid):
+				return "initial_lands %s plots 必须按 p01/p02/p03 排序且全局唯一" % rid
+			seen_plots[cid] = true
+			var err: String = _validate_initial_plot_common(plot, rid)
+			if err != "":
+				return err
+			var cultivable: bool = bool(plot["cultivable"])
+			var kind: String = str(plot["kind"])
+			var status: String = str(plot["status"])
+			var crop_id: String = str(plot["crop_id"])
+			var sown_abs: int = int(plot["sown_abs_day"])
+			var exp_abs: int = int(plot["expected_harvest_abs_day"])
+			var sown_area: int = int(plot["sown_area_mu"])
+			var fallow_since: int = int(plot["fallow_since_abs_day"])
+			if not cultivable:
+				if status != "idle" or crop_id != "" or sown_abs != -1 or exp_abs != -1 or sown_area != 0 or fallow_since != -1 or str(plot["last_crop_id"]) != "" or int(plot["same_crop_streak"]) != 0 or int(plot["fertility"]) != 0:
+					return "initial_lands non-cultivable plot %s 必须全空/fertility=0" % cid
+				continue
+			cultivable_count += 1
+			match status:
+				"idle":
+					if crop_id != "" or sown_abs != -1 or exp_abs != -1 or sown_area != 0 or fallow_since != -1:
+						return "initial_lands idle plot %s 田间字段必须为空/-1/0" % cid
+				"fallow":
+					if crop_id != "" or sown_abs != -1 or exp_abs != -1 or sown_area != 0:
+						return "initial_lands fallow plot %s 不得带在生作物" % cid
+					if not Agronomy.is_valid_abs(fallow_since) or fallow_since > initial_abs:
+						return "initial_lands fallow plot %s fallow_since 必须合法且不晚于开局日" % cid
+				"growing":
+					if not crops_by_id.has(crop_id):
+						return "initial_lands growing plot %s crop_id 未知" % cid
+					var crop: Dictionary = crops_by_id[crop_id]
+					if not (crop["kind_allowed"] as Array).has(kind):
+						return "initial_lands growing plot %s 作物不容于地类" % cid
+					if int(crop["suitability_by_region_bp"][rid]) <= 0:
+						return "initial_lands growing plot %s 所在地区不适宜该作物" % cid
+					if not Agronomy.is_valid_abs(sown_abs) or sown_abs > initial_abs:
+						return "initial_lands growing plot %s sown_abs_day 非法或晚于开局" % cid
+					if not Agronomy.is_planting_abs_allowed(crop, sown_abs):
+						return "initial_lands growing plot %s 播种日不在窗口" % cid
+					if exp_abs != sown_abs + int(crop["grow_days"]):
+						return "initial_lands growing plot %s expected_harvest_abs_day 不吻合" % cid
+					if sown_area < 1 or sown_area > int(plot["area_mu"]):
+						return "initial_lands growing plot %s sown_area_mu 越界" % cid
+					if fallow_since != -1:
+						return "initial_lands growing plot %s fallow_since 必须 -1" % cid
+				_:
+					return "initial_lands cultivable plot %s status 非法" % cid
+		if cultivable_count != 2:
+			return "initial_lands %s 可耕地必须恰 2 块" % rid
+		var seeds: Dictionary = entry["seed_store"]
+		if not _has_exact_keys(seeds, Agronomy.SEED_KEYS):
+			return "initial_lands %s.seed_store 必须恰六作物键" % rid
+		var expected_seed: Dictionary = Agronomy.initial_seed_expected(str(reg_doc["nation_id"]), rid, crop_doc)
+		for key in Agronomy.SEED_KEYS:
+			if int(seeds[key]) < 0 or int(seeds[key]) != int(expected_seed[key]):
+				return "initial_lands %s.seed_store.%s 必须为表定初始库存 %d" % [rid, str(key), int(expected_seed[key])]
+		if not _has_exact_keys(entry["byproducts"], ["fiber_units"]) or int(entry["byproducts"]["fiber_units"]) != 0:
+			return "initial_lands %s.byproducts 必须为 {fiber_units:0}" % rid
+	for rid in Agronomy.REGION_IDS:
+		if not seen_regions.has(rid):
+			return "initial_lands 缺少地区：%s" % rid
+	return ""
+
+
+## W3-02 五表入口：旧 validate_tables 原样只认两表；这里先复用旧两表全部校验，再校验三新表并规范排序。
+static func validate_tables_v2(raw_tables: Variant) -> Dictionary:
+	if typeof(raw_tables) != TYPE_DICTIONARY:
+		return _fail("w3_tables_v2 必须是字典")
+	var raw: Dictionary = raw_tables as Dictionary
+	if not _has_exact_keys(raw, V2_TABLE_KEYS):
+		return _fail("w3_tables_v2 顶层必须且只能包含 %s" % str(V2_TABLE_KEYS))
+	var v1_res: Dictionary = validate_tables({"population_params": raw["population_params"], "regions": raw["regions"]})
+	if not bool(v1_res.get("ok", false)):
+		return _fail("v1 两表校验失败：%s" % str(v1_res.get("error", "")))
+	var new_normalized: Variant = _normalize_integral({"crops": raw["crops"], "soil_params": raw["soil_params"], "initial_lands": raw["initial_lands"]})
+	if typeof(new_normalized) != TYPE_DICTIONARY:
+		return _fail("新增三表规范化失败")
+	var new_docs: Dictionary = new_normalized as Dictionary
+	var crop_doc: Dictionary = new_docs["crops"]
+	var soil_doc: Dictionary = new_docs["soil_params"]
+	var initial_doc: Dictionary = new_docs["initial_lands"]
+	var err: String = _schema_validate(crop_doc, CROPS_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	err = _schema_validate(soil_doc, SOIL_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	err = _schema_validate(initial_doc, INITIAL_LANDS_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	err = _validate_crop_cross(crop_doc)
+	if err != "":
+		return _fail(err)
+	err = _validate_soil_cross(soil_doc)
+	if err != "":
+		return _fail(err)
+	err = _validate_initial_lands_cross(initial_doc, v1_res["tables"]["regions"], crop_doc)
+	if err != "":
+		return _fail(err)
+	(crop_doc["crops"] as Array).sort_custom(_crop_less)
+	(initial_doc["regions"] as Array).sort_custom(_initial_region_less)
+	for entry in initial_doc["regions"]:
+		(entry["plots"] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
+	var tables: Dictionary = {
+		"population_params": v1_res["tables"]["population_params"],
+		"regions": v1_res["tables"]["regions"],
+		"crops": crop_doc,
+		"soil_params": soil_doc,
+		"initial_lands": initial_doc,
+	}
+	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v2(tables)}

@@ -1,0 +1,108 @@
+{
+  "evidence_id": "w3_02_fertility_clamp_and_rounding",
+  "step": "W3-02",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "cases": [
+    {
+      "case": "millet_full_at_fertility_0",
+      "initial_verified_fixture_fertility": 0,
+      "sown_area_mu": 160,
+      "plot_area_mu": 160,
+      "fertility_breakdown": {
+        "before": 0,
+        "soil_cost_points": 5,
+        "cont_penalty_points": 0,
+        "legume_gain_points": 0,
+        "raw_after": -5,
+        "clamp_adjustment_points": 5,
+        "after": 0
+      },
+      "fertility_after_state": 0,
+      "ledger_facts": 8,
+      "harvest_fact_id": 8
+    },
+    {
+      "case": "millet_full_at_fertility_1",
+      "initial_verified_fixture_fertility": 1,
+      "sown_area_mu": 160,
+      "plot_area_mu": 160,
+      "fertility_breakdown": {
+        "before": 1,
+        "soil_cost_points": 5,
+        "cont_penalty_points": 0,
+        "legume_gain_points": 0,
+        "raw_after": -4,
+        "clamp_adjustment_points": 4,
+        "after": 0
+      },
+      "fertility_after_state": 0,
+      "ledger_facts": 8,
+      "harvest_fact_id": 8
+    },
+    {
+      "case": "soybean_full_at_fertility_99",
+      "initial_verified_fixture_fertility": 99,
+      "sown_area_mu": 160,
+      "plot_area_mu": 160,
+      "fertility_breakdown": {
+        "before": 99,
+        "soil_cost_points": 1,
+        "cont_penalty_points": 0,
+        "legume_gain_points": 4,
+        "raw_after": 102,
+        "clamp_adjustment_points": -2,
+        "after": 100
+      },
+      "fertility_after_state": 100,
+      "ledger_facts": 9,
+      "harvest_fact_id": 9
+    },
+    {
+      "case": "soybean_full_at_fertility_100",
+      "initial_verified_fixture_fertility": 100,
+      "sown_area_mu": 160,
+      "plot_area_mu": 160,
+      "fertility_breakdown": {
+        "before": 100,
+        "soil_cost_points": 1,
+        "cont_penalty_points": 0,
+        "legume_gain_points": 4,
+        "raw_after": 103,
+        "clamp_adjustment_points": -3,
+        "after": 100
+      },
+      "fertility_after_state": 100,
+      "ledger_facts": 9,
+      "harvest_fact_id": 9
+    },
+    {
+      "case": "millet_partial_80_of_160",
+      "initial_verified_fixture_fertility": 84,
+      "sown_area_mu": 80,
+      "plot_area_mu": 160,
+      "fertility_breakdown": {
+        "before": 84,
+        "soil_cost_points": 3,
+        "cont_penalty_points": 0,
+        "legume_gain_points": 0,
+        "raw_after": 81,
+        "clamp_adjustment_points": 0,
+        "after": 81
+      },
+      "output_breakdown": {
+        "base_output_per_mu": 1800,
+        "suitability_bp": 9800,
+        "fertility_factor_bp": 8880,
+        "potential_output_per_mu": 1566,
+        "output_units": 125280,
+        "fodder_units": 104400
+      },
+      "fertility_after_state": 81,
+      "ledger_facts": 8,
+      "harvest_fact_id": 8
+    }
+  ],
+  "formula": "耗地/连作按 sown_area/plot_area 向上取整；养地向下取整；raw=before-cost-cont+legume；after=clamp(raw,0,100)；clamp_adjustment=after-raw。实际收获按播种亩计算单产×亩。",
+  "fixture_note": "初始地力0/1/99/100及部分亩由内存表副本注入合法初态（字段仍过 EconomyLoader v2 校验）；实际收获/地力更新走真实 harvest 事务，未修改任何磁盘数据表。",
+  "rollback_note": "岁末阶段在12/30休耕恢复后注入失败的强制回滚回归在 run_w3_02_tests.gd 的 TR-05 用例及回归日志中，不在本 JSON 重复输出。"
+}

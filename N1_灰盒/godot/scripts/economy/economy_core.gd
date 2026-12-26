@@ -4,8 +4,10 @@ extends RefCounted
 
 const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
 const EconomyLoader = preload("res://godot/scripts/economy/economy_loader.gd")
+const Agronomy = preload("res://godot/scripts/economy/economy_agronomy.gd")
 
 const ECONOMY_SNAPSHOT_VERSION := 1
+const ECONOMY_SNAPSHOT_VERSION_V2 := 2
 const MAX_FACT_VALUE := 1000000000
 const MAX_LABOR_DAYS := 20000000000000000
 ## 每地区「已封账 labor_archive + 当月 demands」的合计容量。
@@ -37,6 +39,7 @@ var _next_lot_id: int = 1
 var _next_request_id: int = 1
 var _idempotency_keys: Dictionary = {}
 var _remainder_carries: Dictionary = {}
+var _schema_version: int = 1
 
 
 # ============================================================ basic helpers
@@ -97,10 +100,11 @@ static func _string_list(arr: Variant) -> bool:
 	return true
 
 
-func _setup(tables: Dictionary, table_hash: String) -> void:
+func _setup(tables: Dictionary, table_hash: String, schema_version: int = 1) -> void:
 	_tables = tables
 	_params = tables["population_params"]
 	_table_hash = table_hash
+	_schema_version = schema_version
 	_all_region_nations = {}
 	_plot_owners = {}
 	_asset_owners = {}
@@ -116,6 +120,20 @@ func _setup(tables: Dictionary, table_hash: String) -> void:
 			_asset_owners[str(aid)] = {"region_id": str(reg["id"]), "kind": "granary"}
 		for aid2 in reg["water_asset_ids"]:
 			_asset_owners[str(aid2)] = {"region_id": str(reg["id"]), "kind": "water"}
+	if schema_version == 2:
+		# v2：磁盘 w3_regions.json 的空 plot/pasture 引用保持不变；地块归属由 w3_initial_lands.json 绑定。
+		for reg_lands in _tables["initial_lands"]["regions"]:
+			var land_rid: String = str(reg_lands["region_id"])
+			for p in reg_lands["plots"]:
+				var p_kind: String = str(p["kind"])
+				var owner_kind: String = "non_cultivable"
+				if p_kind == "dryland" or p_kind == "paddy":
+					owner_kind = "plot"
+				elif p_kind == "pasture":
+					owner_kind = "pasture"
+				_plot_owners[str(p["id"])] = {"region_id": land_rid, "kind": owner_kind}
+				if p_kind == "pasture":
+					_asset_owners[str(p["id"])] = {"region_id": land_rid, "kind": "pasture"}
 
 
 func active_nation_id() -> String:
@@ -195,6 +213,26 @@ static func create(tables_input: Variant, nation_id: Variant, start_year: Varian
 	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}
 
 
+## W3-02 新增：只接受标准开局 -770/1；使用五表 v2 校验与哈希，旧 create 路径不变。
+static func create_v2(tables_input: Variant, nation_id: Variant, start_year: Variant, start_month: Variant) -> Dictionary:
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(nation_id)):
+		return {"ok": false, "error": "未知国家：%s" % str(nation_id)}
+	if not ValueUtils.is_integral(start_year) or not ValueUtils.is_integral(start_month):
+		return {"ok": false, "error": "start_year/start_month 必须为整数"}
+	if int(start_year) != -770 or int(start_month) != 1:
+		return {"ok": false, "error": "UNSUPPORTED_START_CLOCK：create_v2 只接受标准开局 -770-01"}
+	var tr: Dictionary = EconomyLoader.validate_tables_v2(tables_input)
+	if not bool(tr.get("ok", false)):
+		return {"ok": false, "error": str(tr.get("error", "数据表校验失败"))}
+	var tables: Dictionary = tr["tables"]
+	var core: RefCounted = load("res://godot/scripts/economy/economy_core.gd").new()
+	core._setup(tables, str(tr["table_hash"]), 2)
+	var err: String = core._build_initial_state_v2(str(nation_id), int(start_year), int(start_month))
+	if err != "":
+		return {"ok": false, "error": err}
+	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}
+
+
 func _build_initial_state(nation_id: String, start_year: int, start_month: int) -> String:
 	_state = {"active_nation_id": nation_id, "regions": {}}
 	for rid in _nation_region_ids(nation_id):
@@ -219,6 +257,22 @@ func _build_initial_state(nation_id: String, start_year: int, start_month: int) 
 		# labor_month 是月初缓存：labor_raw_basis 记录生成该缓存时的 raw_days（月内迁徙/隐附不即时重算缓存）。
 		# 快照校验用它核对缓存未被脱离月初人口依据单独篡改；月结重算时与新 raw 一同刷新。
 		reg0["labor_raw_basis"] = int(reg0["labor_month"]["raw_days"])
+	return ""
+
+
+func _build_initial_state_v2(nation_id: String, start_year: int, start_month: int) -> String:
+	var err0: String = _build_initial_state(nation_id, start_year, start_month)
+	if err0 != "":
+		return err0
+	for rid in _ordered_region_ids():
+		for reg_lands in _tables["initial_lands"]["regions"]:
+			if str(reg_lands["region_id"]) != rid:
+				continue
+			_state["regions"][rid]["plots"] = (reg_lands["plots"] as Array).duplicate(true)
+			_state["regions"][rid]["seed_store"] = (reg_lands["seed_store"] as Dictionary).duplicate(true)
+			_state["regions"][rid]["byproducts"] = (reg_lands["byproducts"] as Dictionary).duplicate(true)
+		if not _state["regions"][rid].has("plots"):
+			return "初始地块表缺少激活地区 %s" % rid
 	return ""
 
 
@@ -837,6 +891,14 @@ func apply_transaction(txn: Variant, year: int, month: int, day: int) -> Diction
 	var period_err: String = _write_period_error(year, month)
 	if period_err != "":
 		return _fail("STALE_LABOR_MONTH", period_err)
+	if _schema_version == 2:
+		var kind_v2: String = str(t["kind"])
+		if kind_v2 == "sow":
+			return _txn_sow(t, year, month, day)
+		if kind_v2 == "harvest":
+			return _txn_harvest(t, year, month, day)
+		if kind_v2 == "set_fallow":
+			return _txn_set_fallow(t, year, month, day)
 	match str(t["kind"]):
 		"labor_allocate":
 			return _txn_labor_allocate(t, year, month, day)
@@ -1067,7 +1129,7 @@ func restore_checkpoint(cp: Variant) -> Dictionary:
 
 func snapshot() -> Dictionary:
 	return {
-		"w3_economy_schema_version": ECONOMY_SNAPSHOT_VERSION,
+		"w3_economy_schema_version": _schema_version,
 		"state": _state.duplicate(true),
 		"ledger": _ledger.duplicate(true),
 		"next_fact_id": _next_fact_id,
@@ -1111,6 +1173,10 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 	if typeof(f.get("region_id", null)) != TYPE_STRING or not _state["regions"].has(str(f["region_id"])):
 		return "ledger[%d].region_id 不属于激活国" % expected_id
 	var rid: String = str(f["region_id"])
+	if ["sow", "harvest", "fallow_start", "fallow_recovery"].has(kind):
+		if _schema_version != 2:
+			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
+		return _check_agronomy_fact(f, expected_id, rid, kind)
 	match kind:
 		"labor_allocation":
 			var keys: Array = ["fact_id", "kind", "date", "region_id", "request_id", "use", "demander", "plot_id", "asset_id", "priority", "days_needed", "days_allocated", "shortfall"]
@@ -1722,6 +1788,1135 @@ static func from_snapshot(snapshot: Variant, tables_input: Variant, expected_yea
 	core._next_request_id = int(snap["next_request_id"])
 	core._idempotency_keys = (snap["idempotency_keys"] as Dictionary).duplicate(true)
 	core._remainder_carries = (snap["remainder_carries"] as Dictionary).duplicate(true)
+	var basis_err: String = core._validate_labor_basis_against_ledger()
+	if basis_err != "":
+		return {"ok": false, "error": basis_err}
+	var audit_err: String = core._validate_labor_ledger_consistency(expected_year, expected_month, expected_day)
+	if audit_err != "":
+		return {"ok": false, "error": audit_err}
+	return {"ok": true, "error": "", "core": core, "table_hash": hash}
+
+
+# ============================================================ W3-02 land & crops (schema v2)
+static func _unknown_fields(d: Dictionary, allowed: Array) -> String:
+	for k in d.keys():
+		if not allowed.has(k):
+			return "不支持的字段：%s" % str(k)
+	return ""
+
+
+func _plot_by_id(rid: String, plot_id: String) -> Dictionary:
+	var reg: Dictionary = _state["regions"][rid]
+	for p in reg["plots"]:
+		if str(p["id"]) == plot_id:
+			return p
+	return {}
+
+
+## 把“未知 plot”和“异国 plot”区分开：异国返回 CROSS_NATION_FORBIDDEN，其余未知/别区返回 UNKNOWN_PLOT。
+func _resolve_plot(rid: String, plot_id: Variant) -> Dictionary:
+	if typeof(plot_id) != TYPE_STRING or str(plot_id) == "":
+		return _fail("UNKNOWN_PLOT", "plot_id 必须为非空字符串")
+	var pid: String = str(plot_id)
+	var p: Dictionary = _plot_by_id(rid, pid)
+	if not p.is_empty():
+		return {"ok": true, "plot": p}
+	var init: Dictionary = Agronomy.initial_plot_entry(_tables, pid)
+	if not init.is_empty():
+		var owner_region: String = str(init["region_id"])
+		if str(_all_region_nations.get(owner_region, "")) != active_nation_id():
+			return _fail("CROSS_NATION_FORBIDDEN", "不能操作非激活国地块：%s" % pid)
+	return _fail("UNKNOWN_PLOT", "plot_id 不属于地区 %s：%s" % [rid, pid])
+
+
+func _crop_or_error(crop_id: String) -> Dictionary:
+	return Agronomy.crop_by_id(_tables, crop_id)
+
+
+func _txn_sow(t: Dictionary, year: int, month: int, day: int) -> Dictionary:
+	var ferr: String = _unknown_fields(t, ["kind", "region_id", "plot_id", "crop_id", "area_mu", "strict"])
+	if ferr != "":
+		return _fail("INVALID_ARGUMENTS", ferr)
+	if not t.has("region_id") or not t.has("plot_id") or not t.has("crop_id"):
+		return _fail("INVALID_ARGUMENTS", "sow 缺少 region_id/plot_id/crop_id")
+	if typeof(t["region_id"]) != TYPE_STRING or typeof(t["plot_id"]) != TYPE_STRING or typeof(t["crop_id"]) != TYPE_STRING:
+		return _fail("INVALID_ARGUMENTS", "region_id/plot_id/crop_id 必须为字符串")
+	if t.has("strict") and typeof(t["strict"]) != TYPE_BOOL:
+		return _fail("INVALID_ARGUMENTS", "strict 必须为布尔")
+	var strict: bool = bool(t.get("strict", false))
+	if t.has("area_mu") and not ValueUtils.is_integral(t["area_mu"]):
+		return _fail("INVALID_AREA", "area_mu 必须为整数")
+	var rc: Dictionary = _check_region(t["region_id"])
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(t["region_id"])
+	var pr: Dictionary = _resolve_plot(rid, t["plot_id"])
+	if not bool(pr["ok"]):
+		return pr
+	var plot: Dictionary = pr["plot"]
+	if not bool(plot["cultivable"]):
+		return _fail("PLOT_NOT_CULTIVABLE", "非耕地不能播种：%s" % str(plot["id"]))
+	if str(plot["status"]) != "idle" and str(plot["status"]) != "fallow":
+		return _fail("PLOT_BUSY", "地块当前状态 %s，不能播种" % str(plot["status"]))
+	var cid: String = str(t["crop_id"])
+	var crop: Dictionary = _crop_or_error(cid)
+	if crop.is_empty():
+		return _fail("UNKNOWN_CROP", "未知作物：%s" % cid)
+	if not (crop["kind_allowed"] as Array).has(str(plot["kind"])):
+		return _fail("PLOT_KIND_MISMATCH", "作物 %s 不适用于 %s" % [cid, str(plot["kind"])])
+	var region: Dictionary = _state["regions"][rid]
+	var suit_bp: int = int(crop["suitability_by_region_bp"][rid])
+	if suit_bp <= 0:
+		return _fail("CROP_UNSUITABLE", "地区 %s 不适宜种植 %s" % [rid, cid])
+	if not Agronomy.is_planting_date_allowed(crop, month, day):
+		return _fail("OUT_OF_PLANTING_WINDOW", "当前 %d-%02d-%02d 不在 %s 播期内" % [year, month, day, cid])
+	var area: int = int(plot["area_mu"])
+	if t.has("area_mu"):
+		area = int(t["area_mu"])
+		if area <= 0:
+			return _fail("INVALID_AREA", "area_mu 必须为正整数")
+		if area > int(plot["area_mu"]):
+			return _fail("AREA_EXCEEDS_PLOT", "请求面积 %d 超过地块可播面积 %d" % [area, int(plot["area_mu"])])
+	var seed_rate: int = int(crop["seed_rate_he_per_mu"])
+	var balance: int = int(region["seed_store"][cid])
+	var max_affordable: int = Agronomy.floor_div(balance, seed_rate)
+	var sown_area: int = area
+	if strict:
+		if balance < area * seed_rate:
+			return _fail("INSUFFICIENT_SEED", "strict 模式种子 %s 不足：需要 %d，余额 %d" % [cid, area * seed_rate, balance])
+	else:
+		sown_area = mini(area, max_affordable)
+		if sown_area <= 0:
+			return _fail("NO_AFFORDABLE_AREA", "种子余额 %d 不足一亩所需 %d" % [balance, seed_rate])
+	var seed_used: int = sown_area * seed_rate
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var expected_abs: int = today_abs + int(crop["grow_days"])
+	var fact: Dictionary = _append_fact({
+		"kind": "sow",
+		"date": _date_dict(year, month, day),
+		"region_id": rid,
+		"plot_id": str(plot["id"]),
+		"crop_id": cid,
+		"requested_area_mu": area,
+		"sown_area_mu": sown_area,
+		"seed_rate_he_per_mu": seed_rate,
+		"seed_used_he": seed_used,
+		"seed_shortfall_mu": area - sown_area,
+		"seed_shortfall_he": (area - sown_area) * seed_rate,
+		"seed_balance_before_he": balance,
+		"seed_balance_after_he": balance - seed_used,
+		"strict_requested": strict,
+		"sown_abs_day": today_abs,
+		"expected_harvest_abs_day": expected_abs,
+	})
+	region["seed_store"][cid] = balance - seed_used
+	plot["status"] = "growing"
+	plot["crop_id"] = cid
+	plot["sown_abs_day"] = today_abs
+	plot["expected_harvest_abs_day"] = expected_abs
+	plot["sown_area_mu"] = sown_area
+	plot["fallow_since_abs_day"] = -1
+	return _ok([fact])
+
+
+func _txn_harvest(t: Dictionary, year: int, month: int, day: int) -> Dictionary:
+	var ferr: String = _unknown_fields(t, ["kind", "region_id", "plot_id"])
+	if ferr != "":
+		return _fail("INVALID_ARGUMENTS", ferr)
+	if not t.has("region_id") or not t.has("plot_id"):
+		return _fail("INVALID_ARGUMENTS", "harvest 缺少 region_id/plot_id")
+	if typeof(t["region_id"]) != TYPE_STRING or typeof(t["plot_id"]) != TYPE_STRING:
+		return _fail("INVALID_ARGUMENTS", "region_id/plot_id 必须为字符串")
+	var rc: Dictionary = _check_region(t["region_id"])
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(t["region_id"])
+	var pr: Dictionary = _resolve_plot(rid, t["plot_id"])
+	if not bool(pr["ok"]):
+		return pr
+	var plot: Dictionary = pr["plot"]
+	if str(plot["status"]) != "growing" or str(plot["crop_id"]) == "":
+		return _fail("PLOT_HAS_NO_CROP", "地块没有可收获的在生作物：%s" % str(plot["id"]))
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	if today_abs < int(plot["expected_harvest_abs_day"]):
+		return _fail("CROP_NOT_MATURE", "作物未成熟：今日绝对日 %d，成熟日 %d" % [today_abs, int(plot["expected_harvest_abs_day"])])
+	var cid: String = str(plot["crop_id"])
+	var crop: Dictionary = _crop_or_error(cid)
+	if crop.is_empty():
+		return _fail("STATE_CORRUPT", "在生作物未知：%s" % cid)
+	var region: Dictionary = _state["regions"][rid]
+	var before: int = int(plot["fertility"])
+	var soil_factor: int = int(_tables["soil_params"]["fertility_factor_bp_by_fertility"][before])
+	var suit_bp: int = int(crop["suitability_by_region_bp"][rid])
+	var output: Dictionary = Agronomy.output_breakdown(crop, suit_bp, soil_factor, int(plot["sown_area_mu"]))
+	var fert_bd: Dictionary = Agronomy.fertility_breakdown(before, int(plot["area_mu"]), int(plot["sown_area_mu"]), crop, str(plot["last_crop_id"]), int(plot["same_crop_streak"]))
+	var old_streak: int = int(plot["same_crop_streak"])
+	var new_streak: int = Agronomy.next_streak(str(plot["last_crop_id"]), old_streak, cid)
+	var out_kind: String = str(crop["output_kind"])
+	if out_kind == "fiber" and int(region["byproducts"]["fiber_units"]) + int(output["output_units"]) > MAX_FACT_VALUE:
+		return _fail("BYPRODUCT_LIMIT_EXCEEDED", "收获后麻纤维累计值将超过 %d" % MAX_FACT_VALUE)
+	var fact: Dictionary = _append_fact({
+		"kind": "harvest",
+		"date": _date_dict(year, month, day),
+		"region_id": rid,
+		"plot_id": str(plot["id"]),
+		"crop_id": cid,
+		"yield_basis": "W3-02_baseline",
+		"timely": Agronomy.is_timely(crop, int(plot["expected_harvest_abs_day"]), today_abs),
+		"sown_abs_day": int(plot["sown_abs_day"]),
+		"expected_harvest_abs_day": int(plot["expected_harvest_abs_day"]),
+		"harvest_abs_day": today_abs,
+		"sown_area_mu": int(plot["sown_area_mu"]),
+		"plot_area_mu": int(plot["area_mu"]),
+		"output_kind": out_kind,
+		"same_crop_streak_before": old_streak,
+		"same_crop_streak_after": new_streak,
+		"output_breakdown": output,
+		"fertility_breakdown": fert_bd,
+	})
+	if out_kind == "fiber":
+		region["byproducts"]["fiber_units"] = int(region["byproducts"]["fiber_units"]) + int(output["output_units"])
+	plot["status"] = "idle"
+	plot["crop_id"] = ""
+	plot["sown_abs_day"] = -1
+	plot["expected_harvest_abs_day"] = -1
+	plot["sown_area_mu"] = 0
+	plot["fallow_since_abs_day"] = -1
+	plot["last_crop_id"] = cid
+	plot["same_crop_streak"] = new_streak
+	plot["fertility"] = int(fert_bd["after"])
+	return _ok([fact])
+
+
+func _txn_set_fallow(t: Dictionary, year: int, month: int, day: int) -> Dictionary:
+	var ferr: String = _unknown_fields(t, ["kind", "region_id", "plot_id"])
+	if ferr != "":
+		return _fail("INVALID_ARGUMENTS", ferr)
+	if not t.has("region_id") or not t.has("plot_id"):
+		return _fail("INVALID_ARGUMENTS", "set_fallow 缺少 region_id/plot_id")
+	if typeof(t["region_id"]) != TYPE_STRING or typeof(t["plot_id"]) != TYPE_STRING:
+		return _fail("INVALID_ARGUMENTS", "region_id/plot_id 必须为字符串")
+	var rc: Dictionary = _check_region(t["region_id"])
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(t["region_id"])
+	var pr: Dictionary = _resolve_plot(rid, t["plot_id"])
+	if not bool(pr["ok"]):
+		return pr
+	var plot: Dictionary = pr["plot"]
+	if not bool(plot["cultivable"]):
+		return _fail("PLOT_NOT_CULTIVABLE", "非耕地不能设休耕：%s" % str(plot["id"]))
+	if str(plot["status"]) == "growing":
+		return _fail("PLOT_BUSY", "在生地块不能设休耕：%s" % str(plot["id"]))
+	if str(plot["status"]) == "fallow":
+		return _fail("PLOT_ALREADY_FALLOW", "地块已在休耕：%s" % str(plot["id"]))
+	var today_abs: int = Agronomy.abs_day(year, month, day)
+	var fact: Dictionary = _append_fact({
+		"kind": "fallow_start",
+		"date": _date_dict(year, month, day),
+		"region_id": rid,
+		"plot_id": str(plot["id"]),
+		"fertility_at_start": int(plot["fertility"]),
+		"same_crop_streak_at_start": int(plot["same_crop_streak"]),
+	})
+	plot["status"] = "fallow"
+	plot["fallow_since_abs_day"] = today_abs
+	return _ok([fact])
+
+
+func _fallow_idempotency_key(year: int, month: int) -> String:
+	return "fallow_recovery|%s|%d|%d" % [active_nation_id(), year, month]
+
+
+## 月末休耕恢复：日期→30日→账期→幂等键→结算；不是外部 request kind。
+func apply_fallow_recovery(year: int, month: int, day: int) -> Dictionary:
+	var date_err: String = _write_date_error(year, month, day)
+	if date_err != "":
+		return _fail("INVALID_DATE", date_err)
+	if day != 30:
+		return _fail("NOT_MONTH_END", "休耕恢复只能在每月 30 日（day=30）结算")
+	var period_err: String = _write_period_error(year, month)
+	if period_err != "":
+		return _fail("STALE_LABOR_MONTH", period_err)
+	var idem_key: String = _fallow_idempotency_key(year, month)
+	if _idempotency_keys.has(idem_key):
+		return {"ok": true, "code": "OK", "message": "", "facts": [], "already_applied": true}
+	var month_first_abs: int = Agronomy.abs_day(year, month, 1)
+	var bands: Array = _tables["soil_params"]["fallow_recovery_bands"]
+	var new_facts: Array = []
+	var rids: Array = _ordered_region_ids()
+	for rid in rids:
+		var reg: Dictionary = _state["regions"][rid]
+		var plots: Array = reg["plots"]
+		plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
+		reg["plots"] = plots
+		for p in reg["plots"]:
+			if str(p["status"]) != "fallow":
+				continue
+			if int(p["fallow_since_abs_day"]) > month_first_abs:
+				continue
+			var before: int = int(p["fertility"])
+			var pts: int = Agronomy.recovery_points(before, bands)
+			if pts < 0:
+				return _fail("STATE_CORRUPT", "地力 %d 无对应休耕恢复带宽" % before)
+			var after: int = mini(100, before + pts)
+			var streak_before: int = int(p["same_crop_streak"])
+			if pts == 0 and streak_before == 0:
+				continue
+			p["fertility"] = after
+			p["same_crop_streak"] = 0
+			new_facts.append(_append_fact({
+				"kind": "fallow_recovery",
+				"date": _date_dict(year, month, 30),
+				"region_id": rid,
+				"plot_id": str(p["id"]),
+				"fertility_before": before,
+				"recovery_points": after - before,
+				"fertility_after": after,
+				"same_crop_streak_before": streak_before,
+				"same_crop_streak_after": 0,
+			}))
+	_idempotency_keys[idem_key] = true
+	return {"ok": true, "code": "OK", "message": "", "facts": new_facts, "already_applied": false}
+
+
+func _today_abs_or_default(today_abs_value: int) -> int:
+	if today_abs_value != -1:
+		return today_abs_value
+	for rid in _ordered_region_ids():
+		var lm: Dictionary = _state["regions"][rid]["labor_month"]
+		return Agronomy.abs_day(int(lm["year"]), int(lm["month"]), 1)
+	return Agronomy.MIN_ABS_DAY
+
+
+func _enrich_plot_public(p: Dictionary, today_abs: int) -> Dictionary:
+	var out: Dictionary = p.duplicate(true)
+	var stage: String = ""
+	var mature: bool = false
+	var days_to: int = 0
+	var deadline: int = -1
+	if str(p["status"]) == "growing":
+		var crop: Dictionary = _crop_or_error(str(p["crop_id"]))
+		if not crop.is_empty():
+			stage = Agronomy.growth_stage(crop, int(p["sown_abs_day"]), int(p["expected_harvest_abs_day"]), today_abs)
+			mature = today_abs >= int(p["expected_harvest_abs_day"])
+			days_to = maxi(0, int(p["expected_harvest_abs_day"]) - today_abs)
+			deadline = int(Agronomy.harvest_window_abs(crop, int(p["expected_harvest_abs_day"]))["end"])
+	out["growth_stage"] = stage
+	out["is_mature"] = mature
+	out["days_to_expected_harvest"] = days_to
+	out["timely_deadline_abs"] = deadline
+	return out
+
+
+func get_plot(plot_id: Variant, today_abs_value: int = -1) -> Dictionary:
+	if typeof(plot_id) != TYPE_STRING or str(plot_id) == "":
+		return _fail("UNKNOWN_PLOT", "plot_id 必须为非空字符串")
+	var pid: String = str(plot_id)
+	for rid in _ordered_region_ids():
+		var p: Dictionary = _plot_by_id(rid, pid)
+		if not p.is_empty():
+			var out: Dictionary = _ok()
+			out["plot"] = _enrich_plot_public(p, _today_abs_or_default(today_abs_value))
+			return out
+	var init: Dictionary = Agronomy.initial_plot_entry(_tables, pid)
+	if not init.is_empty() and str(_all_region_nations.get(str(init["region_id"]), "")) != active_nation_id():
+		return _fail("CROSS_NATION_FORBIDDEN", "不能查看非激活国地块：%s" % pid)
+	return _fail("UNKNOWN_PLOT", "未知 plot：%s" % pid)
+
+
+func list_region_plots(region_id: Variant, today_abs_value: int = -1) -> Dictionary:
+	var rc: Dictionary = _check_region(region_id)
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(region_id)
+	var today: int = _today_abs_or_default(today_abs_value)
+	var arr: Array = []
+	var ids: Array = []
+	for p in _state["regions"][rid]["plots"]:
+		ids.append(str(p["id"]))
+	ids.sort()
+	for pid in ids:
+		arr.append(_enrich_plot_public(_plot_by_id(rid, str(pid)), today))
+	var out: Dictionary = _ok()
+	out["region_id"] = rid
+	out["plots"] = arr
+	return out
+
+
+func get_crop_calendar(crop_id: Variant, region_id: Variant) -> Dictionary:
+	if typeof(crop_id) != TYPE_STRING or str(crop_id) == "":
+		return _fail("UNKNOWN_CROP", "crop_id 必须为非空字符串")
+	var crop: Dictionary = _crop_or_error(str(crop_id))
+	if crop.is_empty():
+		return _fail("UNKNOWN_CROP", "未知作物：%s" % str(crop_id))
+	var rc: Dictionary = _check_region(region_id)
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(region_id)
+	var out: Dictionary = _ok()
+	out["crop_id"] = str(crop_id)
+	out["region_id"] = rid
+	out["suitability_bp"] = int(crop["suitability_by_region_bp"][rid])
+	out["calendar"] = crop.duplicate(true)
+	return out
+
+
+func get_region_seed_balance(region_id: Variant) -> Dictionary:
+	var rc: Dictionary = _check_region(region_id)
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(region_id)
+	var out: Dictionary = _ok()
+	out["region_id"] = rid
+	out["seed_store"] = (_state["regions"][rid]["seed_store"] as Dictionary).duplicate(true)
+	return out
+
+
+func get_region_byproducts(region_id: Variant) -> Dictionary:
+	var rc: Dictionary = _check_region(region_id)
+	if not bool(rc["ok"]):
+		return rc
+	var rid: String = str(region_id)
+	var out: Dictionary = _ok()
+	out["region_id"] = rid
+	out["byproducts"] = (_state["regions"][rid]["byproducts"] as Dictionary).duplicate(true)
+	return out
+
+
+func schema_version() -> int:
+	return _schema_version
+
+
+func _check_agronomy_fact(f: Dictionary, expected_id: int, rid: String, kind: String) -> String:
+	var pid: String = str(f.get("plot_id", ""))
+	if typeof(f.get("plot_id", null)) != TYPE_STRING or pid == "":
+		return "ledger[%d] %s plot_id 非法" % [expected_id, kind]
+	if not _plot_owners.has(pid):
+		return "ledger[%d] %s plot_id 不存在" % [expected_id, kind]
+	if str(_plot_owners[pid]["region_id"]) != rid:
+		return "ledger[%d] %s plot 与 region 不匹配" % [expected_id, kind]
+	var date: Dictionary = f["date"]
+	var fact_abs: int = Agronomy.abs_day(int(date["year"]), int(date["month"]), int(date["day"]))
+	if kind == "sow":
+		var keys: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "crop_id", "requested_area_mu", "sown_area_mu", "seed_rate_he_per_mu", "seed_used_he", "seed_shortfall_mu", "seed_shortfall_he", "seed_balance_before_he", "seed_balance_after_he", "strict_requested", "sown_abs_day", "expected_harvest_abs_day"]
+		if not _has_exact_keys(f, keys):
+			return "ledger[%d] sow 字段不符" % expected_id
+		if typeof(f["crop_id"]) != TYPE_STRING or typeof(f["strict_requested"]) != TYPE_BOOL:
+			return "ledger[%d] sow crop/strict 类型非法" % expected_id
+		var crop: Dictionary = _crop_or_error(str(f["crop_id"]))
+		if crop.is_empty():
+			return "ledger[%d] sow 未知作物" % expected_id
+		for k in ["requested_area_mu", "sown_area_mu", "seed_rate_he_per_mu", "seed_used_he", "seed_shortfall_mu", "seed_shortfall_he", "seed_balance_before_he", "seed_balance_after_he"]:
+			if not _is_int_in(f[k], 0, 9007199254740992):
+				return "ledger[%d] sow %s 非法" % [expected_id, k]
+		if int(f["requested_area_mu"]) < 1 or int(f["sown_area_mu"]) < 1 or int(f["sown_area_mu"]) > int(f["requested_area_mu"]):
+			return "ledger[%d] sow 面积关系非法" % expected_id
+		if int(f["seed_rate_he_per_mu"]) <= 0 or int(f["seed_rate_he_per_mu"]) != int(crop["seed_rate_he_per_mu"]):
+			return "ledger[%d] sow seed_rate 与作物表不符" % expected_id
+		if int(f["seed_used_he"]) != int(f["sown_area_mu"]) * int(f["seed_rate_he_per_mu"]):
+			return "ledger[%d] sow 用种不闭合" % expected_id
+		if int(f["seed_shortfall_mu"]) != int(f["requested_area_mu"]) - int(f["sown_area_mu"]) or int(f["seed_shortfall_he"]) != int(f["seed_shortfall_mu"]) * int(f["seed_rate_he_per_mu"]):
+			return "ledger[%d] sow 缺种面积不闭合" % expected_id
+		if int(f["seed_balance_after_he"]) != int(f["seed_balance_before_he"]) - int(f["seed_used_he"]) or int(f["seed_balance_after_he"]) < 0:
+			return "ledger[%d] sow 种子余额不闭合" % expected_id
+		if bool(f["strict_requested"]) and int(f["seed_shortfall_mu"]) != 0:
+			return "ledger[%d] sow strict 不得缺种" % expected_id
+		if not _is_int_in(f["sown_abs_day"], Agronomy.MIN_ABS_DAY, Agronomy.MAX_ABS_DAY) or not _is_int_in(f["expected_harvest_abs_day"], Agronomy.MIN_ABS_DAY, Agronomy.MAX_ABS_DAY):
+			return "ledger[%d] sow 绝对日越界" % expected_id
+		if int(f["sown_abs_day"]) != fact_abs or int(f["expected_harvest_abs_day"]) != int(f["sown_abs_day"]) + int(crop["grow_days"]):
+			return "ledger[%d] sow 日期与事实日期/生长期不符" % expected_id
+		if not Agronomy.is_planting_abs_allowed(crop, int(f["sown_abs_day"])):
+			return "ledger[%d] sow 不在播期" % expected_id
+	elif kind == "harvest":
+		var keys2: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "crop_id", "yield_basis", "timely", "sown_abs_day", "expected_harvest_abs_day", "harvest_abs_day", "sown_area_mu", "plot_area_mu", "output_kind", "same_crop_streak_before", "same_crop_streak_after", "output_breakdown", "fertility_breakdown"]
+		if not _has_exact_keys(f, keys2):
+			return "ledger[%d] harvest 字段不符" % expected_id
+		if typeof(f["crop_id"]) != TYPE_STRING or typeof(f["yield_basis"]) != TYPE_STRING or typeof(f["output_kind"]) != TYPE_STRING or typeof(f["timely"]) != TYPE_BOOL:
+			return "ledger[%d] harvest 基本字段类型非法" % expected_id
+		var crop2: Dictionary = _crop_or_error(str(f["crop_id"]))
+		if crop2.is_empty():
+			return "ledger[%d] harvest 未知作物" % expected_id
+		if str(f["yield_basis"]) != "W3-02_baseline" or str(f["output_kind"]) != str(crop2["output_kind"]):
+			return "ledger[%d] harvest 产出依据/类别非法" % expected_id
+		for k2 in ["sown_abs_day", "expected_harvest_abs_day", "harvest_abs_day"]:
+			if not _is_int_in(f[k2], Agronomy.MIN_ABS_DAY, Agronomy.MAX_ABS_DAY):
+				return "ledger[%d] harvest %s 越界" % [expected_id, k2]
+		if not _is_int_in(f["plot_area_mu"], 1, MAX_FACT_VALUE) or not _is_int_in(f["sown_area_mu"], 1, MAX_FACT_VALUE):
+			return "ledger[%d] harvest 面积非法" % expected_id
+		if int(f["sown_area_mu"]) > int(f["plot_area_mu"]):
+			return "ledger[%d] harvest 播种面积超过地块面积" % expected_id
+		if int(f["expected_harvest_abs_day"]) != int(f["sown_abs_day"]) + int(crop2["grow_days"]):
+			return "ledger[%d] harvest 成熟日不吻合" % expected_id
+		if int(f["harvest_abs_day"]) < int(f["expected_harvest_abs_day"]) or int(f["harvest_abs_day"]) != fact_abs:
+			return "ledger[%d] harvest 收获日非法" % expected_id
+		if bool(f["timely"]) != Agronomy.is_timely(crop2, int(f["expected_harvest_abs_day"]), int(f["harvest_abs_day"])):
+			return "ledger[%d] harvest timely 与日历不符" % expected_id
+		if not _is_int_in(f["same_crop_streak_before"], 0, MAX_FACT_VALUE) or not _is_int_in(f["same_crop_streak_after"], 1, MAX_FACT_VALUE):
+			return "ledger[%d] harvest streak 非法" % expected_id
+		if int(f["same_crop_streak_after"]) != 1 and int(f["same_crop_streak_after"]) != int(f["same_crop_streak_before"]) + 1:
+			return "ledger[%d] harvest streak 不闭合" % expected_id
+		if typeof(f["output_breakdown"]) != TYPE_DICTIONARY or typeof(f["fertility_breakdown"]) != TYPE_DICTIONARY:
+			return "ledger[%d] harvest 明细必须为字典" % expected_id
+		var ob: Dictionary = f["output_breakdown"]
+		var ob_keys: Array = ["base_output_per_mu", "suitability_bp", "fertility_factor_bp", "potential_output_per_mu", "output_units", "fodder_units"]
+		if not _has_exact_keys(ob, ob_keys):
+			return "ledger[%d] harvest output_breakdown 字段不符" % expected_id
+		for ok in ob_keys:
+			if not _is_int_in(ob[ok], 0, MAX_LABOR_DAYS):
+				return "ledger[%d] harvest output_breakdown.%s 非法" % [expected_id, ok]
+		if int(ob["potential_output_per_mu"]) * int(f["sown_area_mu"]) != int(ob["output_units"]):
+			return "ledger[%d] harvest 产出不闭合" % expected_id
+		if int(ob["suitability_bp"]) != int(crop2["suitability_by_region_bp"][rid]):
+			return "ledger[%d] harvest 适宜度与地区表不符" % expected_id
+		if int(ob["base_output_per_mu"]) != (int(crop2["base_fiber_units_per_mu"]) if str(crop2["output_kind"]) == "fiber" else int(crop2["base_grain_he_per_mu"])):
+			return "ledger[%d] harvest 基础产出与作物表不符" % expected_id
+		var fb: Dictionary = f["fertility_breakdown"]
+		var fb_keys: Array = ["before", "soil_cost_points", "cont_penalty_points", "legume_gain_points", "raw_after", "clamp_adjustment_points", "after"]
+		if not _has_exact_keys(fb, fb_keys):
+			return "ledger[%d] harvest fertility_breakdown 字段不符" % expected_id
+		if not _is_int_in(fb["before"], 0, 100) or not _is_int_in(fb["after"], 0, 100):
+			return "ledger[%d] harvest 地力前后越界" % expected_id
+		for fk in ["soil_cost_points", "cont_penalty_points", "legume_gain_points"]:
+			if not _is_int_in(fb[fk], 0, 9007199254740992):
+				return "ledger[%d] harvest fertility_breakdown.%s 非法" % [expected_id, fk]
+		if not _is_int_in(fb["raw_after"], -9007199254740992, 9007199254740992) or not _is_int_in(fb["clamp_adjustment_points"], -9007199254740992, 9007199254740992):
+			return "ledger[%d] harvest raw_after/clamp 非法" % expected_id
+		var raw2: int = int(fb["before"]) - int(fb["soil_cost_points"]) - int(fb["cont_penalty_points"]) + int(fb["legume_gain_points"])
+		if raw2 != int(fb["raw_after"]) or int(fb["after"]) != clampi(raw2, 0, 100) or int(fb["clamp_adjustment_points"]) != int(fb["after"]) - raw2:
+			return "ledger[%d] harvest 地力账不闭合" % expected_id
+	elif kind == "fallow_start":
+		var keys3: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "fertility_at_start", "same_crop_streak_at_start"]
+		if not _has_exact_keys(f, keys3):
+			return "ledger[%d] fallow_start 字段不符" % expected_id
+		if not _is_int_in(f["fertility_at_start"], 0, 100) or not _is_int_in(f["same_crop_streak_at_start"], 0, MAX_FACT_VALUE):
+			return "ledger[%d] fallow_start 数值非法" % expected_id
+		if int(date["day"]) != int(Agronomy.date_of_abs(fact_abs)["day"]):
+			return "ledger[%d] fallow_start 日期非法" % expected_id
+	elif kind == "fallow_recovery":
+		var keys4: Array = ["fact_id", "kind", "date", "region_id", "plot_id", "fertility_before", "recovery_points", "fertility_after", "same_crop_streak_before", "same_crop_streak_after"]
+		if not _has_exact_keys(f, keys4):
+			return "ledger[%d] fallow_recovery 字段不符" % expected_id
+		if int(date["day"]) != 30:
+			return "ledger[%d] fallow_recovery 必须在月末 30 日" % expected_id
+		if not _is_int_in(f["fertility_before"], 0, 100) or not _is_int_in(f["fertility_after"], 0, 100) or not _is_int_in(f["recovery_points"], 0, 100) or not _is_int_in(f["same_crop_streak_before"], 0, MAX_FACT_VALUE) or not _is_int_in(f["same_crop_streak_after"], 0, MAX_FACT_VALUE):
+			return "ledger[%d] fallow_recovery 数值非法" % expected_id
+		if int(f["same_crop_streak_after"]) != 0 or int(f["fertility_after"]) != int(f["fertility_before"]) + int(f["recovery_points"]):
+			return "ledger[%d] fallow_recovery 数值不闭合" % expected_id
+	return ""
+
+
+func _validate_state_v2(state: Variant) -> String:
+	if typeof(state) != TYPE_DICTIONARY:
+		return "state 必须为字典"
+	var st: Dictionary = state as Dictionary
+	if not _has_exact_keys(st, ["active_nation_id", "regions"]) or typeof(st["active_nation_id"]) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(st["active_nation_id"])):
+		return "state.active_nation_id/regions 非法"
+	if str(st["active_nation_id"]) != active_nation_id():
+		return "state.active_nation_id 与 core 初始化不一致"
+	if typeof(st["regions"]) != TYPE_DICTIONARY:
+		return "state.regions 必须为字典"
+	var regs: Dictionary = st["regions"]
+	var expect_rids: Array = _nation_region_ids(active_nation_id())
+	if not _has_exact_keys(regs, expect_rids):
+		return "state.regions 必须且只能包含激活国 2 个地区"
+	# 先造旧 7 键视图，原样复用 W3-01 整套相对/一致性校验（人口、劳力、历史）。
+	var old_state: Dictionary = {"active_nation_id": active_nation_id(), "regions": {}}
+	for rid in expect_rids:
+		var reg0: Variant = regs[rid]
+		if typeof(reg0) != TYPE_DICTIONARY:
+			return "state.regions.%s 必须为字典" % rid
+		var r0: Dictionary = reg0 as Dictionary
+		if not _has_exact_keys(r0, ["id", "name", "nation_id", "cohorts", "labor_month", "labor_archive", "labor_raw_basis", "plots", "seed_store", "byproducts"]):
+			return "state.regions.%s 字段不符（v2 应为 10 键）" % rid
+		var old_reg: Dictionary = r0.duplicate(true)
+		old_reg.erase("plots")
+		old_reg.erase("seed_store")
+		old_reg.erase("byproducts")
+		old_state["regions"][rid] = old_reg
+	var old_err: String = _validate_state(old_state)
+	if old_err != "":
+		return old_err
+	# 新字段：每地区 3 块地、6 作物种子、1 副产品账户。
+	var seed_keys: Array = []
+	for crop in _tables["crops"]["crops"]:
+		seed_keys.append(str(crop["id"]))
+	var seen_plots: Dictionary = {}
+	for rid in expect_rids:
+		var r: Dictionary = regs[rid]
+		var lands: Dictionary = Agronomy.initial_region_entry(_tables, rid)
+		if lands.is_empty():
+			return "初始地块表缺少地区 %s" % rid
+		if typeof(r["plots"]) != TYPE_ARRAY:
+			return "state.regions.%s.plots 必须为数组" % rid
+		var plots: Array = r["plots"]
+		if plots.size() != (lands["plots"] as Array).size():
+			return "state.regions.%s.plots 数量与静态表不符" % rid
+		var seen_ids: Array = []
+		var cultivable_count: int = 0
+		for pv in plots:
+			if typeof(pv) != TYPE_DICTIONARY:
+				return "state.regions.%s.plots 元素必须为字典" % rid
+			var p: Dictionary = pv as Dictionary
+			if not _has_exact_keys(p, EconomyLoader.PLOT_KEYS):
+				return "state.regions.%s.plots 字段不符（应为 14 键）" % rid
+			if typeof(p["id"]) != TYPE_STRING or typeof(p["kind"]) != TYPE_STRING or typeof(p["status"]) != TYPE_STRING or typeof(p["crop_id"]) != TYPE_STRING or typeof(p["last_crop_id"]) != TYPE_STRING or typeof(p["cultivable"]) != TYPE_BOOL:
+				return "state.regions.%s.plots 基本字段类型非法" % rid
+			var pid: String = str(p["id"])
+			if seen_plots.has(pid):
+				return "state 中 plot_id 重复：%s" % pid
+			seen_plots[pid] = true
+			seen_ids.append(pid)
+			var static_p: Dictionary = Agronomy.initial_plot_entry(_tables, pid)
+			if static_p.is_empty():
+				return "state 中存在未知 plot：%s" % pid
+			if str(static_p["region_id"]) != rid or str(static_p["kind"]) != str(p["kind"]) or bool(static_p["cultivable"]) != bool(p["cultivable"]):
+				return "plot %s 静态身份/地类/可耕性被篡改" % pid
+			if not ValueUtils.is_integral(p["area_mu"]) or int(p["area_mu"]) != int(static_p["area_mu"]):
+				return "plot %s 静态面积被篡改" % pid
+			var perr: String = _validate_plot_public_shape(p, rid)
+			if perr != "":
+				return "plot %s %s" % [pid, perr]
+			if bool(p["cultivable"]):
+				cultivable_count += 1
+			else:
+				if str(p["status"]) != "idle" or str(p["crop_id"]) != "" or int(p["sown_abs_day"]) != -1 or int(p["expected_harvest_abs_day"]) != -1 or int(p["sown_area_mu"]) != 0 or int(p["fallow_since_abs_day"]) != -1 or str(p["last_crop_id"]) != "" or int(p["same_crop_streak"]) != 0 or int(p["fertility"]) != 0:
+					return "非耕地 %s 不得带历史/在种/休耕/肥力" % pid
+		if cultivable_count != 2:
+			return "state.regions.%s 可耕地必须恰 2 块" % rid
+		seen_ids.sort()
+		var actual_ids: Array = []
+		for p in plots:
+			actual_ids.append(str(p["id"]))
+		if actual_ids != seen_ids:
+			return "state.regions.%s.plots 必须按 plot_id 升序" % rid
+		if typeof(r["seed_store"]) != TYPE_DICTIONARY or not _has_exact_keys(r["seed_store"], seed_keys):
+			return "state.regions.%s.seed_store 必须恰含六作物种子" % rid
+		for cid in seed_keys:
+			if not _is_int_in(r["seed_store"][cid], 0, MAX_FACT_VALUE):
+				return "state.regions.%s.seed_store.%s 非法" % [rid, cid]
+		if typeof(r["byproducts"]) != TYPE_DICTIONARY or not _has_exact_keys(r["byproducts"], ["fiber_units"]):
+			return "state.regions.%s.byproducts 字段不符" % rid
+		if not _is_int_in(r["byproducts"]["fiber_units"], 0, MAX_FACT_VALUE):
+			return "state.regions.%s.byproducts.fiber_units 非法" % rid
+	return ""
+
+
+## 单块地 14 键类型/范围/三状态形状（不含历史闭环；历史回放另行核验）。
+func _validate_plot_public_shape(p: Dictionary, rid: String) -> String:
+	var is_cult: bool = bool(p["cultivable"])
+	var area: int = int(p["area_mu"])
+	if not _is_int_in(p["area_mu"], 1, MAX_FACT_VALUE):
+		return "area_mu 非法"
+	if not _is_int_in(p["fertility"], 0, 100):
+		return "fertility 越界"
+	for k in ["sown_abs_day", "expected_harvest_abs_day", "sown_area_mu", "same_crop_streak", "fallow_since_abs_day"]:
+		if not ValueUtils.is_integral(p[k]):
+			return "%s 必须为整数" % k
+	for k2 in ["sown_abs_day", "expected_harvest_abs_day", "fallow_since_abs_day"]:
+		if int(p[k2]) != -1 and not _is_int_in(p[k2], Agronomy.MIN_ABS_DAY, Agronomy.MAX_ABS_DAY):
+			return "%s 绝对日越界" % k2
+	if not _is_int_in(p["sown_area_mu"], 0, MAX_FACT_VALUE) or not _is_int_in(p["same_crop_streak"], 0, MAX_FACT_VALUE):
+		return "sown_area_mu/same_crop_streak 越界"
+	var status: String = str(p["status"])
+	if not ["idle", "fallow", "growing"].has(status):
+		return "status 非法"
+	var cid: String = str(p["crop_id"])
+	var last_crop: String = str(p["last_crop_id"])
+	if last_crop != "" and _crop_or_error(last_crop).is_empty():
+		return "last_crop_id 未知作物"
+	if last_crop == "" and int(p["same_crop_streak"]) != 0:
+		return "空 last_crop 必须 streak=0"
+	if not is_cult:
+		if str(p["kind"]) != "pasture" and str(p["kind"]) != "marsh" and str(p["kind"]) != "woodland" and str(p["kind"]) != "hillside":
+			return "非耕地 kind 非法"
+		return ""
+	if status == "idle" or status == "fallow":
+		if cid != "" or int(p["sown_abs_day"]) != -1 or int(p["expected_harvest_abs_day"]) != -1 or int(p["sown_area_mu"]) != 0:
+			return "%s 不得带在生作物字段" % status
+		if status == "idle" and int(p["fallow_since_abs_day"]) != -1:
+			return "idle 的 fallow_since_abs_day 必须为 -1"
+		if status == "fallow" and int(p["fallow_since_abs_day"]) == -1:
+			return "fallow 必须带休耕起始绝对日"
+	elif status == "growing":
+		var crop: Dictionary = _crop_or_error(cid)
+		if crop.is_empty():
+			return "growing 未知作物"
+		if not (crop["kind_allowed"] as Array).has(str(p["kind"])):
+			return "growing 作物与地类不匹配"
+		if int(crop["suitability_by_region_bp"][rid]) <= 0:
+			return "growing 作物在该地区不适宜"
+		if int(p["sown_area_mu"]) < 1 or int(p["sown_area_mu"]) > area:
+			return "growing sown_area_mu 越界"
+		if int(p["fallow_since_abs_day"]) != -1:
+			return "growing 的 fallow_since_abs_day 必须为 -1"
+		if int(p["sown_abs_day"]) == -1 or int(p["expected_harvest_abs_day"]) == -1:
+			return "growing 缺少播期/成熟期绝对日"
+		if int(p["expected_harvest_abs_day"]) != int(p["sown_abs_day"]) + int(crop["grow_days"]):
+			return "growing expected 与 grow_days 不符"
+		if not Agronomy.is_planting_abs_allowed(crop, int(p["sown_abs_day"])):
+			return "growing 播种日不在播期窗"
+	return ""
+
+
+func _validate_v2_idempotency_keys(expected_year: int, expected_month: int) -> String:
+	var current_idx: int = expected_year * 12 + (expected_month - 1)
+	var first_idx: int = -770 * 12
+	if current_idx < first_idx:
+		return "当前年月早于 v2 初始年月"
+	var seen_fallow: Dictionary = {}
+	var seen_year_end: Dictionary = {}
+	for k in _idempotency_keys.keys():
+		if typeof(k) != TYPE_STRING or str(k) == "":
+			return "idempotency_keys 键非法"
+		var ks: String = str(k)
+		var parts: PackedStringArray = ks.split("|")
+		var nation: String = ""
+		var y_str: String = ""
+		var m_str: String = ""
+		if parts.size() == 5 and parts[0] == "year_end_population" and parts[2] == "all_regions":
+			nation = parts[1]
+			y_str = parts[3]
+			m_str = parts[4]
+		elif parts.size() == 4 and parts[0] == "fallow_recovery":
+			nation = parts[1]
+			y_str = parts[2]
+			m_str = parts[3]
+		else:
+			return "idempotency_keys 含未知格式键：%s" % ks
+		if not EconomyLoader.NATION_IDS.has(nation) or nation != active_nation_id():
+			return "idempotency_keys 国家非法：%s" % ks
+		if not y_str.is_valid_int() or not m_str.is_valid_int():
+			return "idempotency_keys 年月非整数：%s" % ks
+		var y: int = int(y_str)
+		var m: int = int(m_str)
+		if not _is_int_in(y, -100000, 100000) or not _is_int_in(m, 1, 12):
+			return "idempotency_keys 年月越界：%s" % ks
+		var canonical_key: String = ("fallow_recovery|%s|%d|%d" % [nation, y, m]) if parts[0] == "fallow_recovery" else ("year_end_population|%s|all_regions|%d|%d" % [nation, y, m])
+		if ks != canonical_key:
+			return "idempotency_keys 含非规范键：%s（应为 %s）" % [ks, canonical_key]
+		var idx: int = y * 12 + (m - 1)
+		# TickEngine 在推进时钟之前运行当日阶段：某月 30 日的结算，只有进入次月 1 日后才出现在持久状态。
+		# 因此当前月及其以后、或早于 v2 初始年月的幂等键都不可能是合法会话状态。
+		if idx >= current_idx:
+			return "idempotency_keys 含尚未结算的当月/未来账期：%s" % ks
+		if idx < first_idx:
+			return "idempotency_keys 早于 v2 初始年月：%s" % ks
+		if parts[0] == "fallow_recovery":
+			seen_fallow[idx] = true
+		else:
+			if m != 12:
+				return "year_end_population 幂等键月份必须为 12：%s" % ks
+			seen_year_end[y] = true
+	# 每个月末结算都应持有一个持久幂等键，即使当月没有任何地块写出恢复事实。
+	for idx2 in range(first_idx, current_idx):
+		if not seen_fallow.has(idx2):
+			var fy: int = Agronomy.floor_div(idx2, 12)
+			var fm: int = idx2 - fy * 12 + 1
+			return "idempotency_keys 缺少已结算月份 fallow_recovery|%s|%d|%d" % [active_nation_id(), fy, fm]
+	# 每个已经过去的年都应有岁末人口幂等键（W3-01 既有账本事实；v2 严格恢复一并核验）。
+	for cy in range(-770, expected_year):
+		if not seen_year_end.has(cy):
+			return "idempotency_keys 缺少已结算年度 year_end_population|%s|all_regions|%d|12" % [active_nation_id(), cy]
+	return ""
+
+
+## 从冻结初始地块出发按 ledger 顺序重放全部农艺事实；最终 plots/seed_store/byproducts 必须逐值等于快照。
+func _validate_agronomy_replay(expected_year: int, expected_month: int, expected_day: int) -> String:
+	var today_abs: int = Agronomy.abs_day(expected_year, expected_month, expected_day)
+	var today_ord: int = expected_year * 360 + (expected_month - 1) * 30 + (expected_day - 1)
+	var active: Array = _ordered_region_ids()
+	var sim_plots: Dictionary = {}
+	var sim_seed: Dictionary = {}
+	var sim_by: Dictionary = {}
+	for rid in active:
+		var lands: Dictionary = Agronomy.initial_region_entry(_tables, rid)
+		var arr: Array = []
+		for ip in lands["plots"]:
+			arr.append((ip as Dictionary).duplicate(true))
+		sim_plots[rid] = arr
+		sim_seed[rid] = (lands["seed_store"] as Dictionary).duplicate(true)
+		sim_by[rid] = (lands["byproducts"] as Dictionary).duplicate(true)
+	var bands: Array = _tables["soil_params"]["fallow_recovery_bands"]
+	for f in _ledger:
+		var kind: String = str(f["kind"])
+		var dd: Dictionary = f["date"]
+		var fd_ord: int = int(dd["year"]) * 360 + (int(dd["month"]) - 1) * 30 + (int(dd["day"]) - 1)
+		if fd_ord > today_ord:
+			return "ledger[%d] 事实日期晚于当前会话日期" % int(f["fact_id"])
+		if not ["sow", "harvest", "fallow_start", "fallow_recovery"].has(kind):
+			continue
+		var rid: String = str(f["region_id"])
+		var pid: String = str(f["plot_id"])
+		var fact_abs: int = Agronomy.abs_day(int(dd["year"]), int(dd["month"]), int(dd["day"]))
+		var plot: Dictionary = {}
+		for p in sim_plots[rid]:
+			if str(p["id"]) == pid:
+				plot = p
+				break
+		if plot.is_empty():
+			return "ledger[%d] 重放找不到地块 %s" % [int(f["fact_id"]), pid]
+		if kind == "sow":
+			if not bool(plot["cultivable"]) or (str(plot["status"]) != "idle" and str(plot["status"]) != "fallow"):
+				return "ledger[%d] sow 重放时地块不可播" % int(f["fact_id"])
+			var crop: Dictionary = _crop_or_error(str(f["crop_id"]))
+			if crop.is_empty() or not (crop["kind_allowed"] as Array).has(str(plot["kind"])) or int(crop["suitability_by_region_bp"][rid]) <= 0 or not Agronomy.is_planting_abs_allowed(crop, fact_abs):
+				return "ledger[%d] sow 重放时作物/地类/日历不合法" % int(f["fact_id"])
+			var requested: int = int(f["requested_area_mu"])
+			if requested < 1 or requested > int(plot["area_mu"]):
+				return "ledger[%d] sow 重放面积越界" % int(f["fact_id"])
+			var rate: int = int(crop["seed_rate_he_per_mu"])
+			var balance: int = int(sim_seed[rid][str(f["crop_id"])])
+			var strict: bool = bool(f["strict_requested"])
+			var expected_sown: int = 0
+			if strict:
+				if balance < requested * rate:
+					return "ledger[%d] sow strict 在重放时种子不足" % int(f["fact_id"])
+				expected_sown = requested
+			else:
+				expected_sown = mini(requested, Agronomy.floor_div(balance, rate))
+				if expected_sown < 1:
+					return "ledger[%d] sow 重放时无可负担面积" % int(f["fact_id"])
+			if int(f["sown_area_mu"]) != expected_sown or int(f["seed_used_he"]) != expected_sown * rate or int(f["seed_shortfall_mu"]) != requested - expected_sown or int(f["seed_shortfall_he"]) != (requested - expected_sown) * rate:
+				return "ledger[%d] sow 重放面积/用种/缺种与事实不符" % int(f["fact_id"])
+			if int(f["seed_balance_before_he"]) != balance or int(f["seed_balance_after_he"]) != balance - expected_sown * rate:
+				return "ledger[%d] sow 重放种子余额与事实不符" % int(f["fact_id"])
+			if int(f["sown_abs_day"]) != fact_abs or int(f["expected_harvest_abs_day"]) != fact_abs + int(crop["grow_days"]):
+				return "ledger[%d] sow 重放日期与事实不符" % int(f["fact_id"])
+			sim_seed[rid][str(f["crop_id"])] = balance - expected_sown * rate
+			plot["status"] = "growing"
+			plot["crop_id"] = str(f["crop_id"])
+			plot["sown_abs_day"] = fact_abs
+			plot["expected_harvest_abs_day"] = fact_abs + int(crop["grow_days"])
+			plot["sown_area_mu"] = expected_sown
+			plot["fallow_since_abs_day"] = -1
+		elif kind == "harvest":
+			if str(plot["status"]) != "growing" or str(plot["crop_id"]) != str(f["crop_id"]):
+				return "ledger[%d] harvest 重放时地块不在种该作物" % int(f["fact_id"])
+			var crop2: Dictionary = _crop_or_error(str(f["crop_id"]))
+			var expected2: int = int(plot["expected_harvest_abs_day"])
+			if fact_abs < expected2 or fact_abs != int(f["harvest_abs_day"]):
+				return "ledger[%d] harvest 重放时未熟或收获日不符" % int(f["fact_id"])
+			if int(f["sown_abs_day"]) != int(plot["sown_abs_day"]) or expected2 != int(f["expected_harvest_abs_day"]) or int(f["sown_area_mu"]) != int(plot["sown_area_mu"]) or int(f["plot_area_mu"]) != int(plot["area_mu"]):
+				return "ledger[%d] harvest 重放田间信息与事实不符" % int(f["fact_id"])
+			var before: int = int(plot["fertility"])
+			var soil_bp: int = int(_tables["soil_params"]["fertility_factor_bp_by_fertility"][before])
+			var suit_bp: int = int(crop2["suitability_by_region_bp"][rid])
+			var out_bd: Dictionary = Agronomy.output_breakdown(crop2, suit_bp, soil_bp, int(plot["sown_area_mu"]))
+			var fb: Dictionary = Agronomy.fertility_breakdown(before, int(plot["area_mu"]), int(plot["sown_area_mu"]), crop2, str(plot["last_crop_id"]), int(plot["same_crop_streak"]))
+			var new_streak: int = Agronomy.next_streak(str(plot["last_crop_id"]), int(plot["same_crop_streak"]), str(f["crop_id"]))
+			if bool(f["timely"]) != Agronomy.is_timely(crop2, expected2, fact_abs):
+				return "ledger[%d] harvest 重放 timely 不符" % int(f["fact_id"])
+			if int(f["same_crop_streak_before"]) != int(plot["same_crop_streak"]) or int(f["same_crop_streak_after"]) != new_streak:
+				return "ledger[%d] harvest 重放 streak 不符" % int(f["fact_id"])
+			if EconomyLoader.canonical_text(out_bd) != EconomyLoader.canonical_text(f["output_breakdown"]):
+				return "ledger[%d] harvest 重放产出明细与事实不符" % int(f["fact_id"])
+			if EconomyLoader.canonical_text(fb) != EconomyLoader.canonical_text(f["fertility_breakdown"]):
+				return "ledger[%d] harvest 重放地力明细与事实不符" % int(f["fact_id"])
+			if str(crop2["output_kind"]) == "fiber":
+				var next_fiber: int = int(sim_by[rid]["fiber_units"]) + int(out_bd["output_units"])
+				if next_fiber > MAX_FACT_VALUE:
+					return "ledger[%d] harvest 重放纤维累计超上限" % int(f["fact_id"])
+				sim_by[rid]["fiber_units"] = next_fiber
+			plot["status"] = "idle"
+			plot["crop_id"] = ""
+			plot["sown_abs_day"] = -1
+			plot["expected_harvest_abs_day"] = -1
+			plot["sown_area_mu"] = 0
+			plot["fallow_since_abs_day"] = -1
+			plot["last_crop_id"] = str(f["crop_id"])
+			plot["same_crop_streak"] = new_streak
+			plot["fertility"] = int(fb["after"])
+		elif kind == "fallow_start":
+			if not bool(plot["cultivable"]) or str(plot["status"]) != "idle":
+				return "ledger[%d] fallow_start 重放时地块非空闲可耕地" % int(f["fact_id"])
+			if int(f["fertility_at_start"]) != int(plot["fertility"]) or int(f["same_crop_streak_at_start"]) != int(plot["same_crop_streak"]):
+				return "ledger[%d] fallow_start 重放地力/连作与事实不符" % int(f["fact_id"])
+			plot["status"] = "fallow"
+			plot["fallow_since_abs_day"] = fact_abs
+		elif kind == "fallow_recovery":
+			var month_first: int = Agronomy.abs_day(int(dd["year"]), int(dd["month"]), 1)
+			if str(plot["status"]) != "fallow" or int(plot["fallow_since_abs_day"]) > month_first:
+				return "ledger[%d] fallow_recovery 重放时未满足整月休耕" % int(f["fact_id"])
+			var b: int = int(plot["fertility"])
+			var pts: int = Agronomy.recovery_points(b, bands)
+			var st0: int = int(plot["same_crop_streak"])
+			if pts < 0 or (pts == 0 and st0 == 0):
+				return "ledger[%d] fallow_recovery 不应写事实或带宽非法" % int(f["fact_id"])
+			var af: int = mini(100, b + pts)
+			if int(f["fertility_before"]) != b or int(f["recovery_points"]) != af - b or int(f["fertility_after"]) != af or int(f["same_crop_streak_before"]) != st0 or int(f["same_crop_streak_after"]) != 0:
+				return "ledger[%d] fallow_recovery 重放数值与事实不符" % int(f["fact_id"])
+			plot["fertility"] = af
+			plot["same_crop_streak"] = 0
+	for rid2 in active:
+		var cur_plots: Array = _state["regions"][rid2]["plots"]
+		var sim_plots_arr: Array = sim_plots[rid2]
+		if cur_plots.size() != sim_plots_arr.size():
+			return "state.regions.%s.plots 与农艺账本重放结果数量不符" % rid2
+		for i in range(cur_plots.size()):
+			if EconomyLoader.canonical_text(cur_plots[i]) != EconomyLoader.canonical_text(sim_plots_arr[i]):
+				return "state.regions.%s.plots[%s] 与农艺账本重放结果不符" % [rid2, str((sim_plots_arr[i] as Dictionary)["id"])]
+		if EconomyLoader.canonical_text(_state["regions"][rid2]["seed_store"]) != EconomyLoader.canonical_text(sim_seed[rid2]):
+			return "state.regions.%s.seed_store 与播种事实重放不符" % rid2
+		if EconomyLoader.canonical_text(_state["regions"][rid2]["byproducts"]) != EconomyLoader.canonical_text(sim_by[rid2]):
+			return "state.regions.%s.byproducts 与麻收获事实重放不符" % rid2
+	for f2 in _ledger:
+		if str(f2["kind"]) == "fallow_recovery":
+			var d2: Dictionary = f2["date"]
+			var k2: String = "fallow_recovery|%s|%d|%d" % [active_nation_id(), int(d2["year"]), int(d2["month"])]
+			if not _idempotency_keys.has(k2):
+				return "农艺账本含 fallow_recovery 事实但缺少持久幂等键：%s" % k2
+	return _validate_fallow_recovery_schedule(expected_year, expected_month, expected_day)
+
+
+## 月末休耕恢复的独立应然重算：每个已闭账月份按当月最后状态计算应恢复集合，
+## 再与账本中该月 fallow_recovery 事实逐条核对。用来识别“删掉事实并回退地力但保留幂等键”、
+## “同月同地块重复恢复”以及缺失/多余恢复；快照校验不能只靠“账本里的恢复事实自身数值闭合”。
+func _validate_fallow_recovery_schedule(expected_year: int, expected_month: int, expected_day: int) -> String:
+	var today_ord: int = expected_year * 360 + (expected_month - 1) * 30 + (expected_day - 1)
+	var first_ord: int = -770 * 360
+	var active: Array = _ordered_region_ids()
+	var sim_plots: Dictionary = {}
+	for rid in active:
+		var lands: Dictionary = Agronomy.initial_region_entry(_tables, rid)
+		var arr: Array = []
+		for ip in lands["plots"]:
+			arr.append((ip as Dictionary).duplicate(true))
+		arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
+		sim_plots[rid] = arr
+	var bands: Array = _tables["soil_params"]["fallow_recovery_bands"]
+	var first_idx: int = -770 * 12
+	var current_idx: int = expected_year * 12 + (expected_month - 1)
+	var cursor: int = 0
+	var prev_ord: int = -9223372036854775807
+	for m_idx in range(first_idx, current_idx + 1):
+		var my: int = Agronomy.floor_div(m_idx, 12)
+		var mm: int = m_idx - my * 12 + 1
+		var month_first_abs: int = Agronomy.abs_day(my, mm, 1)
+		var bound_ord: int = today_ord if m_idx == current_idx else (my * 360 + (mm - 1) * 30 + 29)
+		var actual_recoveries: Array = []
+		var recovery_started: bool = false
+		while cursor < _ledger.size():
+			var f: Dictionary = _ledger[cursor]
+			var dd: Dictionary = f["date"]
+			var fd_ord: int = int(dd["year"]) * 360 + (int(dd["month"]) - 1) * 30 + (int(dd["day"]) - 1)
+			if fd_ord > bound_ord:
+				break
+			if fd_ord < first_ord:
+				return "农艺重算：ledger[%d] 日期早于 v2 初始日" % int(f["fact_id"])
+			if fd_ord < prev_ord:
+				return "农艺重算：ledger[%d] 事实日期倒序" % int(f["fact_id"])
+			if fd_ord > today_ord:
+				return "农艺重算：ledger[%d] 事实日期晚于当前会话日期" % int(f["fact_id"])
+			prev_ord = fd_ord
+			var kind: String = str(f["kind"])
+			if not ["sow", "harvest", "fallow_start", "fallow_recovery"].has(kind):
+				cursor += 1
+				continue
+			if kind == "fallow_recovery":
+				if m_idx >= current_idx:
+					return "农艺重算：ledger[%d] 当前账期尚未闭账，不应已有 fallow_recovery 事实" % int(f["fact_id"])
+				if int(dd["year"]) != my or int(dd["month"]) != mm or int(dd["day"]) != 30:
+					return "农艺重算：ledger[%d] fallow_recovery 必须记在账期月末 day=30" % int(f["fact_id"])
+				actual_recoveries.append(f)
+				recovery_started = true
+				cursor += 1
+				continue
+			if recovery_started:
+				return "农艺重算：ledger[%d] 月末恢复后同账期不得再接农艺操作" % int(f["fact_id"])
+			var rid: String = str(f["region_id"])
+			var pid: String = str(f["plot_id"])
+			var fact_abs: int = Agronomy.abs_day(int(dd["year"]), int(dd["month"]), int(dd["day"]))
+			var plot: Dictionary = {}
+			for p in sim_plots[rid]:
+				if str(p["id"]) == pid:
+					plot = p
+					break
+			if plot.is_empty():
+				return "农艺重算：ledger[%d] 找不到地块 %s" % [int(f["fact_id"]), pid]
+			if kind == "sow":
+				plot["status"] = "growing"
+				plot["crop_id"] = str(f["crop_id"])
+				plot["sown_abs_day"] = int(f["sown_abs_day"])
+				plot["expected_harvest_abs_day"] = int(f["expected_harvest_abs_day"])
+				plot["sown_area_mu"] = int(f["sown_area_mu"])
+				plot["fallow_since_abs_day"] = -1
+			elif kind == "harvest":
+				var crop: Dictionary = _crop_or_error(str(f["crop_id"]))
+				if crop.is_empty():
+					return "农艺重算：ledger[%d] 收获未知作物" % int(f["fact_id"])
+				var fb: Dictionary = Agronomy.fertility_breakdown(int(plot["fertility"]), int(plot["area_mu"]), int(plot["sown_area_mu"]), crop, str(plot["last_crop_id"]), int(plot["same_crop_streak"]))
+				var ns4: int = Agronomy.next_streak(str(plot["last_crop_id"]), int(plot["same_crop_streak"]), str(f["crop_id"]))
+				plot["status"] = "idle"
+				plot["crop_id"] = ""
+				plot["sown_abs_day"] = -1
+				plot["expected_harvest_abs_day"] = -1
+				plot["sown_area_mu"] = 0
+				plot["fallow_since_abs_day"] = -1
+				plot["last_crop_id"] = str(f["crop_id"])
+				plot["same_crop_streak"] = ns4
+				plot["fertility"] = int(fb["after"])
+			elif kind == "fallow_start":
+				plot["status"] = "fallow"
+				plot["fallow_since_abs_day"] = fact_abs
+			cursor += 1
+		if m_idx == current_idx:
+			continue
+		var expected: Array = []
+		for rid3 in active:
+			for p3 in sim_plots[rid3]:
+				if str(p3["status"]) != "fallow" or int(p3["fallow_since_abs_day"]) > month_first_abs:
+					continue
+				var b3: int = int(p3["fertility"])
+				var pts3: int = Agronomy.recovery_points(b3, bands)
+				if pts3 < 0:
+					return "农艺重算：账期 %d-%02d 地块 %s 休耕地力带宽非法" % [my, mm, str(p3["id"])]
+				var a3: int = mini(100, b3 + pts3)
+				var st3: int = int(p3["same_crop_streak"])
+				if pts3 == 0 and st3 == 0:
+					continue
+				expected.append({"region_id": rid3, "plot_id": str(p3["id"]), "fertility_before": b3, "recovery_points": a3 - b3, "fertility_after": a3, "same_crop_streak_before": st3, "same_crop_streak_after": 0})
+		var seen: Dictionary = {}
+		for rf in actual_recoveries:
+			var rk: String = str(rf["region_id"]) + "|" + str(rf["plot_id"])
+			if seen.has(rk):
+				return "农艺重算：账期 %d-%02d 同月同地块重复 fallow_recovery：%s" % [my, mm, rk]
+			seen[rk] = true
+		if actual_recoveries.size() != expected.size():
+			return "农艺重算：账期 %d-%02d fallow_recovery 事实数不符（账本 %d 条，应恢复 %d 条；缺失或多余）" % [my, mm, actual_recoveries.size(), expected.size()]
+		for j in range(expected.size()):
+			var e: Dictionary = expected[j]
+			var a: Dictionary = actual_recoveries[j]
+			for key in ["region_id", "plot_id", "fertility_before", "recovery_points", "fertility_after", "same_crop_streak_before", "same_crop_streak_after"]:
+				if a[key] != e[key]:
+					return "农艺重算：账期 %d-%02d fallow_recovery 第%d条 %s 与应恢复不符（应 %s，实 %s）" % [my, mm, j + 1, key, str(e[key]), str(a[key])]
+		for rid4 in active:
+			for p4 in sim_plots[rid4]:
+				if str(p4["status"]) != "fallow" or int(p4["fallow_since_abs_day"]) > month_first_abs:
+					continue
+				var b4: int = int(p4["fertility"])
+				var pts4: int = Agronomy.recovery_points(b4, bands)
+				var a4: int = mini(100, b4 + pts4)
+				if pts4 == 0 and int(p4["same_crop_streak"]) == 0:
+					continue
+				p4["fertility"] = a4
+				p4["same_crop_streak"] = 0
+	if cursor != _ledger.size():
+		return "农艺重算：ledger 余下事实日期晚于当前会话日期，无法重放"
+	return ""
+
+
+func _validate_v2_fact_dates(expected_year: int, expected_month: int, expected_day: int) -> String:
+	var today_ord: int = expected_year * 360 + (expected_month - 1) * 30 + (expected_day - 1)
+	for f in _ledger:
+		var d: Dictionary = f["date"]
+		var ord_value: int = int(d["year"]) * 360 + (int(d["month"]) - 1) * 30 + (int(d["day"]) - 1)
+		if ord_value > today_ord:
+			return "ledger[%d] 日期晚于当前会话日期" % int(f["fact_id"])
+	return ""
+
+
+## W3-02 专用严格加载入口：v2 五表校验/哈希；日期不得早于初态日；全部旧字段 + 地块/种子/账本重放核验。
+static func from_snapshot_v2(snapshot: Variant, tables_input: Variant, expected_year: int, expected_month: int, expected_day: int = 1) -> Dictionary:
+	if expected_month < 1 or expected_month > 12:
+		return {"ok": false, "error": "期望月份必须在 1..12"}
+	if expected_day < 1 or expected_day > 30:
+		return {"ok": false, "error": "期望日必须在 1..30"}
+	if typeof(snapshot) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "economy 快照必须为字典"}
+	var initial_abs: int = Agronomy.abs_day(-770, 1, 1)
+	var today_abs: int = Agronomy.abs_day(expected_year, expected_month, expected_day)
+	if today_abs < initial_abs:
+		return {"ok": false, "error": "BEFORE_INITIAL_DAY：当前日期早于冬麦—土地插件的初始绝对日"}
+	var raw: Dictionary = snapshot as Dictionary
+	if not _has_exact_keys(raw, SNAPSHOT_KEYS):
+		return {"ok": false, "error": "economy 快照顶层字段不符"}
+	var tr: Dictionary = EconomyLoader.validate_tables_v2(tables_input)
+	if not bool(tr.get("ok", false)):
+		return {"ok": false, "error": str(tr.get("error", "数据表校验失败"))}
+	var tables: Dictionary = tr["tables"]
+	var hash: String = str(tr["table_hash"])
+	var norm: Variant = EconomyLoader._normalize_integral(raw)
+	if typeof(norm) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "economy 快照规范化失败"}
+	var snap: Dictionary = norm as Dictionary
+	if not _is_int_in(snap["w3_economy_schema_version"], 2, 2):
+		return {"ok": false, "error": "w3_economy_schema_version 必须为 2"}
+	if typeof(snap["table_hash"]) != TYPE_STRING or str(snap["table_hash"]) != hash:
+		return {"ok": false, "error": "table_hash 与五表 v2 数据表不一致"}
+	if not _is_int_in(snap["next_fact_id"], 1, 9007199254740992) or not _is_int_in(snap["next_lot_id"], 1, 9007199254740992) or not _is_int_in(snap["next_request_id"], 1, 9007199254740992):
+		return {"ok": false, "error": "经济快照计数器必须为正整数"}
+	if typeof(snap["idempotency_keys"]) != TYPE_DICTIONARY or typeof(snap["remainder_carries"]) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "idempotency_keys/remainder_carries 必须为字典"}
+	for k in snap["idempotency_keys"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or typeof(snap["idempotency_keys"][k]) != TYPE_BOOL or not bool(snap["idempotency_keys"][k]):
+			return {"ok": false, "error": "idempotency_keys 非法"}
+	for k in snap["remainder_carries"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or not _is_int_in(snap["remainder_carries"][k], 0, 9999):
+			return {"ok": false, "error": "remainder_carries 非法"}
+	if typeof(snap["ledger"]) != TYPE_ARRAY:
+		return {"ok": false, "error": "ledger 必须为数组"}
+	var core: RefCounted = load("res://godot/scripts/economy/economy_core.gd").new()
+	core._setup(tables, hash, 2)
+	var cand_state: Variant = snap["state"]
+	if typeof(cand_state) != TYPE_DICTIONARY or typeof(cand_state.get("active_nation_id", null)) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(cand_state["active_nation_id"])):
+		return {"ok": false, "error": "state.active_nation_id/regions 非法"}
+	core._state = {"active_nation_id": str(cand_state["active_nation_id"]), "regions": {}}
+	var st_err: String = core._validate_state_v2(snap["state"])
+	if st_err != "":
+		return {"ok": false, "error": st_err}
+	core._state = (snap["state"] as Dictionary).duplicate(true)
+	for reg in core._state["regions"].values():
+		(reg["cohorts"] as Array).sort_custom(core._cohort_less)
+	var clock_err: String = ""
+	var prev_year: int = expected_year
+	var prev_month: int = expected_month - 1
+	if prev_month == 0:
+		prev_month = 12
+		prev_year -= 1
+	for rid in core._ordered_region_ids():
+		var clock_lm: Dictionary = core._state["regions"][rid]["labor_month"]
+		var lm_y: int = int(clock_lm["year"])
+		var lm_m: int = int(clock_lm["month"])
+		var is_current: bool = lm_y == expected_year and lm_m == expected_month
+		var is_prev_cache: bool = expected_day == 1 and lm_y == prev_year and lm_m == prev_month
+		if not is_current and not is_prev_cache:
+			clock_err = "state.regions.%s labor_month=%d-%02d 与真实时钟 %d-%02d-%02d 不一致" % [rid, lm_y, lm_m, expected_year, expected_month, expected_day]
+			break
+	if clock_err != "":
+		return {"ok": false, "error": clock_err}
+	var ledger: Array = snap["ledger"]
+	if int(snap["next_fact_id"]) != ledger.size() + 1:
+		return {"ok": false, "error": "next_fact_id 必须等于 ledger.size()+1"}
+	var max_request_id: int = 0
+	for i in range(ledger.size()):
+		var ferr: String = core._check_fact(ledger[i], i + 1)
+		if ferr != "":
+			return {"ok": false, "error": ferr}
+		if str(ledger[i]["kind"]) == "labor_allocation":
+			max_request_id = maxi(max_request_id, int(ledger[i]["request_id"]))
+	for rid2 in core._state["regions"].keys():
+		for d in core._state["regions"][rid2]["labor_month"]["demands"]:
+			max_request_id = maxi(max_request_id, int(d["request_id"]))
+		for ad in core._state["regions"][rid2]["labor_archive"]:
+			max_request_id = maxi(max_request_id, int(ad["request_id"]))
+	if int(snap["next_request_id"]) <= max_request_id:
+		return {"ok": false, "error": "next_request_id 必须大于已用 request_id"}
+	core._ledger = ledger.duplicate(true)
+	core._next_fact_id = int(snap["next_fact_id"])
+	core._next_lot_id = int(snap["next_lot_id"])
+	core._next_request_id = int(snap["next_request_id"])
+	core._idempotency_keys = (snap["idempotency_keys"] as Dictionary).duplicate(true)
+	core._remainder_carries = (snap["remainder_carries"] as Dictionary).duplicate(true)
+	var idem_err: String = core._validate_v2_idempotency_keys(expected_year, expected_month)
+	if idem_err != "":
+		return {"ok": false, "error": idem_err}
+	var dates_err: String = core._validate_v2_fact_dates(expected_year, expected_month, expected_day)
+	if dates_err != "":
+		return {"ok": false, "error": dates_err}
+	var replay_err: String = core._validate_agronomy_replay(expected_year, expected_month, expected_day)
+	if replay_err != "":
+		return {"ok": false, "error": replay_err}
 	var basis_err: String = core._validate_labor_basis_against_ledger()
 	if basis_err != "":
 		return {"ok": false, "error": basis_err}

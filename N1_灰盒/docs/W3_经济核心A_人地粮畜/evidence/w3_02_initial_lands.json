@@ -1,0 +1,916 @@
+{
+  "evidence_id": "w3_02_initial_lands",
+  "step": "W3-02",
+  "generated_by": "tests/capture_w3_02_evidence.gd via real EconomyLoader.load_tables_v2/EconomySession.create_v2",
+  "sources": {
+    "static_table": "data/w3/w3_initial_lands.json",
+    "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f"
+  },
+  "static_table_summary": {
+    "region_count": 8,
+    "plot_count": 24,
+    "growing_plots": 4,
+    "fallow_plots": 4,
+    "regions": [
+      {
+        "region_id": "chu_jianghan",
+        "plots": [
+          {
+            "id": "chu_jianghan_p01",
+            "region_id": "chu_jianghan",
+            "area_mu": 110,
+            "kind": "paddy",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "rice",
+            "same_crop_streak": 1,
+            "fallow_since_abs_day": -1,
+            "fertility": 72
+          },
+          {
+            "id": "chu_jianghan_p02",
+            "region_id": "chu_jianghan",
+            "area_mu": 140,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "fallow",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -277200,
+            "fertility": 78
+          },
+          {
+            "id": "chu_jianghan_p03",
+            "region_id": "chu_jianghan",
+            "area_mu": 90,
+            "kind": "marsh",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 16000,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "chu_yunmeng",
+        "plots": [
+          {
+            "id": "chu_yunmeng_p01",
+            "region_id": "chu_yunmeng",
+            "area_mu": 90,
+            "kind": "paddy",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "rice",
+            "same_crop_streak": 1,
+            "fallow_since_abs_day": -1,
+            "fertility": 70
+          },
+          {
+            "id": "chu_yunmeng_p02",
+            "region_id": "chu_yunmeng",
+            "area_mu": 120,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "growing",
+            "crop_id": "wheat",
+            "sown_abs_day": -277276,
+            "expected_harvest_abs_day": -277036,
+            "sown_area_mu": 120,
+            "last_crop_id": "soybean",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 74
+          },
+          {
+            "id": "chu_yunmeng_p03",
+            "region_id": "chu_yunmeng",
+            "area_mu": 80,
+            "kind": "marsh",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 16000,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "jin_fenghui",
+        "plots": [
+          {
+            "id": "jin_fenghui_p01",
+            "region_id": "jin_fenghui",
+            "area_mu": 160,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "growing",
+            "crop_id": "wheat",
+            "sown_abs_day": -277306,
+            "expected_harvest_abs_day": -277066,
+            "sown_area_mu": 160,
+            "last_crop_id": "wheat",
+            "same_crop_streak": 1,
+            "fallow_since_abs_day": -1,
+            "fertility": 76
+          },
+          {
+            "id": "jin_fenghui_p02",
+            "region_id": "jin_fenghui",
+            "area_mu": 120,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "soybean",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 80
+          },
+          {
+            "id": "jin_fenghui_p03",
+            "region_id": "jin_fenghui",
+            "area_mu": 180,
+            "kind": "hillside",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "jin_jinbeiyuan",
+        "plots": [
+          {
+            "id": "jin_jinbeiyuan_p01",
+            "region_id": "jin_jinbeiyuan",
+            "area_mu": 140,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 2,
+            "fallow_since_abs_day": -1,
+            "fertility": 74
+          },
+          {
+            "id": "jin_jinbeiyuan_p02",
+            "region_id": "jin_jinbeiyuan",
+            "area_mu": 100,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "fallow",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -277200,
+            "fertility": 56
+          },
+          {
+            "id": "jin_jinbeiyuan_p03",
+            "region_id": "jin_jinbeiyuan",
+            "area_mu": 160,
+            "kind": "pasture",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "qi_haibin",
+        "plots": [
+          {
+            "id": "qi_haibin_p01",
+            "region_id": "qi_haibin",
+            "area_mu": 130,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "soybean",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 82
+          },
+          {
+            "id": "qi_haibin_p02",
+            "region_id": "qi_haibin",
+            "area_mu": 110,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "fallow",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -277200,
+            "fertility": 62
+          },
+          {
+            "id": "qi_haibin_p03",
+            "region_id": "qi_haibin",
+            "area_mu": 70,
+            "kind": "marsh",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "qi_linzi",
+        "plots": [
+          {
+            "id": "qi_linzi_p01",
+            "region_id": "qi_linzi",
+            "area_mu": 150,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "growing",
+            "crop_id": "wheat",
+            "sown_abs_day": -277286,
+            "expected_harvest_abs_day": -277046,
+            "sown_area_mu": 150,
+            "last_crop_id": "soybean",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 78
+          },
+          {
+            "id": "qi_linzi_p02",
+            "region_id": "qi_linzi",
+            "area_mu": 120,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 1,
+            "fallow_since_abs_day": -1,
+            "fertility": 78
+          },
+          {
+            "id": "qi_linzi_p03",
+            "region_id": "qi_linzi",
+            "area_mu": 90,
+            "kind": "woodland",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "qin_qixi",
+        "plots": [
+          {
+            "id": "qin_qixi_p01",
+            "region_id": "qin_qixi",
+            "area_mu": 160,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "soybean",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 84
+          },
+          {
+            "id": "qin_qixi_p02",
+            "region_id": "qin_qixi",
+            "area_mu": 140,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "growing",
+            "crop_id": "wheat",
+            "sown_abs_day": -277311,
+            "expected_harvest_abs_day": -277071,
+            "sown_area_mu": 140,
+            "last_crop_id": "wheat",
+            "same_crop_streak": 1,
+            "fallow_since_abs_day": -1,
+            "fertility": 72
+          },
+          {
+            "id": "qin_qixi_p03",
+            "region_id": "qin_qixi",
+            "area_mu": 150,
+            "kind": "hillside",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      },
+      {
+        "region_id": "qin_weibei",
+        "plots": [
+          {
+            "id": "qin_weibei_p01",
+            "region_id": "qin_weibei",
+            "area_mu": 150,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 2,
+            "fallow_since_abs_day": -1,
+            "fertility": 80
+          },
+          {
+            "id": "qin_weibei_p02",
+            "region_id": "qin_weibei",
+            "area_mu": 120,
+            "kind": "dryland",
+            "cultivable": true,
+            "status": "fallow",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "millet",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -277200,
+            "fertility": 52
+          },
+          {
+            "id": "qin_weibei_p03",
+            "region_id": "qin_weibei",
+            "area_mu": 140,
+            "kind": "pasture",
+            "cultivable": false,
+            "status": "idle",
+            "crop_id": "",
+            "sown_abs_day": -1,
+            "expected_harvest_abs_day": -1,
+            "sown_area_mu": 0,
+            "last_crop_id": "",
+            "same_crop_streak": 0,
+            "fallow_since_abs_day": -1,
+            "fertility": 0
+          }
+        ],
+        "seed_store": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "byproducts": {
+          "fiber_units": 0
+        }
+      }
+    ]
+  },
+  "sessions_seed_42": {
+    "QIN": {
+      "active_nation_id": "QIN",
+      "active_region_ids": [
+        "qin_qixi",
+        "qin_weibei"
+      ],
+      "plot_count": 6,
+      "plots": [
+        {
+          "id": "qin_qixi_p01",
+          "region_id": "qin_qixi",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 84,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qin_qixi_p02",
+          "region_id": "qin_qixi",
+          "status": "growing",
+          "crop_id": "wheat",
+          "sown_area_mu": 140,
+          "expected_harvest_abs_day": -277071,
+          "fertility": 72,
+          "same_crop_streak": 1
+        },
+        {
+          "id": "qin_qixi_p03",
+          "region_id": "qin_qixi",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qin_weibei_p01",
+          "region_id": "qin_weibei",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 80,
+          "same_crop_streak": 2
+        },
+        {
+          "id": "qin_weibei_p02",
+          "region_id": "qin_weibei",
+          "status": "fallow",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 52,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qin_weibei_p03",
+          "region_id": "qin_weibei",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        }
+      ],
+      "seed_store": {
+        "qin_qixi": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "qin_weibei": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        }
+      },
+      "w1_rules_keys": 9,
+      "w3_outer_version": 2,
+      "economy_version": 2,
+      "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+      "snapshot_canon_bytes": 9633,
+      "snapshot_sha256": "ea74054fbd67e274dc0fba2760fdc32eda8ee5ec1c6a40ea48b0cfe8f59dd02a",
+      "fact_count": 0,
+      "cross_nation_query_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "JIN": {
+      "active_nation_id": "JIN",
+      "active_region_ids": [
+        "jin_fenghui",
+        "jin_jinbeiyuan"
+      ],
+      "plot_count": 6,
+      "plots": [
+        {
+          "id": "jin_fenghui_p01",
+          "region_id": "jin_fenghui",
+          "status": "growing",
+          "crop_id": "wheat",
+          "sown_area_mu": 160,
+          "expected_harvest_abs_day": -277066,
+          "fertility": 76,
+          "same_crop_streak": 1
+        },
+        {
+          "id": "jin_fenghui_p02",
+          "region_id": "jin_fenghui",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 80,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "jin_fenghui_p03",
+          "region_id": "jin_fenghui",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "jin_jinbeiyuan_p01",
+          "region_id": "jin_jinbeiyuan",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 74,
+          "same_crop_streak": 2
+        },
+        {
+          "id": "jin_jinbeiyuan_p02",
+          "region_id": "jin_jinbeiyuan",
+          "status": "fallow",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 56,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "jin_jinbeiyuan_p03",
+          "region_id": "jin_jinbeiyuan",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        }
+      ],
+      "seed_store": {
+        "jin_fenghui": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "jin_jinbeiyuan": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        }
+      },
+      "w1_rules_keys": 9,
+      "w3_outer_version": 2,
+      "economy_version": 2,
+      "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+      "snapshot_canon_bytes": 9703,
+      "snapshot_sha256": "27ccde661fe2bee4aa47c0668e2f3a2c752cd9f799152048a8445997eddfcace",
+      "fact_count": 0,
+      "cross_nation_query_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "QI": {
+      "active_nation_id": "QI",
+      "active_region_ids": [
+        "qi_haibin",
+        "qi_linzi"
+      ],
+      "plot_count": 6,
+      "plots": [
+        {
+          "id": "qi_haibin_p01",
+          "region_id": "qi_haibin",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 82,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qi_haibin_p02",
+          "region_id": "qi_haibin",
+          "status": "fallow",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 62,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qi_haibin_p03",
+          "region_id": "qi_haibin",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qi_linzi_p01",
+          "region_id": "qi_linzi",
+          "status": "growing",
+          "crop_id": "wheat",
+          "sown_area_mu": 150,
+          "expected_harvest_abs_day": -277046,
+          "fertility": 78,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "qi_linzi_p02",
+          "region_id": "qi_linzi",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 78,
+          "same_crop_streak": 1
+        },
+        {
+          "id": "qi_linzi_p03",
+          "region_id": "qi_linzi",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        }
+      ],
+      "seed_store": {
+        "qi_haibin": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        },
+        "qi_linzi": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 0,
+          "hemp": 12000
+        }
+      },
+      "w1_rules_keys": 9,
+      "w3_outer_version": 2,
+      "economy_version": 2,
+      "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+      "snapshot_canon_bytes": 9619,
+      "snapshot_sha256": "34a6f95ea9a0818f3110d5a160de12e13c4bcb322be64dc8e519507dda8d924c",
+      "fact_count": 0,
+      "cross_nation_query_code": "CROSS_NATION_FORBIDDEN"
+    },
+    "CHU": {
+      "active_nation_id": "CHU",
+      "active_region_ids": [
+        "chu_jianghan",
+        "chu_yunmeng"
+      ],
+      "plot_count": 6,
+      "plots": [
+        {
+          "id": "chu_jianghan_p01",
+          "region_id": "chu_jianghan",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 72,
+          "same_crop_streak": 1
+        },
+        {
+          "id": "chu_jianghan_p02",
+          "region_id": "chu_jianghan",
+          "status": "fallow",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 78,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "chu_jianghan_p03",
+          "region_id": "chu_jianghan",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "chu_yunmeng_p01",
+          "region_id": "chu_yunmeng",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 70,
+          "same_crop_streak": 1
+        },
+        {
+          "id": "chu_yunmeng_p02",
+          "region_id": "chu_yunmeng",
+          "status": "growing",
+          "crop_id": "wheat",
+          "sown_area_mu": 120,
+          "expected_harvest_abs_day": -277036,
+          "fertility": 74,
+          "same_crop_streak": 0
+        },
+        {
+          "id": "chu_yunmeng_p03",
+          "region_id": "chu_yunmeng",
+          "status": "idle",
+          "crop_id": "",
+          "sown_area_mu": 0,
+          "expected_harvest_abs_day": -1,
+          "fertility": 0,
+          "same_crop_streak": 0
+        }
+      ],
+      "seed_store": {
+        "chu_jianghan": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 16000,
+          "hemp": 12000
+        },
+        "chu_yunmeng": {
+          "millet": 12000,
+          "broomcorn": 12000,
+          "soybean": 12000,
+          "wheat": 12000,
+          "rice": 16000,
+          "hemp": 12000
+        }
+      },
+      "w1_rules_keys": 9,
+      "w3_outer_version": 2,
+      "economy_version": 2,
+      "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+      "snapshot_canon_bytes": 9659,
+      "snapshot_sha256": "bcaf9fc0034331384f067b11cf1a838ca70050693af4c1b1f319030c339f0dd7",
+      "fact_count": 0,
+      "cross_nation_query_code": "CROSS_NATION_FORBIDDEN"
+    }
+  },
+  "isolation_note": "每会话 state.regions 仅含 active_nation_id 下两地区；static_table_summary 只是全表盘点，不进入任何会话状态。QIN 与 CHU 等不同会话互不共享可写状态；跨国查询由 ownership 规则拒绝。"
+}

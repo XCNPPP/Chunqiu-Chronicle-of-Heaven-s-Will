@@ -1,0 +1,161 @@
+{
+  "evidence_id": "w3_02_fallow_recovery",
+  "step": "W3-02",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "qin_first_two_months": {
+    "jan_facts": [
+      {
+        "fact_id": 1,
+        "kind": "fallow_recovery",
+        "region_id": "qin_weibei",
+        "plot_id": "qin_weibei_p02",
+        "same_crop_streak_before": 0,
+        "same_crop_streak_after": 0,
+        "date": {
+          "year": -770,
+          "month": 1,
+          "day": 30
+        },
+        "recovery_points": 2,
+        "fertility_before": 52,
+        "fertility_after": 54
+      }
+    ],
+    "jan_plot": {
+      "id": "qin_weibei_p02",
+      "region_id": "qin_weibei",
+      "area_mu": 120,
+      "kind": "dryland",
+      "cultivable": true,
+      "status": "fallow",
+      "crop_id": "",
+      "sown_abs_day": -1,
+      "expected_harvest_abs_day": -1,
+      "sown_area_mu": 0,
+      "last_crop_id": "millet",
+      "same_crop_streak": 0,
+      "fallow_since_abs_day": -277200,
+      "fertility": 54
+    },
+    "jan_idempotency_key": "fallow_recovery|QIN|-770|1",
+    "feb_facts": [
+      {
+        "fact_id": 2,
+        "kind": "fallow_recovery",
+        "region_id": "qin_weibei",
+        "plot_id": "qin_weibei_p02",
+        "same_crop_streak_before": 0,
+        "same_crop_streak_after": 0,
+        "date": {
+          "year": -770,
+          "month": 2,
+          "day": 30
+        },
+        "recovery_points": 2,
+        "fertility_before": 54,
+        "fertility_after": 56
+      }
+    ],
+    "feb_plot": {
+      "id": "qin_weibei_p02",
+      "region_id": "qin_weibei",
+      "area_mu": 120,
+      "kind": "dryland",
+      "cultivable": true,
+      "status": "fallow",
+      "crop_id": "",
+      "sown_abs_day": -1,
+      "expected_harvest_abs_day": -1,
+      "sown_area_mu": 0,
+      "last_crop_id": "millet",
+      "same_crop_streak": 0,
+      "fallow_since_abs_day": -277200,
+      "fertility": 56
+    },
+    "feb_idempotency_key": "fallow_recovery|QIN|-770|2"
+  },
+  "same_month_fallow_then_sow": {
+    "nation": "CHU",
+    "plot_id": "chu_jianghan_p01",
+    "old_streak": 1,
+    "set_fallow_date": "-770-03-01",
+    "sown_area_mu": 10,
+    "harvest": {
+      "ok": true,
+      "code": "OK",
+      "year": -770,
+      "crop": "rice",
+      "grain": 20900,
+      "fodder": 12860,
+      "fertility_before": 72,
+      "fertility_after": 70,
+      "soil_cost": 1,
+      "cont_penalty": 1,
+      "legume_gain": 0,
+      "streak_before": 1,
+      "streak_after": 2,
+      "last_crop_after": "rice",
+      "plot_fertility_after": 70
+    },
+    "note": "休耕只在月末结算确认断茬；同月转休耕再播仍连作。"
+  },
+  "recovery_then_resow": {
+    "nation": "CHU",
+    "plot_id": "chu_jianghan_p01",
+    "march_recovery_facts": [
+      {
+        "fact_id": 4,
+        "kind": "fallow_recovery",
+        "region_id": "chu_jianghan",
+        "plot_id": "chu_jianghan_p01",
+        "same_crop_streak_before": 1,
+        "same_crop_streak_after": 0,
+        "date": {
+          "year": -770,
+          "month": 3,
+          "day": 30
+        },
+        "recovery_points": 1,
+        "fertility_before": 72,
+        "fertility_after": 73
+      }
+    ],
+    "plot_before_resow": {
+      "id": "chu_jianghan_p01",
+      "region_id": "chu_jianghan",
+      "area_mu": 110,
+      "kind": "paddy",
+      "cultivable": true,
+      "status": "fallow",
+      "crop_id": "",
+      "sown_abs_day": -1,
+      "expected_harvest_abs_day": -1,
+      "sown_area_mu": 0,
+      "last_crop_id": "rice",
+      "same_crop_streak": 0,
+      "fallow_since_abs_day": -277140,
+      "fertility": 73
+    },
+    "resow_date": "-770-04-01",
+    "streak_at_sow": 0,
+    "resow_harvest": {
+      "ok": true,
+      "code": "OK",
+      "year": -770,
+      "crop": "rice",
+      "grain": 21080,
+      "fodder": 12970,
+      "fertility_before": 73,
+      "fertility_after": 72,
+      "soil_cost": 1,
+      "cont_penalty": 0,
+      "legume_gain": 0,
+      "streak_before": 0,
+      "streak_after": 1,
+      "last_crop_after": "rice",
+      "plot_fertility_after": 72
+    },
+    "streak_after_harvest": 1,
+    "note": "跨过3/30月末恢复后连作清零（last_crop_id 仍保留上季记录）；4/1复播时 streak=0，到收获时新开 streak=1，不扣连作。"
+  }
+}

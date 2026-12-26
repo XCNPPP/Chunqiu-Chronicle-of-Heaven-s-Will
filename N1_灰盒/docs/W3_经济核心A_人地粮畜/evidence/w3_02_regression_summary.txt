@@ -1,0 +1,11 @@
+W3-02 最终全套回归（Godot v4.7.2.stable.official；逐套 headless；2026-12-27）
+[run_w1_tests.gd] exit=0 :: == W1 合计：223 通过，0 失败 ==
+[run_w2_01_tests.gd] exit=0 :: == W2-01 合计：60 通过，0 失败 ==
+[run_w2_02_tests.gd] exit=0 :: == W2-02 合计：99 通过，0 失败 ==
+[run_w2_03_tests.gd] exit=0 :: == W2-03 合计：103 通过，0 失败 ==
+[run_w2_04_tests.gd] exit=0 :: == W2-04 合计：102 通过，0 失败 ==
+[run_w2_05_tests.gd] exit=0 :: == W2-05 合计：150 通过，0 失败 ==
+[run_w2_06_tests.gd] exit=0 :: == W2-06 合计：64 通过，0 失败 ==
+[run_w3_01_tests.gd] exit=0 :: W3-01 TESTS passed=352 failed=0
+[run_w3_02_tests.gd] exit=0 :: W3-02 TESTS passed=613 failed=0
+合计断言：1766 通过，0 失败；overall_exit=0
