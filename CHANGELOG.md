@@ -2,14 +2,14 @@
 
 本项目采用“可玩版本号 + 阶段标签”的方式管理。规则/数据变更须能对应到一次提交或标签。
 
-## [n1-w2-05-dev] — 2026-12-26 — W2-05 只读红线检查实现（QA 第三轮最终确认 PASS，无 P0/P1；自测 149/0；S3 待提交）
+## [n1-w2-05-dev] — 2026-12-26 — W2-05 只读红线检查实现（QA 第三轮最终确认 PASS，无 P0/P1；自测 149/0；已提交 `3deda5d`，待用户抽检）
 
 - **用户确认**：“W2-05 文档确认，D-W2-05 全部按建议，开始 W2-05”。
-- **实现基线**：分支 `n1-greybox`；S1 `4f3eb98` 将只读诊断 `boot_diagnostics.gd` 从 `godot/scripts/ui/` 迁入 `godot/scripts/readmodel/` 并移除 `BootDiagnostics` 符号；S2 `d080ced` 给 W2-04 的 5 类交互控件加 `n1_readonly_action` 白名单动作元数据（`nav_page` / `layer_toggle` / `clear_selection` / `retry_fixture_load` / `scroll_view`）；S3 为待提交内容（本记录写入时未提交）。
+- **实现基线**：分支 `n1-greybox`；S1 `4f3eb98` 将只读诊断 `boot_diagnostics.gd` 从 `godot/scripts/ui/` 迁入 `godot/scripts/readmodel/` 并移除 `BootDiagnostics` 符号；S2 `d080ced` 给 W2-04 的 5 类交互控件加 `n1_readonly_action` 白名单动作元数据（`nav_page` / `layer_toggle` / `clear_selection` / `retry_fixture_load` / `scroll_view`）；S3 `3deda5d` 为守卫/测试/证据/文档与 `BootReadout` 别名收尾（实现提交）。
 - **S3 守卫/测试**：新增 `tests/helpers/readonly_guard.gd`（白名单动作、28 项禁词、运行期树扫描、`authorize_node`/`set_action`、静态源码/场景/入口扫描与 readmodel 豁免、原因码 `untagged_interactive`/`forbidden_action`/`untagged_scroll_container`/`forbidden_scrollbar`/`banned_word`/`forbidden_node`/`core_path_load`）与 `tests/run_w2_05_tests.gd`（首轮自测 135/0；QA 首轮修复并补 12 个回归后 **147 通过 / 0 失败**）。覆盖真实 GameShell 初始/选中/错误/重试恢复扫描：20/21/9/20 个交互动作控件、8 个 ScrollContainer、16 条合法原生滚动条、各级禁用导航；11 层开关、拖动/滚轮、详情溢出滚动（临时缩视口 max 304）与错误重试后恢复；夹具 SHA-256、provider、视图、顶栏/诊断与 `user://n1_greybox` 无新增存档不变量；空树/空项目不误报、带毒反例逐项转红。首轮 QA 后补：安全取 Button.text（兼容 TextureButton）、ProgressBar 不误报、ColorPickerButton/OptionButton 拦截、RichTextLabel 内部滚动条不噪音、core 路径字面量加载拦截、OS/DirAccess/FileAccess 数字模式/ResourceSaver/ConfigFile 词表、入口 main.tscn+project.godot 扫描（26 文件）、空目录/不存在文件不静默放绿。
 - **独立 QA 首轮（`qa-w2-05`）**：**FAIL**（无 P0；P1×2、P2×9）——TextureButton 无 text 属性报错并漏禁词；路径字符串加载 core 与部分 core 写方法漏检；其余 P2 见 `06_QA与验收记录.md`。已逐条修复并重跑 W1 223/0、W2-01 60/0、W2-02 99/0、W2-03 103/0、W2-04 102/0、W2-05 **147/0**、非 headless 冒烟 0 错误。
 - **独立 QA 第二轮（`qa-w2-05`）**：**PASS（无 P0/P1；复跑 147/0）**，首轮 P1-1/P1-2 原始复现路径与实际假工程样本均验证修复，P2-1～P2-9 逐项通过；另提 6 条非阻断 P2（A 越界文件 `<unmapped_path>` 口径、B readmodel `reset`/`restore`/`restore_state`、C 字符级拼接残余绕过、D MenuButton popup 项、E 测试断言名措辞、F 证据旧计数）。**全部处理**：越界文件返回 `<unmapped_path>`；readmodel-only 写词表 `reset`/`restore`/`restore_state`；MenuButton 列入 forbidden_node；断言名/证据口径修正（W2-04 28 张 PNG=12 页+16 WMCP、102 项；W2-05 自测 149）；路径拼接残余绕过写入 06 残余风险。新增 2 项回归，W2-05 最终自测 **149/0**，六套回归 223/60/99/103/102/149 全绿、非 headless 冒烟 0 错误；**第三轮最终只读确认 PASS（无 P0/P1；149/0）**，未阻断项。
-- **状态对齐**：`BootReadout` 别名在 `boot_screen.gd`/`game_shell.gd` 中收尾，保持 W2-04 可见文案不变；W2-05 文档头部/任务清单/06 QA 记录/证据摘要与父级 README/00、N1/根 README、本 CHANGELOG 同步为“QA 第三轮最终确认 PASS（无 P0/P1；149/0）、P2-A～F 已修”。**S3 待提交；未打 `n1-w2`，未合并/推送，未开始 W2-06。**
+- **状态对齐**：`BootReadout` 别名在 `boot_screen.gd`/`game_shell.gd` 中收尾，保持 W2-04 可见文案不变；W2-05 文档头部/任务清单/06 QA 记录/证据摘要与父级 README/00、N1/根 README、本 CHANGELOG 同步为“QA 第三轮最终确认 PASS（无 P0/P1；149/0）、P2-A～F 已修；实现/测试/证据/文档已提交 `3deda5d`，待用户抽检”。**未打 `n1-w2`，未合并/推送，未开始 W2-06；停在用户抽检点。**
 
 ## [n1-w2-04-accepted-w2-05-docs] — 2026-12-26 — W2-04 用户抽检通过关闭；W2-05 只建文档包（待确认、未开工）
 

@@ -6,7 +6,7 @@
 
 - 工程：`D:\AI做游戏\春秋战略游戏\N1_灰盒`（`res://` 根）；分支 `n1-greybox`。
 - Godot 可执行文件：`D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`；版本 `4.7.2.stable.official.ed1daf0bf`。
-- 文档与提交：W2-05 文档 `72c839d`；`run_w2_04_tests.gd.uid` `6151b67`；实现基线/计划前三步的起点 HEAD 为 `d080ced`（`W2-05: tag read-only UI actions`）。S1 搬家 `4f3eb98`、S2 元数据 `d080ced` 已在基线内；S3 守卫/测试/别名收尾在本摘要生成时未提交，最终提交哈希记入 `../06_QA与验收记录.md` 与 CHANGELOG。
+- 文档与提交：W2-05 文档 `72c839d`；`run_w2_04_tests.gd.uid` `6151b67`；实现基线/计划前三步的起点 HEAD 为 `d080ced`（`W2-05: tag read-only UI actions`）。S1 搬家 `4f3eb98`、S2 元数据 `d080ced` 已在基线内；S3 守卫/测试/别名收尾/证据/文档已提交 `3deda5d`，并记入 `../06_QA与验收记录.md` 与 CHANGELOG。
 - 未修改：`data/fixtures/*`、`data/schema/*`、`godot/scripts/core/*`、W2-01/02/03 代码与测试、v0.2 根目录代码；`tests/run_w2_04_tests.gd` 仅随诊断搬家同步 preload 路径（断言数未变）。
 
 ## 2. 命令与结果
