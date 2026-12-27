@@ -1,0 +1,104 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-09 不变量与回归测试证据采集 ==
+  PASS  矩阵 QIN/seed=42：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7787 ledger old=4404 v6=149 deficits=62 sat_min=0 health_min=30 meat_prod=69020 spoil=14526 relief=1200
+  PASS  矩阵 QIN/seed=101：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7632 ledger old=4403 v6=149 deficits=62 sat_min=0 health_min=30 meat_prod=69631 spoil=14837 relief=1200
+  PASS  矩阵 QIN/seed=202：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7610 ledger old=4402 v6=149 deficits=61 sat_min=0 health_min=30 meat_prod=69355 spoil=14882 relief=1200
+  PASS  矩阵 QIN/seed=303：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7616 ledger old=4404 v6=149 deficits=62 sat_min=0 health_min=30 meat_prod=69667 spoil=14835 relief=1200
+  PASS  矩阵 QIN/seed=404：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7617 ledger old=4404 v6=149 deficits=63 sat_min=0 health_min=30 meat_prod=69430 spoil=14767 relief=1200
+  PASS  矩阵 QIN/seed=505：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7648 ledger old=4402 v6=149 deficits=61 sat_min=0 health_min=30 meat_prod=69276 spoil=15023 relief=1200
+  PASS  矩阵 QIN/seed=606：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7701 ledger old=4404 v6=149 deficits=62 sat_min=0 health_min=30 meat_prod=69115 spoil=15173 relief=1200
+  PASS  矩阵 QIN/seed=707：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7627 ledger old=4403 v6=149 deficits=62 sat_min=0 health_min=30 meat_prod=69713 spoil=14893 relief=1200
+  PASS  矩阵 JIN/seed=42：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7787 ledger old=4614 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68236 spoil=20852 relief=0
+  PASS  矩阵 JIN/seed=101：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7770 ledger old=4612 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68797 spoil=21376 relief=0
+  PASS  矩阵 JIN/seed=202：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7771 ledger old=4613 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68550 spoil=20908 relief=0
+  PASS  矩阵 JIN/seed=303：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7779 ledger old=4612 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68827 spoil=20911 relief=0
+  PASS  矩阵 JIN/seed=404：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7752 ledger old=4614 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68619 spoil=21029 relief=0
+  PASS  矩阵 JIN/seed=505：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7859 ledger old=4610 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68480 spoil=21391 relief=0
+  PASS  矩阵 JIN/seed=606：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7896 ledger old=4612 v6=148 deficits=66 sat_min=0 health_min=29 meat_prod=68324 spoil=21622 relief=0
+  PASS  矩阵 JIN/seed=707：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7804 ledger old=4610 v6=148 deficits=66 sat_min=0 health_min=30 meat_prod=68881 spoil=21144 relief=0
+  PASS  矩阵 QI/seed=42：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7663 ledger old=4508 v6=148 deficits=64 sat_min=0 health_min=27 meat_prod=64983 spoil=17686 relief=0
+  PASS  矩阵 QI/seed=101：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7678 ledger old=4513 v6=148 deficits=64 sat_min=0 health_min=28 meat_prod=65614 spoil=18238 relief=0
+  PASS  矩阵 QI/seed=202：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7670 ledger old=4508 v6=148 deficits=64 sat_min=0 health_min=28 meat_prod=65365 spoil=17948 relief=0
+  PASS  矩阵 QI/seed=303：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7743 ledger old=4510 v6=148 deficits=64 sat_min=0 health_min=28 meat_prod=65635 spoil=17794 relief=0
+  PASS  矩阵 QI/seed=404：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7691 ledger old=4509 v6=148 deficits=64 sat_min=0 health_min=28 meat_prod=65386 spoil=18102 relief=0
+  PASS  矩阵 QI/seed=505：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7806 ledger old=4511 v6=148 deficits=64 sat_min=0 health_min=27 meat_prod=65349 spoil=18040 relief=0
+  PASS  矩阵 QI/seed=606：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7721 ledger old=4509 v6=148 deficits=64 sat_min=0 health_min=27 meat_prod=65108 spoil=18679 relief=0
+  PASS  矩阵 QI/seed=707：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7747 ledger old=4512 v6=148 deficits=64 sat_min=0 health_min=27 meat_prod=65719 spoil=17960 relief=0
+  PASS  矩阵 CHU/seed=42：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7641 ledger old=4354 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=62651 spoil=26202 relief=0
+  PASS  矩阵 CHU/seed=101：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7628 ledger old=4352 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=63186 spoil=26864 relief=0
+  PASS  矩阵 CHU/seed=202：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7620 ledger old=4351 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=62951 spoil=26273 relief=0
+  PASS  矩阵 CHU/seed=303：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7620 ledger old=4352 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=63222 spoil=26259 relief=0
+  PASS  矩阵 CHU/seed=404：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7769 ledger old=4352 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=63022 spoil=26413 relief=0
+  PASS  矩阵 CHU/seed=505：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=8162 ledger old=4353 v6=148 deficits=67 sat_min=0 health_min=27 meat_prod=62874 spoil=26862 relief=0
+  PASS  矩阵 CHU/seed=606：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=8280 ledger old=4353 v6=148 deficits=67 sat_min=0 health_min=28 meat_prod=62734 spoil=27150 relief=0
+  PASS  矩阵 CHU/seed=707：1080日/三边界重演/续跑/独立重跑/报告
+     ok ms=7803 ledger old=4355 v6=148 deficits=67 sat_min=0 health_min=28 meat_prod=63268 spoil=26572 relief=0
+  PASS  AC-11 Runner B/C/D 三例：真实公开请求、原快照不变、报告有语义差异
+  PASS  AC-11 开发自测判据全部为真（待独立 QA 复跑与用户验收）
+  .. 运行全部 16 套测试（由 capture 通过 OS.execute 实际调用并记录 exit code）
+  .. 运行套件 run_w1_tests.gd
+     exit=0 passed=223 failed=0 expected=223 OK
+  .. 运行套件 run_w2_01_tests.gd
+     exit=0 passed=60 failed=0 expected=60 OK
+  .. 运行套件 run_w2_02_tests.gd
+     exit=0 passed=99 failed=0 expected=99 OK
+  .. 运行套件 run_w2_03_tests.gd
+     exit=0 passed=103 failed=0 expected=103 OK
+  .. 运行套件 run_w2_04_tests.gd
+     exit=0 passed=102 failed=0 expected=102 OK
+  .. 运行套件 run_w2_05_tests.gd
+     exit=0 passed=150 failed=0 expected=150 OK
+  .. 运行套件 run_w2_06_tests.gd
+     exit=0 passed=64 failed=0 expected=64 OK
+  .. 运行套件 run_w3_01_tests.gd
+     exit=0 passed=352 failed=0 expected=352 OK
+  .. 运行套件 run_w3_02_tests.gd
+     exit=0 passed=613 failed=0 expected=613 OK
+  .. 运行套件 run_w3_03_tests.gd
+     exit=0 passed=449 failed=0 expected=449 OK
+  .. 运行套件 run_w3_04_tests.gd
+     exit=0 passed=334 failed=0 expected=334 OK
+  .. 运行套件 run_w3_05_tests.gd
+     exit=0 passed=106 failed=0 expected=106 OK
+  .. 运行套件 run_w3_06_tests.gd
+     exit=0 passed=126 failed=0 expected=126 OK
+  .. 运行套件 run_w3_07_tests.gd
+     exit=0 passed=209 failed=0 expected=209 OK
+  .. 运行套件 run_w3_08_tests.gd
+     exit=0 passed=257 failed=0 expected=257 OK
+  .. 运行套件 run_w3_09_tests.gd
+     exit=0 passed=84 failed=0 expected=84 OK
+  PASS  全部 16 套测试真实运行：每套 exit_code=0、failed=0、passed==expected_passed，且合计等于预期
+== W3-09 CAPTURE failed=0 ==

@@ -1,0 +1,710 @@
+{
+  "generated_on": "2026-12-27",
+  "suite": "W3-08 可解释报表 v1",
+  "authority": "实测 ReportBuilder.build / ScenarioRunner.run_v6 于真实 EconomySession 快照；JSON 与摘要由脚本写入，原始测试/capture 输出另由命令行日志保存。",
+  "table_hashes": {
+    "v4": "68fadf5f7feed3085f3da19045cbfd963492c657fd9398cf3a89779d424e221e",
+    "v6": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+    "v7_complete": "7134788bdb7c4c805a1b8b025c7eb7d7b7fba389580742da01cd46bb22eb0d84",
+    "v7_waterworks": "9b86678c8d3e4a668de943f74a890d9fb816a5d2816ad2973e49cc0dd6c78488",
+    "v7_v6_subset": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c"
+  },
+  "v4": {
+    "fixture": "seed42/QIN create_v4 + 公开 general/engineering withdraw 100 + run_days330 + 公开 harvest p02 + run_days30",
+    "fixture_ok": true,
+    "brief": {
+      "report_version": "w3-report-v1",
+      "schema_version": 4,
+      "source": "actual",
+      "tables_hash": "68fadf5f7feed3085f3da19045cbfd963492c657fd9398cf3a89779d424e221e",
+      "snapshot_hash": "1c3eae33ff1285831245e76b08382891a451a4257aba05fa83fe428f5e2f3972",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-769-01"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "not_applicable",
+        "livestock_month": "not_applicable",
+        "opening_and_bonus_ledger": "not_applicable",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 1,
+        "R4_rows": 0,
+        "R5_rows": 0,
+        "R6_opening": 0,
+        "R6_bonus": 0,
+        "R8_findings": 175
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "c92c64b809437725066d884ab3c4352f6156c7b8da327841164eaf2fde515783",
+      "report_markdown_sha256": "9dab90dcffc522b6a5bfc76dd7ccb1c6ddb8ba068e3da27ade7d4bd950413f94",
+      "report_json_bytes": 138828,
+      "markdown_bytes": 149345
+    },
+    "R2_relief_refill_label": "岁末未保护补粮",
+    "R2_engineering_sample": {
+      "region_id": "qin_qixi",
+      "account": "general",
+      "crop_id": "millet",
+      "engineering_withdrawals": [
+        {
+          "fact_id": 1,
+          "qty_he": 100,
+          "label": "工程支取（既有 general 用途）"
+        }
+      ]
+    },
+    "R3_first_row": {
+      "fact_id": 62,
+      "region_id": "qin_qixi",
+      "plot_id": "qin_qixi_p02",
+      "crop_id": "wheat",
+      "output_kind": "grain",
+      "date": {
+        "year": -770,
+        "month": 12,
+        "day": 1
+      },
+      "output_units": 31850,
+      "seed_reserved_he": 1911,
+      "seed_field_note": "旧 harvest_yield 留种字段为 seed_reserved_he；seed_used_he 仅属于旧 sow 用种字段",
+      "yield_breakdown": {
+        "gross_candidate_he": 63700,
+        "field_harvest_loss_he": 31850,
+        "net_harvest_he": 31850,
+        "sown_area_mu": 140
+      },
+      "stored_he": 31850,
+      "overflow_loss_he": 0,
+      "seed_inventory_added_he": 1911,
+      "general_stored_he": 29939
+    },
+    "engineering_withdraw_fact": {
+      "fact_id": 1,
+      "region_id": "qin_qixi",
+      "reason": "engineering",
+      "qty_he": 100
+    }
+  },
+  "v6": {
+    "fixture": "seed42/QIN create_v6 + run_days330 + 公开 harvest qin_qixi_p02；真实 22 个月结、2 城膳食/六畜月报",
+    "fixture_ok": true,
+    "brief": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "actual",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "a5c58d5b9d4258c54b47ea653b1a3f3c84d46de220c72c4f5106aeade71e9a58",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-12"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 1,
+        "R4_rows": 22,
+        "R5_rows": 22,
+        "R6_opening": 2,
+        "R6_bonus": 1,
+        "R8_findings": 179
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "b7a40dabe6b8be7a2df1e9fecfec845386258089899f7c96d0696754da868a8b",
+      "report_markdown_sha256": "aa4e89405d45beec705627758bc948726ad523adfd9fee33341f0f62b20a290f",
+      "report_json_bytes": 167606,
+      "markdown_bytes": 179351
+    },
+    "low_health_full_satiety_row": {
+      "region_id": "qin_qixi",
+      "year": -770,
+      "month": 1,
+      "fact_id": 5,
+      "satiety_after": 100,
+      "diet_health_after": 68,
+      "deficit_he": 0,
+      "grain_crop_kinds": [
+        "millet"
+      ],
+      "low_score_note": "低 satiety/diet_health 仅投影事实，不推导死亡、逃荒、疾病或劳力下降"
+    },
+    "R6_opening_food": [
+      {
+        "fact_id": 1,
+        "region_id": "qin_qixi",
+        "D": 14466,
+        "before_food_he": 6600,
+        "room_he": 53100,
+        "target_he": 72330,
+        "raw_need_he": 65730,
+        "topup_he": 53100,
+        "shortfall_he": 12630,
+        "crop_id": "millet",
+        "account": "general",
+        "reason": "external_store",
+        "store_fact_id": 1,
+        "pair_status": "paired",
+        "label": "期初补粮（genesis opening_food）"
+      },
+      {
+        "fact_id": 2,
+        "region_id": "qin_weibei",
+        "D": 11346,
+        "before_food_he": 6100,
+        "room_he": 43600,
+        "target_he": 56730,
+        "raw_need_he": 50630,
+        "topup_he": 43600,
+        "shortfall_he": 7030,
+        "crop_id": "millet",
+        "account": "general",
+        "reason": "external_store",
+        "store_fact_id": 2,
+        "pair_status": "paired",
+        "label": "期初补粮（genesis opening_food）"
+      }
+    ],
+    "R6_bonus_sample": {
+      "bonus_fact_id": 47,
+      "harvest_fact_id": 97,
+      "store_fact_id": 98,
+      "crop_id": "wheat",
+      "bp": 250,
+      "bonus_he": 796,
+      "v3_net_harvest_he": 31850,
+      "room_before_he": 28759,
+      "stored_he": 796,
+      "overflow_he": 0,
+      "pair_status": "paired"
+    },
+    "R6_naming_note": "岁末未保护补粮（relief_refill）不得与 genesis opening_food 混淆命名",
+    "R5_expected_columns": [
+      "pig",
+      "cattle",
+      "chicken",
+      "horse",
+      "dog",
+      "sheep"
+    ],
+    "R5_bonus_count": 1,
+    "R8_findings_count": 179,
+    "R8_sections_used": [
+      "diet_month",
+      "grain_flow",
+      "yield_bridge"
+    ],
+    "R5_sample": {
+      "region_id": "qin_qixi",
+      "year": -770,
+      "month": 1,
+      "fact_id": 3,
+      "heads": {
+        "pig": 32,
+        "cattle": 10,
+        "chicken": 120,
+        "horse": 24,
+        "dog": 20,
+        "sheep": 80
+      },
+      "heads_columns": [
+        "pig",
+        "cattle",
+        "chicken",
+        "horse",
+        "dog",
+        "sheep"
+      ],
+      "meat_before_production_he": 0,
+      "meat_production_he": 784,
+      "meat_overflow_he": 0,
+      "meat_after_production_he": 784,
+      "labor_sat_bp": 10000
+    }
+  },
+  "v7": {
+    "fixture": "seed42/QIN create_v7 + run_days30（含公开岁修，不伪造水利事实）",
+    "fixture_ok": true,
+    "brief": {
+      "report_version": "w3-report-v1",
+      "schema_version": 7,
+      "source": "actual",
+      "tables_hash": "7134788bdb7c4c805a1b8b025c7eb7d7b7fba389580742da01cd46bb22eb0d84",
+      "snapshot_hash": "ffe7ea568ed78ee0526925ef0e1339339a64f81127da243be1d0b4aeac16956e",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-02"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_available",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 2,
+        "R6_bonus": 0,
+        "R8_findings": 20
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "49a5c96218ba058ae53a23d1ff54aa18c40d90538acfb63963a8d44120a6dbbf",
+      "report_markdown_sha256": "5916576917956f462d8cdbc11385d5eb0c02520856754fb82fb94142c4d72449",
+      "report_json_bytes": 37222,
+      "markdown_bytes": 39665
+    },
+    "R7": {
+      "status": "not_available",
+      "reason": "W3_07_REPORT_SECTION_NOT_IMPLEMENTED_IN_W3_08_V1"
+    },
+    "v7_complete_hash": "7134788bdb7c4c805a1b8b025c7eb7d7b7fba389580742da01cd46bb22eb0d84",
+    "v7_waterworks_hash": "9b86678c8d3e4a668de943f74a890d9fb816a5d2816ad2973e49cc0dd6c78488",
+    "v7_v6_subset_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c"
+  },
+  "negative_samples": {
+    "v7_v6_subset_hash_tamper": {
+      "ok": false,
+      "code": "E_REPORT_TABLES_HASH_MISMATCH",
+      "field_path": "w3_extra.v6.tables_hash",
+      "message": "v6 冻结子集 tables_hash 不一致"
+    },
+    "v6_diet_reconcile_tamper": {
+      "ok": false,
+      "code": "E_REPORT_RECONCILE_MISMATCH",
+      "field_path": "w3_extra.v6.ledger[5]",
+      "message": "diet_month 基础字段不闭合"
+    },
+    "second_review": {
+      "opening_food_missing_anchor": {
+        "ok": false,
+        "code": "E_REPORT_SNAPSHOT_MALFORMED",
+        "field_path": "w3_extra.v6.ledger[1].after_old_fact_id",
+        "message": "opening_food/cattle_bonus_harvest 必须带原始整数 after_old_fact_id：after_old_fact_id"
+      },
+      "old_ledger_forged_initial_store": {
+        "ok": false,
+        "code": "E_REPORT_UNSUPPORTED_FACT_KIND",
+        "field_path": "economy.ledger[99].reason",
+        "message": "store reason=initial 不允许作为生产流水（禁 initial/test_injection）"
+      },
+      "r5_winter_wool_need_tamper": {
+        "ok": false,
+        "code": "E_REPORT_RECONCILE_MISMATCH",
+        "field_path": "w3_extra.v6.ledger[43].winter_wool_need_units",
+        "message": "livestock_month winter_wool_need_units 必须等于当月全部人口×系数（冬月=5403，当月人口=5403）"
+      },
+      "runner_roundtrip_21_to_32": {
+        "ok": false,
+        "code": "E_SCENARIO_NO_EFFECT",
+        "stage": "check_effect",
+        "control_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+        "experiment_hash": "773f61420ea461068d4ed0bb456114c9d5a2b4b8f3064ee7e90dad7bceffaf7f",
+        "message": "干预无报告语义效果：控制/实验全部章节一致（不得仅凭历史账本哈希不同视为有效反事实）"
+      }
+    }
+  },
+  "runner_B_set_fallow": {
+    "ok": true,
+    "experiment_id": "w3-exp-7ec40e4cbc8c122e",
+    "validation": "from_snapshot_v6",
+    "original_hash": "a97e5c13f53fcbc00c6ec5fcac848cf466a28d1b542743c679a140c2b1b2e9e3",
+    "control_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+    "experiment_hash": "a98d9a50edc316121cf84c14d2f4ecd174426378377c180d6539e3e2ba193584",
+    "horizon_days": 30,
+    "steps": [
+      {
+        "step_index": 0,
+        "op": "set_fallow",
+        "normalized_args": {
+          "kind": "set_fallow",
+          "region_id": "qin_qixi",
+          "plot_id": "qin_qixi_p01"
+        },
+        "before_clock": {
+          "year": -770,
+          "month": 1,
+          "day": 1
+        },
+        "after_clock": {
+          "year": -770,
+          "month": 1,
+          "day": 1
+        },
+        "result_ok": true,
+        "fact_ids_added": [
+          3
+        ]
+      }
+    ],
+    "control_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-02"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 2,
+        "R6_bonus": 0,
+        "R8_findings": 18
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "af5425a44ee52ca9012f34abc5e03b6cf254da7527734d95e47b2477aab499b2",
+      "report_markdown_sha256": "5145fd034c316f5e04568be5f6fe1dac6707d2f9dc44b08c10624ea7130db282",
+      "report_json_bytes": 36623,
+      "markdown_bytes": 38852
+    },
+    "experiment_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "a98d9a50edc316121cf84c14d2f4ecd174426378377c180d6539e3e2ba193584",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-02"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 2,
+        "R6_bonus": 0,
+        "R8_findings": 18
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "3a6b6bca7c07be850dd7c708534a21244f95f7b2b331ad59ffaeda6a65d1bb7e",
+      "report_markdown_sha256": "b2fc704163b2125f46ac9079f374dc136d31266265604aba9706da38d6873a5e",
+      "report_json_bytes": 36647,
+      "markdown_bytes": 38883
+    },
+    "diff_sections": [
+      "city_overview"
+    ]
+  },
+  "runner_C_set_livestock": {
+    "ok": true,
+    "experiment_id": "w3-exp-518682bd2ef4a492",
+    "validation": "from_snapshot_v6",
+    "original_hash": "a97e5c13f53fcbc00c6ec5fcac848cf466a28d1b542743c679a140c2b1b2e9e3",
+    "control_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+    "experiment_hash": "a481fa4b91fad0253ec2fef2eed0e93c507103273fb3e716fd59837dcdda27fe",
+    "horizon_days": 30,
+    "steps": [
+      {
+        "step_index": 0,
+        "op": "set_livestock",
+        "normalized_args": {
+          "kind": "set_livestock",
+          "region_id": "qin_qixi",
+          "animal": "pig",
+          "count": 20
+        },
+        "before_clock": {
+          "year": -770,
+          "month": 1,
+          "day": 1
+        },
+        "after_clock": {
+          "year": -770,
+          "month": 1,
+          "day": 1
+        },
+        "result_ok": true,
+        "fact_ids_added": [
+          3
+        ]
+      }
+    ],
+    "control_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-02"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 2,
+        "R6_bonus": 0,
+        "R8_findings": 18
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "af5425a44ee52ca9012f34abc5e03b6cf254da7527734d95e47b2477aab499b2",
+      "report_markdown_sha256": "5145fd034c316f5e04568be5f6fe1dac6707d2f9dc44b08c10624ea7130db282",
+      "report_json_bytes": 36623,
+      "markdown_bytes": 38852
+    },
+    "experiment_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "a481fa4b91fad0253ec2fef2eed0e93c507103273fb3e716fd59837dcdda27fe",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-01",
+        "to_ym": "-770-02"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 2,
+        "R6_bonus": 0,
+        "R8_findings": 18
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "c49489024ea70a4def9fb855753e62c48b5ab9afb3760ca50f4b9d2ca3d772d1",
+      "report_markdown_sha256": "72ee101f9da066ccb79fe904fcc694b63d2eb246eaa51fe5e4b73fa8f97b27df",
+      "report_json_bytes": 36805,
+      "markdown_bytes": 39034
+    },
+    "diff_sections": [
+      "city_overview",
+      "diet_month",
+      "grain_flow",
+      "livestock_month",
+      "shortage_analysis"
+    ]
+  },
+  "runner_D_sow": {
+    "ok": true,
+    "experiment_id": "w3-exp-590dc502c8e9b588",
+    "validation": "from_snapshot_v6",
+    "original_hash": "f5f96a47196f062e1eeb7306a58c4da25edab876859001962452e336f2cd8e3d",
+    "control_hash": "3ab479af5eaa23ee5614ebff45394f9bf611ceb24c3d61108c92343ee7a86183",
+    "experiment_hash": "d9d8129a47b53c97c876ba0e32b422a22afb2698446cf67b326b23e368e8a1fa",
+    "horizon_days": 30,
+    "steps": [
+      {
+        "step_index": 0,
+        "op": "sow",
+        "normalized_args": {
+          "kind": "sow",
+          "region_id": "qin_qixi",
+          "plot_id": "qin_qixi_p01",
+          "crop_id": "millet",
+          "area_mu": 1
+        },
+        "before_clock": {
+          "year": -770,
+          "month": 2,
+          "day": 1
+        },
+        "after_clock": {
+          "year": -770,
+          "month": 2,
+          "day": 1
+        },
+        "result_ok": true,
+        "fact_ids_added": [
+          12
+        ]
+      }
+    ],
+    "control_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "3ab479af5eaa23ee5614ebff45394f9bf611ceb24c3d61108c92343ee7a86183",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-02",
+        "to_ym": "-770-03"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 0,
+        "R6_bonus": 0,
+        "R8_findings": 14
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "ef11a2dd584192c836697ae51a1f0a2b32cdbd419271903b0473352446f7028d",
+      "report_markdown_sha256": "13c4b43680f475c6f91d74d518338f2efd735d6bab5529b080a595b53e59ddb4",
+      "report_json_bytes": 34792,
+      "markdown_bytes": 36801
+    },
+    "experiment_report": {
+      "report_version": "w3-report-v1",
+      "schema_version": 6,
+      "source": "scenario",
+      "tables_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+      "snapshot_hash": "d9d8129a47b53c97c876ba0e32b422a22afb2698446cf67b326b23e368e8a1fa",
+      "scope": {
+        "kind": "nation",
+        "region_ids": [
+          "qin_qixi",
+          "qin_weibei"
+        ],
+        "from_ym": "-770-02",
+        "to_ym": "-770-03"
+      },
+      "statuses": {
+        "city_overview": "ok",
+        "grain_flow": "ok",
+        "yield_bridge": "ok",
+        "diet_month": "ok",
+        "livestock_month": "ok",
+        "opening_and_bonus_ledger": "ok",
+        "waterworks_summary": "not_applicable",
+        "shortage_analysis": "ok"
+      },
+      "row_counts": {
+        "R1_regions": 2,
+        "R2_rows": 48,
+        "R3_rows": 0,
+        "R4_rows": 2,
+        "R5_rows": 2,
+        "R6_opening": 0,
+        "R6_bonus": 0,
+        "R8_findings": 14
+      },
+      "warnings_count": 0,
+      "report_json_sha256": "213eccd1c8acfe86834d20f0a7987a7eac711c6168c84f4a45b846a0bfc0f935",
+      "report_markdown_sha256": "6088836468920e59ae99d02efb330b7884c071264ed7e08d5331c6d4659638ab",
+      "report_json_bytes": 34840,
+      "markdown_bytes": 36849
+    },
+    "diff_sections": [
+      "city_overview",
+      "grain_flow"
+    ]
+  }
+}

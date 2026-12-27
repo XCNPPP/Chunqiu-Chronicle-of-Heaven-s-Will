@@ -692,6 +692,24 @@ func report_view() -> Dictionary:
 	}
 
 
+## W3-08 只读报表视图 DTO：独立于旧 report_view() 的原始 {rules,economy} 结构。
+## 返回深副本，不暴露任何可写会话句柄；tables_hash 按当前版本完整表集给出。
+func economy_report_view() -> Dictionary:
+	var viewed_tables: Dictionary = _tables
+	var viewed_hash: String = _core.table_hash()
+	if _water != null:
+		viewed_tables = _v7_tables
+		viewed_hash = _v7_hash_full
+	elif _v6 != null:
+		viewed_tables = _v6_tables
+		viewed_hash = _v6_tables_hash
+	return {
+		"tables": viewed_tables.duplicate(true),
+		"tables_hash": viewed_hash,
+		"report_view": snapshot(),
+	}
+
+
 func clone() -> Dictionary:
 	if _water != null:
 		return from_snapshot_waterworks(snapshot(), _raw_registry, _v7_tables)

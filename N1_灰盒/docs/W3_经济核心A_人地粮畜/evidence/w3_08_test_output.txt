@@ -1,0 +1,274 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-08 可解释报表 v1 测试 ==
+  PASS  v4 装载十一表
+  PASS  v6 装载十五表
+  PASS  v7 装载十七表
+  PASS  夹具：create_v4
+  PASS  夹具：v4 既有 general/engineering 支取成功
+  PASS  夹具：v4 run_days(330)
+  PASS  夹具：v4 公开 harvest qin_qixi_p02
+  PASS  夹具：v4 run_days(30)
+  PASS  夹具：v4 有 engineering withdrawal 事实
+  PASS  夹具：v4 run360 有岁末未保护补粮事实
+  PASS  夹具：v6 run_days(330)
+  PASS  夹具：v6 公开 harvest qin_qixi_p02
+  PASS  夹具：v6 run_days(30) 供 D
+  PASS  夹具：零奖励 set_livestock qixi cattle=0
+  PASS  夹具：零奖励 set_livestock weibei cattle=0
+  PASS  夹具：零奖励 run_days(330)
+  PASS  夹具：零奖励 harvest p02
+  PASS  夹具：v7 create + run_days(30)
+-- [1] v4 冻结矩阵 --
+  PASS  v4 真实快照生成报告
+  PASS  v4 report_version=w3-report-v1
+  PASS  v4 schema_version=4
+  PASS  v4 source=actual
+  PASS  v4 snapshot_hash=sha256(canonical(snapshot))
+  PASS  v4 tables_hash=视图表哈希=独立表哈希
+  PASS  v4 scope 规范：regions 升序且四字段
+  PASS  v4 sections 恰为 8 章
+  PASS  v4 R1/R2/R3/R8 status=ok
+  PASS  v4 R[diet_month] not_applicable 且带原因、非空壳
+  PASS  v4 R[livestock_month] not_applicable 且带原因、非空壳
+  PASS  v4 R[opening_and_bonus_ledger] not_applicable 且带原因、非空壳
+  PASS  v4 R[waterworks_summary] not_applicable 且带原因、非空壳
+  PASS  v4 R1 两城按 region_id 升序
+  PASS  v4 R1 原有四账余额与快照一致
+  PASS  v4 R2 四账×六作物×两城=48 行
+  PASS  v4 R2 accounts_order 固定四账
+  PASS  v4 R2 对外统一称岁末未保护补粮
+  PASS  v4 R2 engineering 支取如实列入 general 流水并单列
+  PASS  v4 R2 engineering 同时计入 general 账户流出
+  PASS  v4 R2 relief_refill 真实流水带岁末未保护补粮标签
+  PASS  v4 R2 relief 行标签正确
+  PASS  v4 R3 真实 v4 run360 含 harvest 行
+  PASS  v4 R3 使用真实 output_units / seed_reserved_he / yield_breakdown
+  PASS  v4 R3 字段映射不把 v3_net* 当旧 harvest 字段
+  PASS  v4 R8 只引用 R1/R2/R3 旧域可得章节
+  PASS  v4 Builder 两次同参 JSON 逐字相同
+  PASS  v4 Builder 两次同参 Markdown 逐字相同
+  PASS  v4 to_json 可回解析且含全部章节键
+  PASS  v4 Builder 不修改快照与视图入参
+  PASS  v4 source=scenario 时外壳与 snapshot_hash 正确
+  PASS  v4 region 范围报告
+  PASS  region_ids 规范化升序去重
+  PASS  region 范围含两城：R1 两城、R2 48 行
+  PASS  v4 单 region 范围报告
+  PASS  单 region 仅输出该城且 scope 规范
+-- [2] Builder 输入/哈希/结构错误码 --
+  PASS  未知版本 v5 拒 E_REPORT_SCHEMA_UNSUPPORTED
+  PASS  v1 不在报表目标拒 SCHEMA_UNSUPPORTED
+  PASS  非整型版本拒 SCHEMA_UNSUPPORTED
+  PASS  容器规则：v4 夹带 w3_extra 拒 SCHEMA_UNSUPPORTED
+  PASS  容器规则：v6 缺 w3_extra 拒 SCHEMA_UNSUPPORTED
+  PASS  v6 夹带未知 w3_extra 容器拒 SCHEMA_UNSUPPORTED
+  PASS  v7 缺 waterworks_v1 容器拒 SCHEMA_UNSUPPORTED
+  PASS  v7 缺 v6 容器拒 SCHEMA_UNSUPPORTED
+  PASS  v7 夹带未知容器拒 SCHEMA_UNSUPPORTED
+  PASS  Builder 拒绝活的 EconomySession 句柄
+  PASS  source 非法拒 SOURCE_INVALID
+  PASS  scope 校验：scope.kind 非法
+  PASS  scope 校验：scope 年月非法
+  PASS  scope 校验：scope from>to
+  PASS  scope 校验：scope year 非字符串
+  PASS  scope 校验：scope region_ids 空
+  PASS  scope 校验：scope region_ids 未知地区
+  PASS  scope 校验：scope 带未知字段
+  PASS  scope 校验：scope 年负号前导零 -0770 非规范
+  PASS  scope 校验：scope 年带加号 +770 非规范
+  PASS  scope 校验：scope 年正数前导零 0770 非规范
+  PASS  scope 校验：scope 月份非两位 -770-1 非规范
+  PASS  scope 校验：scope 历史期末非快照当前月拒绝混时点
+  PASS  scope 校验：scope 期末晚于快照当前月拒绝未来
+  PASS  v4 视图 tables_hash 错拒且 field_path
+  PASS  v4 视图 tables 缺表拒
+  PASS  v4 快照 economy.table_hash 不一致拒
+  PASS  v4 快照 next_fact_id 不匹配拒
+  PASS  v4 快照缺 rules.seed 拒
+  PASS  v4 范围内出现未知旧事实 kind 拒 UNSUPPORTED_FACT_KIND
+  PASS  store crop_id 非法枚举拒 SNAPSHOT_MALFORMED crop_id
+  PASS  store qty_he 字符串数字不被 int() 强转，拒 SNAPSHOT_MALFORMED qty_he
+  PASS  store reason=test_injection 不得当生产流水，拒 UNSUPPORTED_FACT_KIND reason
+  PASS  diet_month.demand_he 字符串不被强转，拒 SNAPSHOT_MALFORMED demand_he
+  PASS  cattle_bonus_harvest 缺 after_old_fact_id 拒 SNAPSHOT_MALFORMED after_old_fact_id
+  PASS  cattle_bonus_harvest after_old_fact_id 与配对事实不等拒 RECONCILE
+  PASS  cattle_bonus_harvest 配对 store.reason=initial（非 external_store）拒旧账白名单 UNSUPPORTED
+  PASS  granary.accounts 多出未知账户键拒 RECONCILE accounts
+-- [3] v6 R1-R6/R8 与 v7 not_available --
+  PASS  v6 真实混合快照（330日+harvest）生成报告
+  PASS  v6 report_version/schema/source
+  PASS  v6 tables_hash == 视图 == 容器 v6.tables_hash
+  PASS  v6 snapshot_hash 正确
+  PASS  v6 R1~R6/R8 status=ok
+  PASS  v6 R7=not_applicable 且带原因
+  PASS  v6 R1 两城升序
+  PASS  v6 R1 diet_latest.month 取事实年月而非 as_of
+  PASS  v6 R1 latest_harvest 有真实收获摘要
+  PASS  v6 R1 livestock_latest 含六畜与三项战略资源
+  PASS  v6 R1 diet_latest 同时展示 satiety 与 diet_health 不合成
+  PASS  v6 R2 四账×六作物×两城=48 行且 accounts_order 固定
+  PASS  v6 R2 每行四账固定标签与平衡（row 0）
+  PASS  v6 R2 每行四账固定标签与平衡（row 1）
+  PASS  v6 R2 每行四账固定标签与平衡（row 2）
+  PASS  v6 R2 批次损耗有真实 spoilage_loss 条目且 opening_he 取报告期初
+  PASS  v6 R2 general/millet 期初+流入-流出=期末
+  PASS  v6 R3 含收获行，旧 harvest 字段映射为 output_units/seed_reserved_he/yield_breakdown
+  PASS  v6 R3 真实 harvest 字段值逐项一致且不使用 v3_net*/seed_used_he 当旧字段
+  PASS  v6 R3 输出不把牛粮加成重复计入籽粒产量
+  PASS  v6 R4 diet_month 行数=两城×11月=22
+  PASS  v6 R4 行按城/月/fact_id 升序且 P/G/X/T/缺口/肉占比字段闭合
+  PASS  v6 R4 有真实全粟米/低 diet_health 但 satiety 高、缺额为0 的样例（不平均、不推导死亡）
+  PASS  v6 R5 livestock_month 行数=22，六畜列头固定
+  PASS  v6 R5 纯头数、无草料/死亡/疫病/繁殖/屠宰生产字段且肉池不超上限
+  PASS  v6 R4 meat_stock_before_he 与 R5 meat_after_production_he 跨表逐月闭合
+  PASS  v6 R5 输出非空 cattle_bonus_harvest 且含 bp 与 harvest_fact_id/store_fact_id
+  PASS  v6 R5 无已作废 old-W3-06 分组字段（仅六畜纯头数）
+  PASS  v6 R6 opening_food genesis 两城全量保留、source_fact_id=0 的旧 store 配对且算术闭合
+  PASS  v6 R6 牛粮配对存在且字段 bp->bonus->room->stored/overflow 完整
+  PASS  v6 R6 牛粮与旧 harvest/store 真实配对、v3_net_harvest_he=旧 output_units
+  PASS  v6 R6 命名不与岁末未保护补粮混淆
+  PASS  v6 R8 status=ok 且 findings 每条带源章节/fact_id/差值
+  PASS  v6 R8 不引用不存在的 R7/未来章节
+  PASS  v6 R8 对低分/缺额膳食给出 diet_month 依据
+  PASS  v6 两次同参 JSON/Markdown 逐字相同
+  PASS  v6 Builder 不改快照/视图入参
+  PASS  v6 R1/R2/R3 与 v7 旧域规则共有（有 city/grain/yield 三章）
+  PASS  v6 零牛粮 bp=0 快照生成报告
+  PASS  v6 R6 bp=0 牛粮事实保留可见且 stored_he/store_fact_id=0
+  PASS  v6 R5 bp=0 牛粮也在 livestock_month.cattle_bonus_harvest 列示
+  PASS  v6 R6 全零 stored bonus 仍通过旧 harvest 引用与其余配对封闭
+  PASS  v6 R4 展示陈粮/新鲜度与品类单一独立字段而不合成平均分
+  PASS  v7 合法快照生成报告（不拒收）
+  PASS  v7 schema_version=7 且 report_version=w3-report-v1
+  PASS  v7 tables_hash=完整 v7 哈希（非 v6 子集）
+  PASS  v7 R7=not_available 非 0/空对象、带冻结原因
+  PASS  v7 旧域章节 R1-R6/R8 正常（status=ok）
+  PASS  v7 报告 source/快照哈希/scope 正确
+  PASS  v7 无假 R7 数值字段（不输出 rows/资产/受益数字）
+-- [4] v6/v7 双哈希独立与 field_path --
+  PASS  v6 视图 hash 错拒 field_path
+  PASS  v6 改表内容但不更新 hash 拒 field_path
+  PASS  v6 改容器 w3_extra.v6.tables_hash 拒 field_path
+  PASS  v6 缺表拒 tables_hash 路径
+  PASS  v7 视图 hash 错拒 field_path
+  PASS  v7 容器 waterworks_v1.tables_hash 错拒 field_path
+  PASS  v7 容器 v6.tables_hash 错拒 field_path
+  PASS  v7 两哈希互为替代（waterworks_v1 填 v6 子集 hash）拒
+  PASS  v7 两哈希互为替代（v6 填完整 v7 hash）拒
+  PASS  v7 改 v6 子集表并伪造完整 v7 两 hash 后，v6 冻结子集独立重算仍拒
+-- [5] v6 报表对账与真实字段负例 --
+  PASS  旧 harvest 留种字段改成 seed_used_he 拒 RECONCILE_MISMATCH
+  PASS  旧 harvest 无 output_units 仅改名 v3_net_harvest_he 拒 RECONCILE_MISMATCH
+  PASS  v6 旧仓账余额与批次重算不一致拒 RECONCILE_MISMATCH
+  PASS  diet_month meat_eaten_he 与重算不一致拒 RECONCILE_MISMATCH
+  PASS  livestock_month 肉池/肉产重算不闭合拒 RECONCILE_MISMATCH
+  PASS  cattle_bonus_harvest 错配/丢失 store_fact_id 拒 RECONCILE_MISMATCH
+  PASS  opening_food 算术不闭合拒 RECONCILE_MISMATCH
+  PASS  A1 虚构可食种类含 hemp（同步伪造 health=76）拒 RECONCILE grain_crop_kinds
+  PASS  A2 重复项当两种作物（同步伪造 health=76）拒 RECONCILE grain_crop_kinds
+  PASS  A3 自报 old_grain_he=1374 但批次 age_days=0（同步伪造 health=65）拒 RECONCILE old_grain_he
+  PASS  A4 把 general 支取金额改称全来自 relief 拒 RECONCILE grain_general_he
+  PASS  A5 diet_month 重复引用同一 withdrawal fact_id 拒 RECONCILE withdrawal_fact_ids
+  PASS  A6 同一 withdrawal 被第二个月 diet_month 重复引用拒 RECONCILE withdrawal_fact_ids
+  PASS  v6 economy 缺 next_fact_id 拒 SNAPSHOT_MALFORMED
+  PASS  v6 范围未知 kind 拒 UNSUPPORTED_FACT_KIND
+-- [6] ScenarioRunner AC-11 B/C/D、隔离与非法干预 --
+  PASS  Runner 案例 B set_fallow
+  PASS  Runner B set_fallow：validation/原哈希/scenario source/步骤记录正确
+  PASS  Runner B set_fallow：steps 含前后时钟/规范化参数/结果，且控制≠实验哈希
+  PASS  Runner B set_fallow：失败未返回半份结论的字段集完整
+  PASS  Runner 案例 C set_livestock
+  PASS  Runner C set_livestock：validation/原哈希/scenario source/步骤记录正确
+  PASS  Runner C set_livestock：steps 含前后时钟/规范化参数/结果，且控制≠实验哈希
+  PASS  Runner C set_livestock：失败未返回半份结论的字段集完整
+  PASS  Runner 案例 D sow
+  PASS  Runner D sow：validation/原哈希/scenario source/步骤记录正确
+  PASS  Runner D sow：steps 含前后时钟/规范化参数/结果，且控制≠实验哈希
+  PASS  Runner D sow：失败未返回半份结论的字段集完整
+  PASS  Runner B 步骤 op/kind 正确
+  PASS  Runner C 步骤 op/kind 正确
+  PASS  Runner D 步骤 op/kind 正确
+  PASS  Runner 成功案例必有 control_hash != experiment_hash
+  PASS  Runner 空干预数组拒 E_SCENARIO_INTERVENTION_REJECTED
+  PASS  Runner 空干预在 validate_intervention 拒、无报告、原快照不变
+  PASS  Runner 同值 set_livestock(pig=32) 无效果拒 E_SCENARIO_NO_EFFECT
+  PASS  Runner 无效果不返回半份报告且原快照不变
+  PASS  Runner 运行后原快照与 tables 视图逐字未变
+  PASS  Runner 隔离：独立 from_snapshot_v6 建控制克隆
+  PASS  Runner 隔离：独立 from_snapshot_v6 建实验克隆
+  PASS  Runner 隔离：控制克隆初始哈希=原哈希，实验初始=原哈希
+  PASS  Runner 隔离：独立实验 set_fallow
+  PASS  Runner 隔离：实验请求成功
+  PASS  Runner 隔离：独立控制 run_days
+  PASS  Runner 隔离：独立控制 run_days(30) 成功
+  PASS  Runner 隔离：独立实验 run_days
+  PASS  Runner 隔离：独立实验 run_days(30) 成功
+  PASS  Runner 隔离：独立重算 control_hash 相等
+  PASS  Runner 隔离：独立重算 experiment_hash 相等
+  PASS  Runner 隔离：实验/控制快照不同，独立快照仍不共享
+  PASS  Runner 报告 source 强制 scenario 不入 actual
+  PASS  Runner 拒 v4 快照 E_SCENARIO_SCHEMA_UNSUPPORTED
+  PASS  Runner 拒 v7 快照 E_SCENARIO_SCHEMA_UNSUPPORTED
+  PASS  Runner 拒 horizon=0 E_SCENARIO_INTERVENTION_REJECTED
+  PASS  Runner 拒 horizon 非整数 E_SCENARIO_INTERVENTION_REJECTED
+  PASS  Runner 拒非法 report_scope E_REPORT_SCOPE_INVALID
+  PASS  Runner 拒绝视图 tables_hash 不一致
+  PASS  Runner 拒绝 intervention 非数组
+  PASS  Runner 白名单拒 op=store
+  PASS  Runner 拒 op=store 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=earmark
+  PASS  Runner 拒 op=earmark 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=withdraw
+  PASS  Runner 拒 op=withdraw 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=settle_month
+  PASS  Runner 拒 op=settle_month 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=stocktake
+  PASS  Runner 拒 op=stocktake 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=run_days
+  PASS  Runner 拒 op=run_days 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=run_day
+  PASS  Runner 拒 op=run_day 带 step_index=0 且不返回报告
+  PASS  Runner 白名单拒 op=_stage_production
+  PASS  Runner 拒 op=_stage_production 带 step_index=0 且不返回报告
+  PASS  Runner 拒干预携带内部字段 rng
+  PASS  Runner 拒步骤 op 与 kind 不一致
+  PASS  Runner 拒绝合法 op 但规则越界（set_livestock pig=999）
+  PASS  Runner 第 n 步非法整次失败 E_SCENARIO_INTERVENTION_REJECTED
+  PASS  Runner 第 n 步非法：step_index=1、失败不返回半份实验报告、原输入不变
+  PASS  Runner 原快照不可信重演失败 E_SCENARIO_REPLAY_REJECTED
+  PASS  Runner 原快照失败在 validate_original、无半份报告
+  PASS  Runner 接受公开 kind 简写 steps 且与显式 op 一致
+  PASS  v6 Markdown 由同一 envelope 生成、含 R1-R8 章节与解释性标签
+  PASS  analyze_shortage 是纯函数（同 envelope 两次结果规范文本相同）
+-- [7] 第二轮设计复审：R6 opening 锚点/reason、R5 羊毛人口需求与跨月链 --
+  PASS  R6 opening_food 缺 after_old_fact_id 拒 SNAPSHOT_MALFORMED
+  PASS  R6 opening_food after_old_fact_id 错锚 999999 拒 RECONCILE
+  PASS  R6 opening_food reason=nonsense 拒 RECONCILE
+  PASS  R5 冬月 wool need 篡改为 1 并同步 consumed/shortfall/after 仍被人口重算拒
+  PASS  R5 非冬季 winter_wool_need_units 非 0 拒 RECONCILE
+  PASS  R5 非冬季 winter_wool_consumed_units 非 0 拒 RECONCILE
+  PASS  R5 非冬季 winter_wool_shortfall_units 非 0 拒 RECONCILE
+  PASS  R5 羊毛月初存量与上月月末+新增不闭合拒 RECONCILE
+  PASS  R5 羊毛月末存量与月初+新增-民用扣减不闭合拒 RECONCILE
+  PASS  R5 最终羊毛库存与末月月末羊毛不闭合拒 RECONCILE
+-- [8] 第二轮测试复审：旧账来源/反向引用/批次对账 --
+  PASS  旧账追加 store(reason=initial) 拒 UNSUPPORTED_FACT_KIND reason
+  PASS  旧账追加 stocktake_surplus qty777 拒 UNSUPPORTED_FACT_KIND kind
+  PASS  旧账追加未引用 withdrawal 且账户同步但 lots 未同步拒 RECONCILE lots
+  PASS  旧账追加未引用 withdrawal（账户与 lots 同步）R4 反向引用拒
+  PASS  旧账追加两条未引用 withdrawal 仍逐条反向引用拒
+-- [9] 第二轮测试复审：Runner 净零往返/同值两步无报告语义效果拒 --
+  PASS  Runner 去→回 pig 21→32 净零往返拒 E_SCENARIO_NO_EFFECT
+  PASS  Runner 去→回：历史哈希可不同但 diff_sections 为空在 check_effect 拒、无报告原输入不变
+  PASS  Runner 加→减 pig 40→32 净零往返拒 E_SCENARIO_NO_EFFECT
+  PASS  Runner 加→减：历史哈希不同但报告无章节差异被语义判据拒、无报告原输入不变
+  PASS  Runner 同值两步 pig 32→32→32 无新增事实拒 E_SCENARIO_NO_EFFECT
+  PASS  Runner 同值两步：any_added 判据仍保留（check_effect、无报告、原输入不变）
+  PASS  Runner 成功反事实报告携带非空 diff_sections
+  PASS  Runner 净零负例后原快照/tables 仍逐字未变
+== W3-08 RESULT passed=257 failed=0 total=257 ==
+WARNING: 26 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 9 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
