@@ -1,0 +1,131 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-06 v6 六畜测试 ==
+  PASS  v6 装载十五表并交叉校验
+  PASS  v6 tables_hash 64 位且确定可复算
+  INFO  v6 tables_hash=01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c
+  PASS  六畜表常量与定稿一致：上限/工日/肉/粪肥
+  PASS  loader 反例 缺 livestock_params 拒载
+  PASS  loader 反例 初猪超上限 拒载
+  PASS  loader 反例 初马超容量 拒载
+  PASS  loader 反例 初羊毛不一致 拒载
+  PASS  loader 反例 动物顺序错 拒载
+  PASS  create_v6 seed42 QIN
+  PASS  两城六畜初值/战略资源/服务/劳动占位/马场容量均按表冻结
+  PASS  同 seed 两会话 v6 RNG 初态相同且独立
+  PASS  不同 seed v6 RNG 种子不同
+  PASS  首月前推进 29 日
+  PASS  日30 月结前不抽猎、v6 RNG 游标不动
+  PASS  首月 run_days(1) 进入 -770-02-01
+  PASS  月结后 v6 RNG 游标前进（两城各抽一次）
+  PASS  首月恰 2 条 livestock_month，城升序 qixi→weibei
+  PASS  岐西 L_req=694/L_alloc=694/sat=10000，绑定旧 labor_allocate 事实 request1
+  PASS  岐西满人工产出：猪576/蛋120/羊80/猎 raw=floor(20×5×roll/9999)=8、合肉=784
+  PASS  岐西满人工：牛皮10/箭羽120/羊毛增2400
+  PASS  岐西 1 月冬季羊毛：5403+2400，需5403耗5403缺0余2400
+  PASS  岐西粪肥 base22/add22，amendments 3000→3022 且回写共享旧态
+  PASS  岐西服务值：牛粮 bp250、犬治理20
+  PASS  渭北满人工：L_req=856/产出/牛皮12/箭羽100/粪肥27→amendments 3027
+  PASS  查询只读：get_city_resources/livestock_view 返回真实库存、不写快照
+  PASS  继续推进 30 日到 -770-03-01
+  PASS  2 月非冬季：need/consumed/shortfall=0，羊毛库存=期初+新增
+  PASS  粪肥月结续累：2 月 before=1 月 after，after=before+added 并与共享 amendments 一致
+  PASS  全零设置 qin_qixi/pig
+  PASS  全零设置 qin_qixi/cattle
+  PASS  全零设置 qin_qixi/chicken
+  PASS  全零设置 qin_qixi/horse
+  PASS  全零设置 qin_qixi/dog
+  PASS  全零设置 qin_qixi/sheep
+  PASS  全零设置 qin_weibei/pig
+  PASS  全零设置 qin_weibei/cattle
+  PASS  全零设置 qin_weibei/chicken
+  PASS  全零设置 qin_weibei/horse
+  PASS  全零设置 qin_weibei/dog
+  PASS  全零设置 qin_weibei/sheep
+  PASS  全零六畜月结成功并进入 -770-02-01
+  PASS  全零：不调用旧 labor_allocate、L_req/alloc=0、sat=10000、零产出仍写事实并抽猎 roll
+  PASS  全零城仍每城抽 1 次：RNG 末态与同 seed 正常存栏一月末完全相同
+  PASS  缺工场景推进到 day30
+  PASS  先用合法 farm_core 优先需求占满 qixi 剩余工日
+  PASS  缺工月结仍成功写事实
+  PASS  缺工：L_req=694 不减头，sat 同率削减全部产出/服务/粪肥（逐项 floor）
+  PASS  v4 兼容会话创建（同一 v6 表集只取十一表）
+  PASS  v4 对照推进 30 天
+  PASS  v6 捕猎不读写旧 rules.rng：weather/pest/misc 末态与纯 v4 同 seed 30 天完全一致
+  PASS  羊毛不足场景 sheep=0
+  PASS  冬季羊毛不足：need5403/consumed0/shortfall5403/after0，不扣饱食/健康/人口（肉食少羊肉致健康67但非缺羊毛扣分）
+  PASS  羊毛不足公开流程：set_livestock qin_qixi sheep=0
+  PASS  羊毛不足合法公开流程：389 日到 -769-01-30 后结算 1 日到 -769-02-01，次年 1 月 need=当日人口/consumed0/shortfall=人口/after0、不扣人口
+  PASS  拉满 qixi pig=60
+  PASS  拉满 qixi chicken=200
+  PASS  拉满 qixi sheep=160
+  PASS  拉满 qixi dog=40
+  PASS  满产多月：首月池值=产出；首次溢出月 after=2400、overflow=before+prod−2400>0（before 为上月消费后结转）
+  PASS  月界 A：推进到 -770-01-30
+  PASS  月界 A：日30 月结块前调 pig→60
+  PASS  月界 A：adjust 记日期 -770-01-30 且锚=当时旧 frontier=4
+  PASS  月界 A：过日30 月结
+  PASS  月界 A：1 月 livestock_month 使用日30 块前调整后的 pig=60（产出1080）
+  PASS  月界 B：推进 30 日到 -770-02-01 已结 1 月
+  PASS  月界 B：次月月结前调 pig→60
+  PASS  月界 B：含 livestock_adjust 的未结月快照 clone 成功且规范文本相等
+  PASS  月界 B：推进 30 日到 -770-03-01 结算 2 月
+  PASS  月界 B：1 月已结保持 pig=32，2 月才生效 pig=60
+  PASS  注入失败会话创建
+  PASS  注入会话推进 359 日到 -770-12-30
+  PASS  注入会话当前为 -770-12-30 且 12 月未结
+  PASS  日30 岁末注入失败：run_day 失败并回滚整月
+  PASS  失败后 v6 月结事实仍只有 22 条 livestock_month、时钟未推进
+  PASS  回滚后重试成功进入 -769-01-01（v6 事实 24 条、年结1）
+  PASS  钩子会话推进到 -770-12-01
+  PASS  钩子前服务值：岐西 cattle_harvest_bonus_bp=250（上一月已提交）
+  PASS  普通日 harvest qin_qixi_p02 成功
+  PASS  旧 harvest 照常 POSTED：output_units 净产、seed_reserved_he 留种、yield_breakdown 四键、无 v3_net 新字段
+  PASS  每笔五谷 harvest 恰写一条 cattle_bonus_harvest
+  PASS  牛粮字段/数量：bp=250、v3_net=output_units、room_before=预入库余容、bonus=floor(net×bp/10000)、stored=min(bonus,room)、overflow=bonus−stored
+  PASS  正余容正例：stored>0、配一对旧 store 且受旧冻结规则过账
+  PASS  配对旧 store：external_store/general/同作物/qty=stored_he/source_fact_id=harvest fact_id
+  PASS  旧账新增恰 harvest 与一条配对 store（无重复入库、无旧 harvest 加字段）
+  PASS  含普通 harvest 钩子与 cattle_bonus_harvest 的快照 clone 成功且规范文本逐字相等
+  PASS  钩子显式拒未过账籽粒 harvest（V6_HARVEST_NOT_POSTED），不产粮/不写事实
+  PASS  hemp 纤维不写牛粮加成事实、不触发籽粒 POSTED 要求（兼容旧非籽粒路径）
+  PASS  v6 快照把真实籽粒 harvest 回滚为 PENDING 拒收
+  PASS  v6 快照篡改旧 harvest output_units 拒收
+  PASS  v6 快照篡改 cattle_bonus_harvest.stored_he 拒收
+  PASS  v6 快照删除 cattle_bonus_harvest 事实拒收
+  PASS  v6 快照破坏配对 store 的 source_fact_id 拒收
+  PASS  钩子/负例之后原会话快照未被改动
+  PASS  补粮夹具：含普通 harvest 的快照 clone 成功
+  PASS  真实 harvest 后跨岁末产生 relief_refill 事实
+  PASS  重复 relief_refill 追加账尾拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  重复 relief_refill 插中间并重编号拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  混合历史：手工 farm_core 配工 qin_qixi_p01
+  PASS  混合历史：transfer_people qin_qixi→qin_weibei farmers age20 male qty1
+  PASS  混合历史：hidden_attachment qin_qixi crafts age20 male qty1 attach
+  PASS  混合历史：set_livestock qin_qixi pig=40
+  PASS  混合历史：run_days(11) 到 -770-01-12
+  PASS  混合历史：qin_qixi_p02 追肥 fertilize_apply
+  PASS  混合历史：qin_qixi_p02 防虫 protect_pest
+  PASS  混合历史：qin_qixi_p01 set_fallow
+  PASS  混合历史前段事实：手工配工+田管+调人+隐藏+调头+休耕均已入旧/v6 账
+  PASS  混合历史中段（田管/调人/隐藏/休耕后）clone 成功且规范文本逐字相等
+  PASS  混合历史：run_days(118) 到 -770-05-10
+  PASS  混合历史：普通 harvest qin_qixi_p02
+  PASS  混合历史首个 harvest 后旧 harvest_yield=1、v6 cattle_bonus_harvest=1
+  PASS  混合历史：run_days(111) 到 -770-09-01
+  PASS  混合历史：公开 sow wheat qin_qixi_p01 area_mu=1
+  PASS  混合历史：run_days(240) 跨岁末到 -769-05-01
+  PASS  混合历史：播种后普通 harvest qin_qixi_p01
+  PASS  混合历史终态时钟 -769-05-01 且 sow=1、harvest_yield=2、cattle_bonus=2、livestock_month/diet_month 各32
+  PASS  混合历史最终快照 clone 恢复成功且规范文本逐字相等
+  PASS  混合历史最终快照 from_snapshot_v6 直接恢复成功且规范文本逐字相等
+  PASS  混合历史 clone 的 state/rules/RNG/双账/tables_hash 逐字一致
+  PASS  混合历史 clone 续跑 30 日与不中断一致（时钟/state/rules/RNG/双账/规范文本）
+  PASS  保留 demander 夹具：v6 先推进1日
+  PASS  v6 公开 labor_allocate 拒保留 demander w3_06_livestock/pasture_herding → V6_RESERVED_DEMANDER_FORBIDDEN 且 facts 为空/整快照与双账/RNG/哈希逐字不变
+  PASS  v6 公开 labor_allocate 拒保留 demander w3_07_waterworks/water_corvee → V6_RESERVED_DEMANDER_FORBIDDEN 且 facts 为空/整快照与双账/RNG/哈希逐字不变
+  PASS  v6 公开 labor_allocate 拒保留 demander w3_07_waterworks/water_construction → V6_RESERVED_DEMANDER_FORBIDDEN 且 facts 为空/整快照与双账/RNG/哈希逐字不变
+  PASS  v6 公开混合 demands 含后项保留 demander 也整笔拒绝且零副作用
+  PASS  保留 demander 被拒后，v6 会话继续 run_days(29) 正常到月结并生成岁牧 labor_allocation
+  PASS  保留 demander 被拒后月结正常：v6 产 livestock_month/diet_month 且旧 labor_allocation 使用 w3_06_livestock
+W3-06 RESULT passed=126 failed=0 total=126

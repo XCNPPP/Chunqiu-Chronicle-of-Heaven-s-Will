@@ -1170,3 +1170,274 @@ static func validate_tables_v4(raw_tables: Variant) -> Dictionary:
 
 static func _is_int_in(v: Variant, lo: int, hi: int) -> bool:
 	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and ValueUtils.is_integral(v) and int(v) >= lo and int(v) <= hi
+
+
+# ============================================================ W3-05/06 v6 新表（仅 v6 读取）
+const DIET_PATH := "res://data/w3/w3_diet_params.json"
+const LIVESTOCK_PATH := "res://data/w3/w3_livestock_params.json"
+const INITIAL_LIVESTOCK_PATH := "res://data/w3/w3_initial_livestock.json"
+const HORSE_CAPACITY_PATH := "res://data/w3/w3_horse_pasture_capacity.json"
+const DIET_SCHEMA_PATH := "res://data/schema/w3_diet_params.schema.json"
+const LIVESTOCK_SCHEMA_PATH := "res://data/schema/w3_livestock_params.schema.json"
+const INITIAL_LIVESTOCK_SCHEMA_PATH := "res://data/schema/w3_initial_livestock.schema.json"
+const HORSE_CAPACITY_SCHEMA_PATH := "res://data/schema/w3_horse_pasture_capacity.schema.json"
+const V6_NEW_TABLE_KEYS := ["diet_params", "livestock_params", "initial_livestock", "horse_pasture_capacity"]
+const V6_TABLE_KEYS := ["population_params", "regions", "crops", "soil_params", "initial_lands", "weather_params", "operation_params", "disaster_params", "warm_winter_params", "granary_params", "initial_granaries", "diet_params", "livestock_params", "initial_livestock", "horse_pasture_capacity"]
+const V6_ANIMALS := ["pig", "cattle", "chicken", "horse", "dog", "sheep"]
+const V6_FIVE_ANIMALS := ["pig", "cattle", "chicken", "dog", "sheep"]
+
+static func hash_tables_v6(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V6_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+static func load_tables_v6() -> Dictionary:
+	var paths: Dictionary = {"population_params": PARAMS_PATH, "regions": REGIONS_PATH, "crops": CROPS_PATH, "soil_params": SOIL_PATH, "initial_lands": INITIAL_LANDS_PATH, "weather_params": WEATHER_PATH, "operation_params": OPERATION_PATH, "disaster_params": DISASTER_PATH, "warm_winter_params": WARM_WINTER_PATH, "granary_params": GRANARY_PATH, "initial_granaries": INITIAL_GRANARIES_PATH, "diet_params": DIET_PATH, "livestock_params": LIVESTOCK_PATH, "initial_livestock": INITIAL_LIVESTOCK_PATH, "horse_pasture_capacity": HORSE_CAPACITY_PATH}
+	var docs: Dictionary = {}
+	for key in V6_TABLE_KEYS:
+		var rr: Dictionary = _read_json(str(paths[key]))
+		if not bool(rr.get("ok", false)):
+			return _fail("%s 表不可读：%s" % [key, str(rr.get("error", ""))])
+		docs[key] = rr["value"]
+	return validate_tables_v6(docs)
+
+static func validate_tables_v6(raw_tables: Variant) -> Dictionary:
+	if typeof(raw_tables) != TYPE_DICTIONARY:
+		return _fail("w3_tables_v6 必须是字典")
+	var raw: Dictionary = raw_tables as Dictionary
+	if not _has_exact_keys(raw, V6_TABLE_KEYS):
+		return _fail("w3_tables_v6 顶层必须且只能包含 %s" % str(V6_TABLE_KEYS))
+	var v4raw: Dictionary = {}
+	for key in V4_TABLE_KEYS:
+		v4raw[key] = raw[key]
+	var r4: Dictionary = validate_tables_v4(v4raw)
+	if not bool(r4.get("ok", false)):
+		return _fail("v4 十一表校验失败：%s" % str(r4.get("error", "")))
+	var norm: Variant = _normalize_integral({"diet_params": raw["diet_params"], "livestock_params": raw["livestock_params"], "initial_livestock": raw["initial_livestock"], "horse_pasture_capacity": raw["horse_pasture_capacity"]})
+	if typeof(norm) != TYPE_DICTIONARY:
+		return _fail("v6 新表规范化失败")
+	var nd: Dictionary = norm as Dictionary
+	var err: String = _schema_validate(nd["diet_params"], DIET_SCHEMA_PATH)
+	if err != "": return _fail(err)
+	err = _schema_validate(nd["livestock_params"], LIVESTOCK_SCHEMA_PATH)
+	if err != "": return _fail(err)
+	err = _schema_validate(nd["initial_livestock"], INITIAL_LIVESTOCK_SCHEMA_PATH)
+	if err != "": return _fail(err)
+	err = _schema_validate(nd["horse_pasture_capacity"], HORSE_CAPACITY_SCHEMA_PATH)
+	if err != "": return _fail(err)
+	var tables: Dictionary = (r4["tables"] as Dictionary).duplicate(true)
+	for key in V6_NEW_TABLE_KEYS:
+		tables[key] = (nd[key] as Dictionary).duplicate(true)
+	var rids: Array = []
+	for rrmeta in tables["regions"]["regions"]:
+		rids.append(str(rrmeta["id"]))
+	var diet: Dictionary = tables["diet_params"]
+	var crops: Array = diet["edible_crops"]
+	if crops != ["millet", "broomcorn", "soybean", "wheat", "rice"]:
+		return _fail("diet edible_crops 必须为五谷可食名单")
+	if not crops.has(str(diet["opening_food_crop"])):
+		return _fail("diet opening_food_crop 必须是可食作物")
+	var coeff: Dictionary = diet["ration_coeff_bp"]
+	for band in ["child_0_11", "teen_12_15", "adult_16_59", "elder_60_plus"]:
+		if typeof(coeff.get(band, null)) != TYPE_DICTIONARY:
+			return _fail("diet ration_coeff_bp 缺年龄段 %s" % band)
+		for sex in ["male", "female"]:
+			if not coeff[band].has(sex) or not ValueUtils.is_integral(coeff[band][sex]) or int(coeff[band][sex]) < 0 or int(coeff[band][sex]) > 20000:
+				return _fail("diet ration_coeff_bp.%s.%s 非法" % [band, sex])
+	if int(diet["meat_target_bp"]) <= 0 or int(diet["satiety_loss_full_gap_points"]) < 0 or int(diet["satiety_recovery_points"]) < 0:
+		return _fail("diet 常量非法")
+	if int(diet["stale_after_days"]) < 0 or int(diet["freshness_points_max"]) + int(diet["meat_points_max"]) + int(diet["diversity_points_per_crop"]) * int(diet["max_edible_crop_kinds"]) > 100:
+		return _fail("diet 健康分权重超过 100")
+	var live: Dictionary = tables["livestock_params"]
+	var lr_sorted: Array = (live["region_ids"] as Array).duplicate()
+	var rr_sorted: Array = rids.duplicate()
+	lr_sorted.sort()
+	rr_sorted.sort()
+	if lr_sorted != rr_sorted:
+		return _fail("livestock region_ids 必须与 regions 表一致")
+	if live["animal_ids"] != V6_ANIMALS:
+		return _fail("livestock animal_ids 必须为六畜顺序")
+	for a in V6_FIVE_ANIMALS:
+		if not live["city_caps"].has(a) or int(live["city_caps"][a]) < 0:
+			return _fail("livestock city_caps 缺 %s" % a)
+	for a in V6_ANIMALS:
+		for mapname in ["labor_days_per_100_head_month", "manure_units_per_100_head_month"]:
+			if not live[mapname].has(a) or int(live[mapname][a]) < 0:
+				return _fail("livestock %s 缺 %s" % [mapname, a])
+	for a in ["pig", "chicken", "sheep"]:
+		if not live["meat_he_per_head_month"].has(a) or int(live["meat_he_per_head_month"][a]) < 0:
+			return _fail("livestock meat 系数缺 %s" % a)
+	for c in live["winter_months"]:
+		if not ValueUtils.is_integral(c) or int(c) < 1 or int(c) > 12:
+			return _fail("livestock winter_months 非法")
+	if int(live["meat_storage_cap_he"]) <= 0 or int(live["hunt_roll_max"]) <= 0:
+		return _fail("livestock 常量非法")
+	var horse_caps: Dictionary = tables["horse_pasture_capacity"]["horse_pasture_capacity_heads"]
+	if not _has_exact_keys(horse_caps, rids):
+		return _fail("horse_pasture_capacity 必须恰含八城")
+	var init_rows: Array = tables["initial_livestock"]["livestock"]
+	if init_rows.size() != rids.size():
+		return _fail("initial_livestock 行数非法")
+	var seen: Dictionary = {}
+	for row in init_rows:
+		if typeof(row) != TYPE_DICTIONARY or typeof(row.get("region_id", null)) != TYPE_STRING or not rids.has(str(row["region_id"])):
+			return _fail("initial_livestock region_id 非法")
+		var rid: String = str(row["region_id"])
+		if seen.has(rid):
+			return _fail("initial_livestock 重复地区：%s" % rid)
+		seen[rid] = true
+		if not _has_exact_keys(row.get("heads", {}), V6_ANIMALS):
+			return _fail("initial_livestock %s heads 非法" % rid)
+		for a in V6_FIVE_ANIMALS:
+			if int(row["heads"][a]) < 0 or int(row["heads"][a]) > int(live["city_caps"][a]):
+				return _fail("initial_livestock %s.%s 超上限" % [rid, a])
+		if int(row["heads"]["horse"]) < 0 or int(row["heads"]["horse"]) > int(horse_caps[rid]):
+			return _fail("initial_livestock %s.horse 超马场容量" % rid)
+		if int(row["initial_wool_units"]) < 0 or int(row["initial_wool_units"]) != int(live["initial_wool_units_by_region"][rid]):
+			return _fail("initial_livestock %s.initial_wool_units 与参数表不一致" % rid)
+	for rid2 in rids:
+		if not seen.has(rid2):
+			return _fail("initial_livestock 缺地区：%s" % str(rid2))
+		if int(horse_caps[rid2]) < 0:
+			return _fail("horse_pasture_capacity.%s 非法" % str(rid2))
+	for a in ["cattle_hide_units_per_head_month", "arrow_feather_units_per_chicken_month", "wool_units_per_sheep_month", "dog_governance_points_per_dog", "dog_governance_cap_points", "cattle_harvest_bonus_bp_per_head", "cattle_harvest_bonus_cap_bp", "winter_wool_units_per_person_month"]:
+		if int(live[a]) < 0:
+			return _fail("livestock.%s 非法" % a)
+	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v6(tables)}
+
+# ============================================================ W3-07 v7 水利表（新增，不改 v6 入口）
+const WATERWORKS_PARAMS_PATH := "res://data/w3/w3_waterworks_params.json"
+const INITIAL_WATERWORKS_PATH := "res://data/w3/w3_initial_waterworks.json"
+const WATERWORKS_SCHEMA_PATH := "res://data/schema/w3_waterworks_params.schema.json"
+const INITIAL_WATERWORKS_SCHEMA_PATH := "res://data/schema/w3_initial_waterworks.schema.json"
+const V7_WATER_TABLE_KEYS := ["waterworks_params", "initial_waterworks"]
+const V7_TABLE_KEYS := ["population_params", "regions", "crops", "soil_params", "initial_lands", "weather_params", "operation_params", "disaster_params", "warm_winter_params", "granary_params", "initial_granaries", "diet_params", "livestock_params", "initial_livestock", "horse_pasture_capacity", "waterworks_params", "initial_waterworks"]
+const WATERWORKS_KINDS := ["canal", "pond", "dyke", "well"]
+
+static func hash_tables_v7(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V7_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+static func hash_tables_waterworks(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V7_WATER_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+static func load_tables_v7() -> Dictionary:
+	var paths: Dictionary = {"population_params": PARAMS_PATH, "regions": REGIONS_PATH, "crops": CROPS_PATH, "soil_params": SOIL_PATH, "initial_lands": INITIAL_LANDS_PATH, "weather_params": WEATHER_PATH, "operation_params": OPERATION_PATH, "disaster_params": DISASTER_PATH, "warm_winter_params": WARM_WINTER_PATH, "granary_params": GRANARY_PATH, "initial_granaries": INITIAL_GRANARIES_PATH, "diet_params": DIET_PATH, "livestock_params": LIVESTOCK_PATH, "initial_livestock": INITIAL_LIVESTOCK_PATH, "horse_pasture_capacity": HORSE_CAPACITY_PATH, "waterworks_params": WATERWORKS_PARAMS_PATH, "initial_waterworks": INITIAL_WATERWORKS_PATH}
+	var docs: Dictionary = {}
+	for key in V7_TABLE_KEYS:
+		var rr: Dictionary = _read_json(str(paths[key]))
+		if not bool(rr.get("ok", false)):
+			return _fail("%s 表不可读：%s" % [key, str(rr.get("error", ""))])
+		docs[key] = rr["value"]
+	return validate_tables_v7(docs)
+
+static func validate_tables_v7(raw_tables: Variant) -> Dictionary:
+	if typeof(raw_tables) != TYPE_DICTIONARY:
+		return _fail("w3_tables_v7 必须是字典")
+	var raw: Dictionary = raw_tables as Dictionary
+	if not _has_exact_keys(raw, V7_TABLE_KEYS):
+		return _fail("w3_tables_v7 顶层必须且只能包含 %s" % str(V7_TABLE_KEYS))
+	var v6raw: Dictionary = {}
+	for key in V6_TABLE_KEYS:
+		v6raw[key] = raw[key]
+	var r6: Dictionary = validate_tables_v6(v6raw)
+	if not bool(r6.get("ok", false)):
+		return _fail("v6 十五表校验失败：%s" % str(r6.get("error", "")))
+	var norm: Variant = _normalize_integral({"waterworks_params": raw["waterworks_params"], "initial_waterworks": raw["initial_waterworks"]})
+	if typeof(norm) != TYPE_DICTIONARY:
+		return _fail("v7 水利新表规范化失败")
+	var nd: Dictionary = norm as Dictionary
+	var err: String = _schema_validate(nd["waterworks_params"], WATERWORKS_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	err = _schema_validate(nd["initial_waterworks"], INITIAL_WATERWORKS_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	var tables: Dictionary = (r6["tables"] as Dictionary).duplicate(true)
+	for key in V7_WATER_TABLE_KEYS:
+		tables[key] = (nd[key] as Dictionary).duplicate(true)
+	var rids: Array = []
+	for rrmeta in tables["regions"]["regions"]:
+		rids.append(str(rrmeta["id"]))
+	rids.sort()
+	var wp: Dictionary = tables["waterworks_params"]
+	if int(wp["max_assets_per_region"]) < 1:
+		return _fail("waterworks max_assets_per_region 必须 >= 1")
+	if int(wp["initial_new_condition"]) < 0 or int(wp["initial_new_condition"]) > 100:
+		return _fail("waterworks initial_new_condition 非法")
+	if int(wp["dyke_breach_condition_points"]) < 0 or int(wp["breach_repair_condition_floor"]) > 100 or int(wp["breach_repair_condition_floor"]) < int(wp["dyke_breach_condition_points"]):
+		return _fail("waterworks 堤防阈值非法")
+	for kind in WATERWORKS_KINDS:
+		var tpl: Dictionary = wp["kind_templates"][kind]
+		for k in ["design_irrigation_points", "design_drainage_points", "design_drought_buffer_bp", "design_waterlog_drain_bp", "design_dyke_protection_bp", "service_labor_days", "service_grain_he", "service_recovery_points", "service_desilt_bp", "neglect_decay_points", "neglect_silt_add_bp", "build_labor_days", "build_grain_he"]:
+			if int(tpl[k]) < 0:
+				return _fail("waterworks kind_templates.%s.%s 非法" % [kind, k])
+		for k2 in ["design_drought_buffer_bp", "design_waterlog_drain_bp", "design_dyke_protection_bp"]:
+			if int(tpl[k2]) > 10000:
+				return _fail("waterworks kind_templates.%s.%s 超过 10000" % [kind, k2])
+		if int(tpl["service_desilt_bp"]) > 10000 or int(tpl["neglect_silt_add_bp"]) > 10000:
+			return _fail("waterworks kind_templates.%s 泥沙 bp 超过 10000" % kind)
+	var seeds: Array = tables["initial_waterworks"]["assets"]
+	var seen_ids: Dictionary = {}
+	var by_region: Dictionary = {}
+	for row in seeds:
+		var aid: String = str(row["asset_id"])
+		if seen_ids.has(aid):
+			return _fail("initial_waterworks asset_id 重复：%s" % aid)
+		seen_ids[aid] = true
+		var rid: String = str(row["region_id"])
+		if not rids.has(rid):
+			return _fail("initial_waterworks 未知地区：%s" % rid)
+		if not by_region.has(rid):
+			by_region[rid] = []
+		by_region[rid].append(row)
+		var bpids: Array = row["benefit_plot_ids"]
+		if bpids.is_empty():
+			return _fail("WATERWORKS_INITIAL_PLOTS_INVALID：initial_waterworks %s benefit_plot_ids 不得为空" % aid)
+		var seen_p: Dictionary = {}
+		for pidv in bpids:
+			if typeof(pidv) != TYPE_STRING or str(pidv) == "":
+				return _fail("WATERWORKS_INITIAL_PLOTS_INVALID：initial_waterworks %s benefit_plot_ids 元素必须为非空字符串" % aid)
+			var pid: String = str(pidv)
+			if seen_p.has(pid):
+				return _fail("WATERWORKS_INITIAL_PLOTS_INVALID：initial_waterworks %s benefit_plot_ids 重复：%s" % [aid, pid])
+			seen_p[pid] = true
+			if not _plot_exists_for_region(tables, rid, pid):
+				return _fail("WATERWORKS_INITIAL_PLOTS_INVALID：initial_waterworks %s 受益地块不属于地区：%s" % [aid, pid])
+			if not _plot_is_cultivable_for_region(tables, rid, pid):
+				return _fail("WATERWORKS_INITIAL_PLOTS_INVALID：initial_waterworks %s 受益地块非可耕地：%s" % [aid, pid])
+		if int(row["condition"]) < 0 or int(row["condition"]) > 100 or int(row["silt_bp"]) < 0 or int(row["silt_bp"]) > 10000:
+			return _fail("initial_waterworks %s condition/silt_bp 非法" % aid)
+	for rid2 in rids:
+		if int(wp["engineering_budget_he_by_region"][rid2]) < 0:
+			return _fail("engineering_budget_he_by_region.%s 非法" % rid2)
+		if (by_region.get(rid2, []) as Array).is_empty():
+			return _fail("WATERWORKS_INITIAL_ASSETS_MISSING：地区 %s 至少需要 1 项初始水利资产" % rid2)
+		if (by_region.get(rid2, []) as Array).size() > int(wp["max_assets_per_region"]):
+			return _fail("initial_waterworks %s 超过 max_assets_per_region" % rid2)
+	var out: Dictionary = {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v7(tables), "waterworks_hash": hash_tables_waterworks(tables)}
+	return out
+
+static func _plot_exists_for_region(tables: Dictionary, rid: String, pid: String) -> bool:
+	for row in tables["initial_lands"]["regions"]:
+		if str(row["region_id"]) != rid:
+			continue
+		for p in row["plots"]:
+			if str(p["id"]) == pid:
+				return true
+	return false
+
+static func _plot_is_cultivable_for_region(tables: Dictionary, rid: String, pid: String) -> bool:
+	for row in tables["initial_lands"]["regions"]:
+		if str(row["region_id"]) != rid:
+			continue
+		for p in row["plots"]:
+			if str(p["id"]) == pid:
+				return bool(p.get("cultivable", false))
+	return false

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_initial_waterworks",
+  "assets": [
+    {
+      "asset_id": "ww_qin_weibei_well",
+      "region_id": "qin_weibei",
+      "kind": "well",
+      "benefit_plot_ids": [
+        "qin_weibei_p01"
+      ],
+      "condition": 78,
+      "silt_bp": 400
+    },
+    {
+      "asset_id": "ww_qin_qixi_canal",
+      "region_id": "qin_qixi",
+      "kind": "canal",
+      "benefit_plot_ids": [
+        "qin_qixi_p01",
+        "qin_qixi_p02"
+      ],
+      "condition": 86,
+      "silt_bp": 900
+    },
+    {
+      "asset_id": "ww_jin_jinbeiyuan_pond",
+      "region_id": "jin_jinbeiyuan",
+      "kind": "pond",
+      "benefit_plot_ids": [
+        "jin_jinbeiyuan_p01",
+        "jin_jinbeiyuan_p02"
+      ],
+      "condition": 82,
+      "silt_bp": 1300
+    },
+    {
+      "asset_id": "ww_jin_fenghui_canal",
+      "region_id": "jin_fenghui",
+      "kind": "canal",
+      "benefit_plot_ids": [
+        "jin_fenghui_p01",
+        "jin_fenghui_p02"
+      ],
+      "condition": 74,
+      "silt_bp": 1600
+    },
+    {
+      "asset_id": "ww_qi_linzi_canal",
+      "region_id": "qi_linzi",
+      "kind": "canal",
+      "benefit_plot_ids": [
+        "qi_linzi_p01",
+        "qi_linzi_p02"
+      ],
+      "condition": 90,
+      "silt_bp": 500
+    },
+    {
+      "asset_id": "ww_qi_haibin_dyke",
+      "region_id": "qi_haibin",
+      "kind": "dyke",
+      "benefit_plot_ids": [
+        "qi_haibin_p01",
+        "qi_haibin_p02"
+      ],
+      "condition": 70,
+      "silt_bp": 1100
+    },
+    {
+      "asset_id": "ww_chu_jianghan_dyke",
+      "region_id": "chu_jianghan",
+      "kind": "dyke",
+      "benefit_plot_ids": [
+        "chu_jianghan_p01",
+        "chu_jianghan_p02"
+      ],
+      "condition": 80,
+      "silt_bp": 800
+    },
+    {
+      "asset_id": "ww_chu_yunmeng_pond",
+      "region_id": "chu_yunmeng",
+      "kind": "pond",
+      "benefit_plot_ids": [
+        "chu_yunmeng_p01",
+        "chu_yunmeng_p02"
+      ],
+      "condition": 68,
+      "silt_bp": 1500
+    }
+  ]
+}

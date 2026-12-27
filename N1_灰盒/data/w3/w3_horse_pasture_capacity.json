@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_horse_pasture_capacity",
+  "horse_pasture_capacity_heads": {
+    "qin_qixi": 32,
+    "qin_weibei": 48,
+    "jin_fenghui": 24,
+    "jin_jinbeiyuan": 40,
+    "qi_linzi": 24,
+    "qi_haibin": 16,
+    "chu_jianghan": 20,
+    "chu_yunmeng": 16
+  }
+}

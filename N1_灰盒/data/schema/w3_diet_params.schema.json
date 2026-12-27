@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "adult_male_monthly_ration_he",
+    "ration_coeff_bp",
+    "opening_food_months",
+    "opening_food_crop",
+    "edible_crops",
+    "diversity_points_per_crop",
+    "max_edible_crop_kinds",
+    "stale_after_days",
+    "freshness_points_max",
+    "meat_target_bp",
+    "meat_points_max",
+    "satiety_loss_full_gap_points",
+    "satiety_recovery_points",
+    "initial_satiety",
+    "initial_diet_health"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_diet_params"
+    },
+    "adult_male_monthly_ration_he": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ration_coeff_bp": {
+      "type": "object"
+    },
+    "opening_food_months": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "opening_food_crop": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edible_crops": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "diversity_points_per_crop": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_edible_crop_kinds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stale_after_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "freshness_points_max": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "meat_target_bp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "meat_points_max": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "satiety_loss_full_gap_points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "satiety_recovery_points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "initial_satiety": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "initial_diet_health": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

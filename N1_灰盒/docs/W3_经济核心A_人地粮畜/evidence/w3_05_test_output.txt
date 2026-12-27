@@ -1,0 +1,111 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-05 v6 膳食测试 ==
+  PASS  v6 装载十五表并交叉校验
+  PASS  v6 tables_hash 为 64 位且确定可复算
+  PASS  loader 反例：diet 可食作物表不全拒载
+  PASS  loader 反例：opening_food_crop=hemp 拒载
+  PASS  loader 反例：meat_target_bp=0 拒载
+  PASS  create_v6 seed42 QIN
+  PASS  v6 快照恰为四顶层键且 w3_schema_version=6
+  PASS  w3_extra 恰含 v6，容器恰含五键
+  PASS  v6 容器 tables_hash 等于完整表集哈希
+  PASS  只激活秦两城
+  PASS  genesis 每激活城一条 opening_food，id=1..2 锚=2
+  PASS  genesis 旧 store 两条 external_store/general/millet/source=0
+  PASS  岐西 opening_food 字段/公式逐项正确
+  PASS  渭北 opening_food 字段/公式逐项正确
+  PASS  岐西补后总占用=容量 120000、可食=59700
+  PASS  v6 新初态六畜头数/初始羊毛/肉池/服务/劳动占位
+  PASS  创建 QIN 用于八城 D 核对
+  PASS  D[qin_qixi]=14466
+  PASS  D[qin_weibei]=11346
+  PASS  创建 JIN 用于八城 D 核对
+  PASS  D[jin_fenghui]=15467
+  PASS  D[jin_jinbeiyuan]=12188
+  PASS  创建 QI 用于八城 D 核对
+  PASS  D[qi_haibin]=10935
+  PASS  D[qi_linzi]=14297
+  PASS  创建 CHU 用于八城 D 核对
+  PASS  D[chu_jianghan]=14222
+  PASS  D[chu_yunmeng]=10061
+  PASS  set_livestock 改头成功写 livestock_adjust
+  PASS  set_livestock 同值无操作、不写事实、快照不变
+  PASS  set_livestock 反例 negative 拒 INVALID_LIVESTOCK_COUNT 且回滚
+  PASS  set_livestock 反例 float 拒 INVALID_LIVESTOCK_COUNT 且回滚
+  PASS  set_livestock 反例 unknown_animal 拒 INVALID_LIVESTOCK_COUNT 且回滚
+  PASS  set_livestock 反例 city_cap 拒 LIVESTOCK_CAP_EXCEEDED 且回滚
+  PASS  set_livestock 反例 horse_cap 拒 HORSE_PASTURE_CAPACITY_EXCEEDED 且回滚
+  PASS  set_livestock 反例 cross_nation 拒 CROSS_NATION_FORBIDDEN 且回滚
+  PASS  v6 运行态禁外部/手工旧交易 withdraw
+  PASS  v6 运行态禁外部/手工旧交易 store
+  PASS  v6 运行态禁外部/手工旧交易 earmark
+  PASS  v6 运行态禁外部/手工旧交易 settle_month
+  PASS  v6 运行态禁外部/手工旧交易 stocktake
+  PASS  v6 运行态禁外部/手工旧交易 stocktake_surplus
+  PASS  v6 运行态禁外部/手工旧交易 stocktake_shortage
+  PASS  v6 运行态禁外部/手工旧交易 unknown_kind_probe
+  PASS  v6 运行态禁真实公开 kind=stocktake（盘亏10）：拒 V6_EXTERNAL_OLD_TXN_FORBIDDEN 且快照/双账/库存/RNG/clock 逐字不变
+  PASS  盘盈前置夹具：run_days(30) 后余容足够使盘面+10 不超仓容
+  PASS  v6 运行态禁真实公开 kind=stocktake（盘盈10）：拒 V6_EXTERNAL_OLD_TXN_FORBIDDEN 且快照/双账/库存/RNG/clock 逐字不变
+  PASS  v6 运行态禁真实公开 kind=stocktake（盘面相等）：拒 V6_EXTERNAL_OLD_TXN_FORBIDDEN 且快照/双账/库存/RNG/clock 逐字不变
+  PASS  首月推进 29 日到 -770-01-30
+  PASS  day30 未月结：无 livestock_month/diet_month
+  PASS  day30 未月结快照 from_snapshot_v6 成功且规范文本逐字相等
+  PASS  首月 run_days(1) 完成月结并进入 -770-02-01
+  PASS  首月末进入 -770-02-01
+  PASS  首月恰写 2 条 livestock_month + 2 条 diet_month（城升序）
+  PASS  岐西首月六畜劳动：L_req=694、L_alloc=694、sat=10000、绑定劳动事实
+  PASS  岐西首月产出/肉池/战略资源/服务/粪肥按表值
+  PASS  岐西首月冬季羊毛：5403+2400→需5403/耗5403/缺0/余2400
+  PASS  岐西首月粪肥 base22/add22→amendments 3000→3022
+  PASS  岐西首月 diet：D14466/计划肉724/粮13742/肉24/无缺口
+  PASS  岐西首月 withdrawal 恰一条 general/food/13742、全 FIFO、绑定 id/锚
+  PASS  withdrawal 逐批 quantity_he 合计=13742=df.grain_general_he
+  PASS  岐西首月饱食 100→100、健康 100→68（1种粮/全新鲜/肉达标）
+  PASS  渭北首月 D11346、P568、粮10778、饱食100、健康68
+  PASS  首月旧账顺序：labor(qixi,weibei)→withdrawal(qixi,weibei)→spoilage(qixi,weibei)
+  PASS  岐西月损 misc_roll 与规则流独立可读、且发生在膳食支取后
+  PASS  全激活城已结且时钟已到次月：正确 -770-01-30 二次 settle_month_block 幂等空操作、无新事实、RNG/rules/快照不变
+  PASS  全已结月份但 d=29：日期校验先于幂等早退，拒 V6_SETTLE_DATE_INVALID 且无写入
+  PASS  月结非法月份 m=13：拒 V6_SETTLE_DATE_INVALID 且无写入
+  PASS  月结年份超出时钟合法范围：拒 V6_SETTLE_DATE_INVALID 且无写入
+  PASS  未到日30：settle_month_block 拒 V6_SETTLE_DATE_INVALID 且无写入
+  PASS  日30 但月份不符：settle_month_block 拒 V6_SETTLE_DATE_INVALID 且无写入
+  PASS  部分已结非法状态：settle_month_block 拒 V6_SETTLE_PARTIAL_SETTLED 且 RNG/双账/快照不变
+  PASS  D==0 内部边界夹具：时钟推进到 -770-01-30
+  PASS  D==0 内部边界 settle block 成功
+  PASS  D==0：零消费事实、无 withdraw、不调用肉接口、两指标沿用、肉池不动
+  PASS  D==0 受控合法夹具经公开 run_days(30) 端到端成功：零消费、无 withdraw、两城月结事实齐全
+  PASS  v6 连续推进 360 天到 -769-01-01
+  PASS  360 天后年结数=1、时钟 -769-01-01
+  PASS  一年恰 24 条 livestock_month + 24 条 diet_month
+  PASS  一年全部 diet_month 按表常量独立复算：P/gap/X/M/T/饱食/健康/老粮/种数/绑定 withdrawal 全闭合
+  PASS  一年内出现足额月、relief 兜底月、缺口月，肉池始终≤2400且不为负
+  PASS  360 天快照 clone 成功且规范文本逐字相等
+  INFO  clone360 ms=458
+  PASS  v6 快照负例 外层版本改 4 拒 SNAPSHOT_VERSION_MISMATCH
+  PASS  v6 快照负例 额外容器夹带 拒 SNAPSHOT_VERSION_MISMATCH
+  PASS  v6 快照负例 缺 w3_extra 拒 SNAPSHOT_VERSION_MISMATCH
+  PASS  v6 快照负例 tables_hash 篡改 拒 W3_V6_TABLES_HASH_MISMATCH
+  PASS  v6 快照负例 肉池状态篡改 拒 V6_REPLAY_STATE_MISMATCH
+  PASS  v6 快照负例 v6 账本删事实 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 v6 账本重复尾事实 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 饱食旧状态篡改 拒 V6_REPLAY_STATE_MISMATCH
+  PASS  v6 快照负例 旧账尾追加伪造 store 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 旧账清空 拒 V6_REPLAY_STORE_BINDING_MISMATCH
+  PASS  v6 快照负例 重复 spoilage_loss 追加账尾 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 重复 spoilage_loss 插中间并重编号 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 重复 spoilage_loss + 下一枚 misc roll + rules 后移 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 重复 relief_refill_shortfall 追加账尾 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 重复 relief_refill_shortfall 插中间并重编号 拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  v6 快照负例 旧 store 非法 reason=test_injection 拒 V6_REPLAY_STORE_REASON_FORBIDDEN
+  PASS  v6 快照负例 旧 store 非法 reason=initial 拒 V6_REPLAY_STORE_REASON_FORBIDDEN
+  PASS  v6 快照负例 旧账注入 stocktake_surplus 拒 V6_REPLAY_STOCKTAKE_SURPLUS_FORBIDDEN
+  PASS  v6 快照负例 旧账注入 stocktake_shortage 拒 V6_REPLAY_STOCKTAKE_FORBIDDEN
+  PASS  v6 快照负例 v6 账删除末条并同步 next_fact_id 拒 V6_REPLAY_MISSING_FACT
+  PASS  v6 快照负例 livestock_month 提前到日29（阶段违规） 拒 V6_REPLAY_PHASE_VIOLATION
+  PASS  v6 快照负例 livestock_adjust 锚点越界 拒 V6_REPLAY_ANCHOR_MISMATCH
+  PASS  旧 from_snapshot 不接收 v6 快照
+  PASS  所有篡改负例后原会话快照未被改动
+W3-05 RESULT passed=106 failed=0 total=106

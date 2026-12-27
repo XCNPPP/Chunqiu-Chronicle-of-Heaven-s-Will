@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_initial_livestock",
+  "livestock": [
+    {
+      "region_id": "qin_qixi",
+      "heads": {
+        "pig": 32,
+        "cattle": 10,
+        "chicken": 120,
+        "horse": 24,
+        "dog": 20,
+        "sheep": 80
+      },
+      "initial_wool_units": 5403
+    },
+    {
+      "region_id": "qin_weibei",
+      "heads": {
+        "pig": 26,
+        "cattle": 12,
+        "chicken": 100,
+        "horse": 40,
+        "dog": 16,
+        "sheep": 70
+      },
+      "initial_wool_units": 4245
+    },
+    {
+      "region_id": "jin_fenghui",
+      "heads": {
+        "pig": 34,
+        "cattle": 9,
+        "chicken": 110,
+        "horse": 20,
+        "dog": 18,
+        "sheep": 85
+      },
+      "initial_wool_units": 5775
+    },
+    {
+      "region_id": "jin_jinbeiyuan",
+      "heads": {
+        "pig": 26,
+        "cattle": 8,
+        "chicken": 90,
+        "horse": 32,
+        "dog": 15,
+        "sheep": 75
+      },
+      "initial_wool_units": 4556
+    },
+    {
+      "region_id": "qi_linzi",
+      "heads": {
+        "pig": 32,
+        "cattle": 8,
+        "chicken": 115,
+        "horse": 18,
+        "dog": 20,
+        "sheep": 80
+      },
+      "initial_wool_units": 5338
+    },
+    {
+      "region_id": "qi_haibin",
+      "heads": {
+        "pig": 22,
+        "cattle": 7,
+        "chicken": 85,
+        "horse": 14,
+        "dog": 14,
+        "sheep": 55
+      },
+      "initial_wool_units": 4093
+    },
+    {
+      "region_id": "chu_jianghan",
+      "heads": {
+        "pig": 30,
+        "cattle": 9,
+        "chicken": 100,
+        "horse": 16,
+        "dog": 18,
+        "sheep": 60
+      },
+      "initial_wool_units": 5310
+    },
+    {
+      "region_id": "chu_yunmeng",
+      "heads": {
+        "pig": 20,
+        "cattle": 6,
+        "chicken": 80,
+        "horse": 12,
+        "dog": 14,
+        "sheep": 50
+      },
+      "initial_wool_units": 3766
+    }
+  ]
+}
