@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_granary_params",
+  "granary_types": {
+    "standard": {
+      "loss_bp_by_month": [
+        8,
+        8,
+        6,
+        5,
+        5,
+        8,
+        14,
+        18,
+        14,
+        10,
+        8,
+        8
+      ],
+      "rodent_loss_bp": 12,
+      "rodent_months": [
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "aged_after_months": 12,
+      "aged_extra_loss_bp": 30,
+      "misc_loss_max_bp": 30, "misc_loss_event_chance_bp": 600
+    },
+    "tamped_earth": {
+      "loss_bp_by_month": [
+        12,
+        12,
+        10,
+        8,
+        8,
+        12,
+        20,
+        24,
+        20,
+        16,
+        12,
+        12
+      ],
+      "rodent_loss_bp": 20,
+      "rodent_months": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "aged_after_months": 12,
+      "aged_extra_loss_bp": 40,
+      "misc_loss_max_bp": 50, "misc_loss_event_chance_bp": 1000
+    }
+  },
+  "default_granary_type": "standard",
+  "default_stocktake_crop_id": "millet",
+  "relief_refill_bp": 2500,
+  "days_per_month": 30,
+  "store_allowed_reasons_by_account": {
+    "general": [
+      "external_store",
+      "initial",
+      "test_injection"
+    ],
+    "seed": [
+      "test_injection"
+    ],
+    "relief": [
+      "test_injection"
+    ],
+    "military": [
+      "test_injection"
+    ]
+  },
+  "withdraw_allowed_reasons_by_account": {
+    "general": [
+      "food",
+      "feed",
+      "engineering"
+    ],
+    "seed": [
+      "seeding"
+    ],
+    "relief": [
+      "relief_food"
+    ],
+    "military": []
+  },
+  "earmark_allowed": {
+    "seed": "seed_reserve",
+    "relief": "relief_refill"
+  },
+  "seed_reserve_bp": 600,
+  "relief_target_he": 1200
+}

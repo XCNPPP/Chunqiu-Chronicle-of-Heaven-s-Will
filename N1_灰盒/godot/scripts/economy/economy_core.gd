@@ -39,6 +39,7 @@ var _next_lot_id: int = 1
 var _next_request_id: int = 1
 var _idempotency_keys: Dictionary = {}
 var _remainder_carries: Dictionary = {}
+const GranaryV4 = preload("res://godot/scripts/economy/granary_v4.gd")
 var _schema_version: int = 1
 
 
@@ -120,7 +121,7 @@ func _setup(tables: Dictionary, table_hash: String, schema_version: int = 1) -> 
 			_asset_owners[str(aid)] = {"region_id": str(reg["id"]), "kind": "granary"}
 		for aid2 in reg["water_asset_ids"]:
 			_asset_owners[str(aid2)] = {"region_id": str(reg["id"]), "kind": "water"}
-	if schema_version == 2 or schema_version == 3:
+	if schema_version >= 2:
 		# v2：磁盘 w3_regions.json 的空 plot/pasture 引用保持不变；地块归属由 w3_initial_lands.json 绑定。
 		for reg_lands in _tables["initial_lands"]["regions"]:
 			var land_rid: String = str(reg_lands["region_id"])
@@ -590,7 +591,7 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			return _fail("INVALID_ARGUMENT", "demands[%d] 必须为字典" % i)
 		var dd: Dictionary = d as Dictionary
 		var demand_allowed: Array = ["demander", "use", "priority", "days_needed", "plot_id", "asset_id"]
-		if _schema_version == 3:
+		if _schema_version >= 3:
 			demand_allowed.append_array(["operation", "area_mu", "crop_id"])
 		var df: String = _validate_fields(dd, demand_allowed, ["demander", "use", "priority", "days_needed"], "demands[%d]" % i)
 		if df != "":
@@ -631,7 +632,7 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			return _fail(own_err.get_slice("：", 0), own_err)
 		# 先完成全部校验，再统一发 request_id；列表后项非法时计数器不被消耗，直接内核入口同样原子。
 		var pend_entry: Dictionary = {"demander": str(dd["demander"]), "use": use, "priority": prio, "days_needed": need, "days_allocated": 0, "shortfall": 0, "plot_id": plot_id, "asset_id": asset_id}
-		if _schema_version == 3 and dd.has("operation"):
+		if _schema_version >= 3 and dd.has("operation"):
 			if not _is_nonempty_str(dd["operation"], 32):
 				return _fail("INVALID_ARGUMENT", "operation 必须为字符串")
 			var oerr: String = _operation_demand_error(rid, dd, use, prio, need, year, month, day)
@@ -652,7 +653,7 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 				if rate_cid == "" or not _tables["operation_params"]["operations_by_crop"].has(rate_cid):
 					rate_cid = "millet"
 			pend_entry["crop_id"] = rate_cid
-		elif _schema_version == 3 and (dd.has("area_mu") or dd.has("crop_id")):
+		elif _schema_version >= 3 and (dd.has("area_mu") or dd.has("crop_id")):
 			return _fail("INVALID_ARGUMENT", "area_mu/crop_id 只能随 operation 提供")
 		pending.append(pend_entry)
 	for pi in range(pending.size()):
@@ -728,7 +729,7 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			}
 			# v3 田间作业的账本权威元数据：只对 operation 需求加三个字段，W1/v2 和非田管请求保持旧形。
 			# 重演只能以这些已校验的账本字段构造作业，不能把可变 demands/archive 当动作来源。
-			if _schema_version == 3 and entry.has("operation"):
+			if _schema_version >= 3 and entry.has("operation"):
 				allocation_payload["operation"] = str(entry["operation"])
 				allocation_payload["area_mu"] = int(entry["area_mu"])
 				allocation_payload["crop_id"] = str(entry["crop_id"])
@@ -927,6 +928,8 @@ func apply_transaction(txn: Variant, year: int, month: int, day: int) -> Diction
 	var period_err: String = _write_period_error(year, month)
 	if period_err != "":
 		return _fail("STALE_LABOR_MONTH", period_err)
+	if _schema_version == 4:
+		return GranaryV4.dispatch(self, str(t["kind"]), t, year, month, day)
 	if _schema_version == 2:
 		var kind_v2: String = str(t["kind"])
 		if kind_v2 == "sow":
@@ -935,7 +938,7 @@ func apply_transaction(txn: Variant, year: int, month: int, day: int) -> Diction
 			return _txn_harvest(t, year, month, day)
 		if kind_v2 == "set_fallow":
 			return _txn_set_fallow(t, year, month, day)
-	if _schema_version == 3:
+	if _schema_version >= 3:
 		match str(t["kind"]):
 			"sow":
 				return _txn_sow_v3(t, year, month, day)
@@ -1217,21 +1220,23 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 	if typeof(f.get("region_id", null)) != TYPE_STRING or not _state["regions"].has(str(f["region_id"])):
 		return "ledger[%d].region_id 不属于激活国" % expected_id
 	var rid: String = str(f["region_id"])
+	if _schema_version == 4 and ["harvest_yield", "overflow_loss", "store", "earmark", "withdrawal", "spoilage_loss", "relief_refill", "relief_refill_shortfall", "stocktake_surplus", "stocktake_shortage"].has(kind):
+		return GranaryV4.check_fact(self, f, expected_id, rid)
 	if ["sow", "fallow_start", "fallow_recovery"].has(kind):
-		if _schema_version != 2 and _schema_version != 3:
+		if _schema_version != 2 and _schema_version < 3:
 			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
 		return _check_agronomy_fact(f, expected_id, rid, kind)
 	if kind == "harvest" and _schema_version == 2:
 		return _check_agronomy_fact(f, expected_id, rid, kind)
 	if ["weather_month", "management_operation", "management_shortfall", "disaster", "harvest_yield"].has(kind):
-		if _schema_version != 3:
+		if _schema_version < 3:
 			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
 		return _check_v3_fact(f, expected_id, rid)
 	match kind:
 		"labor_allocation":
 			var keys: Array = ["fact_id", "kind", "date", "region_id", "request_id", "use", "demander", "plot_id", "asset_id", "priority", "days_needed", "days_allocated", "shortfall"]
 			var has_v3_operation_meta: bool = f.has("operation") or f.has("area_mu") or f.has("crop_id")
-			if _schema_version == 3 and has_v3_operation_meta:
+			if _schema_version >= 3 and has_v3_operation_meta:
 				if not f.has("operation"):
 					return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：operation/area_mu/crop_id 必须完整，不得缺 operation" % expected_id
 				keys.append_array(["operation", "area_mu", "crop_id"])
@@ -1240,7 +1245,7 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 				var fact_meta_err: String = _demand_operation_meta_error(f)
 				if fact_meta_err != "":
 					return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：%s" % [expected_id, fact_meta_err]
-			elif _schema_version == 3 and not _has_exact_keys(f, keys):
+			elif _schema_version >= 3 and not _has_exact_keys(f, keys):
 				return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：非田间作业配工事实必须保持旧形" % expected_id
 			if not _has_exact_keys(f, keys):
 				return "ledger[%d] labor_allocation 字段不符" % expected_id
@@ -1565,7 +1570,7 @@ func _demand_operation_meta_error(d: Dictionary) -> String:
 		return "operation 非法"
 	if not d.has("area_mu") or not _is_int_in(d["area_mu"], 1, MAX_FACT_VALUE) or typeof(d.get("crop_id", null)) != TYPE_STRING or not _is_nonempty_str(d["crop_id"], 32):
 		return "operation 元数据 area_mu/crop_id 非法"
-	if _schema_version == 3 and (not _tables.has("operation_params") or not (_tables["operation_params"]["operations_by_crop"] as Dictionary).has(str(d["crop_id"]))):
+	if _schema_version >= 3 and (not _tables.has("operation_params") or not (_tables["operation_params"]["operations_by_crop"] as Dictionary).has(str(d["crop_id"]))):
 		return "operation 元数据 crop_id 不在操作参数表"
 	return ""
 
@@ -3204,7 +3209,7 @@ func _apply_disaster_acute(ar: Dictionary, rt: Dictionary, plot: Dictionary, cro
 	return fact
 
 func ensure_weather_month(year: int, month: int, day: int, rolls: Variant) -> Dictionary:
-	if _schema_version != 3:
+	if _schema_version < 3:
 		return _fail("SCHEMA_VERSION_MISMATCH", "天气账只接受 v3 内核")
 	var date_err: String = _write_date_error(year, month, day)
 	if date_err != "":
@@ -3542,7 +3547,7 @@ func _emit_window_expired(ar: Dictionary, rid: String, plot: Dictionary, rt: Dic
 ## 农时到期检查：无随机、可重复调用。每个 (国,地块,播次,操作) 在 v3 状态永久留标记，只发一条 window_expired。
 ## plough/hoe_weed/harvest 为必需；protect_* 与 fertilize_apply 为可选投入，不凭空补发缺窗事实。
 func evaluate_agronomy_deadlines(year: int, month: int, day: int) -> Dictionary:
-	if _schema_version != 3:
+	if _schema_version < 3:
 		return _fail("SCHEMA_VERSION_MISMATCH", "农时到期检查只接受 v3 内核")
 	var date_err: String = _write_date_error(year, month, day)
 	if date_err != "":
@@ -4390,4 +4395,89 @@ static func from_snapshot_v3(snapshot: Variant, tables_input: Variant, expected_
 	var replay_err: String = core._replay_agronomy_v3(core._ledger)
 	if replay_err != "":
 		return {"ok": false, "error": replay_err}
+	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}
+
+func apply_transaction_legacy(t: Dictionary, y: int, m: int, d: int) -> Dictionary:
+	match str(t["kind"]):
+		"labor_allocate": return _txn_labor_allocate(t, y, m, d)
+		"transfer_people": return _txn_transfer(t, y, m, d)
+		"hidden_attachment": return _txn_hidden(t, y, m, d)
+	return _fail("UNKNOWN_TRANSACTION_KIND", "未支持事务类型")
+
+static func create_v4(tables_input: Variant, nation_id: Variant, start_year: Variant, start_month: Variant) -> Dictionary:
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(nation_id)):
+		return {"ok": false, "error": "未知国家：%s" % str(nation_id)}
+	if not ValueUtils.is_integral(start_year) or not ValueUtils.is_integral(start_month):
+		return {"ok": false, "error": "start_year/start_month 必须为整数"}
+	if int(start_year) != -770 or int(start_month) != 1:
+		return {"ok": false, "error": "UNSUPPORTED_START_CLOCK：create_v4 只接受标准开局 -770-01"}
+	return GranaryV4.init_v4(load("res://godot/scripts/economy/economy_core.gd"), str(nation_id), tables_input)
+
+static func from_snapshot_v4(snapshot: Variant, tables_input: Variant, expected_year: int, expected_month: int, expected_day: int = 1) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY: return {"ok": false, "error": "economy 快照必须为字典"}
+	if expected_year < -100000 or expected_year > 100000 or expected_month < 1 or expected_month > 12 or expected_day < 1 or expected_day > 30: return {"ok": false, "error": "期望时钟非法"}
+	var raw: Dictionary = snapshot as Dictionary
+	if not _has_exact_keys(raw, SNAPSHOT_KEYS) or not _is_int_in(raw.get("w3_economy_schema_version", null), 4, 4): return {"ok": false, "error": "v4 快照顶层字段或版本不符"}
+	var tr: Dictionary = EconomyLoader.validate_tables_v4(tables_input)
+	if not bool(tr.get("ok", false)): return {"ok": false, "error": str(tr.get("error", "数据表校验失败"))}
+	var norm: Variant = EconomyLoader._normalize_integral(raw)
+	if typeof(norm) != TYPE_DICTIONARY: return {"ok": false, "error": "economy 快照规范化失败"}
+	var snap: Dictionary = norm as Dictionary
+	if str(snap.get("table_hash", "")) != str(tr["table_hash"]): return {"ok": false, "error": "table_hash 与十一表 v4 数据表不一致"}
+	if typeof(snap.get("ledger", null)) != TYPE_ARRAY: return {"ok": false, "error": "ledger 必须为数组"}
+	for ck in ["next_fact_id", "next_lot_id", "next_request_id"]:
+		if not _is_int_in(snap.get(ck, null), 1, 9007199254740992): return {"ok": false, "error": "经济快照计数器必须为正整数"}
+	if typeof(snap.get("idempotency_keys", null)) != TYPE_DICTIONARY or typeof(snap.get("remainder_carries", null)) != TYPE_DICTIONARY: return {"ok": false, "error": "幂等键/余数容器类型非法"}
+	var core: RefCounted = load("res://godot/scripts/economy/economy_core.gd").new()
+	core._setup(tr["tables"], str(tr["table_hash"]), 4)
+	var cand: Variant = snap.get("state", null)
+	if typeof(cand) != TYPE_DICTIONARY or typeof((cand as Dictionary).get("active_nation_id", null)) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(str(cand["active_nation_id"])): return {"ok": false, "error": "state.active_nation_id/regions 非法"}
+	core._state = (cand as Dictionary).duplicate(true)
+	core._next_lot_id = int(snap["next_lot_id"])
+	core._idempotency_keys = (snap["idempotency_keys"] as Dictionary).duplicate(true)
+	var st_err: String = GranaryV4.validate_v4_state(core, cand)
+	if st_err != "": return {"ok": false, "error": st_err}
+	var time_err: String = GranaryV4.validate_temporal_v4(cand, expected_year, expected_month, expected_day)
+	if time_err != "": return {"ok": false, "error": time_err}
+	for reg in core._state["regions"].values():
+		(reg["cohorts"] as Array).sort_custom(core._cohort_less)
+	var ledger: Array = snap["ledger"]
+	var today_abs: int = Agronomy.abs_day(expected_year, expected_month, expected_day)
+	var initial_abs: int = Agronomy.abs_day(-770, 1, 1)
+	if today_abs < initial_abs: return {"ok": false, "error": "BEFORE_INITIAL_DAY"}
+	if int(snap["next_fact_id"]) != ledger.size() + 1: return {"ok": false, "error": "next_fact_id 必须等于 ledger.size()+1"}
+	var max_request_id: int = 0
+	var last_clock_abs: int = initial_abs
+	var last_weather: Dictionary = {}
+	for i in range(ledger.size()):
+		var ferr: String = core._check_fact(ledger[i], i + 1)
+		if ferr != "": return {"ok": false, "error": ferr}
+		var fi: Dictionary = ledger[i]
+		var fabs: int = Agronomy.abs_day(int(fi["date"]["year"]), int(fi["date"]["month"]), int(fi["date"]["day"]))
+		if fabs > today_abs or fabs < last_clock_abs: return {"ok": false, "error": "ledger[%d] 事实日期逆序或晚于当前时钟" % (i + 1)}
+		last_clock_abs = fabs
+		if str(fi["kind"]) == "labor_allocation": max_request_id = maxi(max_request_id, int(fi["request_id"]))
+		if str(fi["kind"]) == "weather_month": last_weather[str(fi["region_id"])] = fi
+	for rid3 in core._state["regions"].keys():
+		var reg3: Dictionary = core._state["regions"][rid3]
+		for d in reg3["labor_month"]["demands"]: max_request_id = maxi(max_request_id, int(d["request_id"]))
+		for ad in reg3["labor_archive"]: max_request_id = maxi(max_request_id, int(ad["request_id"]))
+		var arw: Dictionary = core._state["agronomy"]["regions"][rid3]["weather"]
+		if last_weather.has(rid3) and arw != last_weather[rid3]: return {"ok": false, "error": "agronomy.%s.weather 与最后一条 WeatherMonthFact 不一致" % rid3}
+		if not last_weather.has(rid3) and not arw.is_empty(): return {"ok": false, "error": "agronomy.%s.weather 无台账依据" % rid3}
+	if int(snap["next_request_id"]) <= max_request_id: return {"ok": false, "error": "next_request_id 必须大于已用 request_id"}
+	for k in snap["idempotency_keys"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or typeof(snap["idempotency_keys"][k]) != TYPE_BOOL or not bool(snap["idempotency_keys"][k]): return {"ok": false, "error": "idempotency_keys 非法"}
+	for k in snap["remainder_carries"].keys():
+		if typeof(k) != TYPE_STRING or str(k) == "" or not _is_int_in(snap["remainder_carries"][k], 0, 9999): return {"ok": false, "error": "remainder_carries 非法"}
+	core._ledger = ledger.duplicate(true)
+	core._next_fact_id = int(snap["next_fact_id"])
+	core._next_lot_id = int(snap["next_lot_id"])
+	core._next_request_id = int(snap["next_request_id"])
+	core._idempotency_keys = (snap["idempotency_keys"] as Dictionary).duplicate(true)
+	core._remainder_carries = (snap["remainder_carries"] as Dictionary).duplicate(true)
+	var audit_err: String = core._validate_labor_ledger_consistency(expected_year, expected_month, expected_day)
+	if audit_err != "": return {"ok": false, "error": audit_err}
+	var replay_err: String = GranaryV4.replay_and_verify(core, expected_year, expected_month, expected_day)
+	if replay_err != "": return {"ok": false, "error": replay_err}
 	return {"ok": true, "error": "", "core": core, "table_hash": str(tr["table_hash"])}

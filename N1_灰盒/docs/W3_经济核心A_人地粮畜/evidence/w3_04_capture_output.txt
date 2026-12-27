@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+W3_04_EVIDENCE_WRITTEN D:/AI做游戏/春秋战略游戏/N1_灰盒/docs/W3_经济核心A_人地粮畜/evidence/w3_04_granary_evidence.json hash=68fadf5f7feed3085f3da19045cbfd963492c657fd9398cf3a89779d424e221e overflow=1 roundtrip=true

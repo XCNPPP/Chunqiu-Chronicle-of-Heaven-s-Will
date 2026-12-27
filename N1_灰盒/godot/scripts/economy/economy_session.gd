@@ -129,6 +129,10 @@ static func from_snapshot(snapshot: Variant, raw_registry: Dictionary, w3_tables
 		if typeof(w3_tables) != TYPE_DICTIONARY:
 			return _fail("raw_registry/w3_tables 必须为字典")
 		return _from_snapshot_v2_checked(snap, raw_registry, w3_tables)
+	if version == 4:
+		if typeof(w3_tables) != TYPE_DICTIONARY:
+			return _fail("raw_registry/w3_tables 必须为字典")
+		return _from_snapshot_v4_checked(snap, raw_registry, w3_tables)
 	if version == SNAPSHOT_VERSION_V3:
 		if typeof(w3_tables) != TYPE_DICTIONARY:
 			return _fail("raw_registry/w3_tables 必须为字典")
@@ -286,9 +290,21 @@ static func _verify_weather_rng_origin(core: RefCounted, rules_snap: Dictionary)
 				if int(found[rk]) != int(draws[rk]):
 					return "W3_WEATHER_RNG_MISMATCH：%s@%s.%s 台账值=%s，可信种子复算=%s" % [str(rid), my, rk, str(found[rk]), str(draws[rk])]
 			expected_facts += 1
+	if core.schema_version() == 4:
+		# 每仓已结月按账本时间顺序恰好一次 misc 抽数（含空仓命中/未命中）；核 roll 与此前校验过的 rng.seed。
+		for fv4 in core._ledger:
+			var fmis: Dictionary = fv4
+			if str(fmis["kind"]) != "spoilage_loss":
+				continue
+			var mroll: int = int(rng.get_stream("misc").randi_range(0, 9999))
+			if int(fmis.get("misc_roll", -1)) != mroll:
+				return "W3_MISC_RNG_MISMATCH：%s@%s misc_roll=%s，可信种子复算=%d" % [str(fmis["region_id"]), str(fmis["month_key"]), str(fmis.get("misc_roll", null)), mroll]
 	var final_rng: Dictionary = rng.snapshot()
 	var snap_rng: Dictionary = rules_snap.get("rng", {})
-	for domain in ["weather", "pest"]:
+	var domains: Array = ["weather", "pest"]
+	if core.schema_version() == 4:
+		domains.append("misc")
+	for domain in domains:
 		if str((snap_rng.get(domain, {}) as Dictionary).get("state", "")) != str(final_rng[domain]["state"]):
 			return "W3_WEATHER_RNG_STATE_MISMATCH：rules.rng.%s 末态与按台账复算抽取次数不一致" % domain
 	return ""
@@ -296,7 +312,7 @@ static func _verify_weather_rng_origin(core: RefCounted, rules_snap: Dictionary)
 
 func _stage_production(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 	var clock: Dictionary = _rules.clock_snapshot()
-	if _core.schema_version() == 3:
+	if _core.schema_version() >= 3:
 		var due: Dictionary = _core.evaluate_agronomy_deadlines(int(clock["year"]), int(clock["month"]), int(clock["day"]))
 		if not bool(due.get("ok", false)):
 			return {"ok": false, "error": str(due.get("message", "农时到期检查失败"))}
@@ -304,7 +320,7 @@ func _stage_production(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 		var res: Dictionary = _core.ensure_labor_month(int(clock["year"]), int(clock["month"]))
 		if not bool(res.get("ok", false)):
 			return {"ok": false, "error": str(res.get("message", "月初工日账失败"))}
-		if _core.schema_version() == 3:
+		if _core.schema_version() >= 3:
 			var rolls: Array = []
 			var rids: Array = _core._ordered_region_ids()
 			rids.sort()
@@ -331,13 +347,32 @@ func _stage_disaster(_rules_arg: RefCounted, _ctx: Dictionary) -> Dictionary:
 
 
 func _stage_settlement(_rules_arg: RefCounted, ctx: Dictionary) -> Dictionary:
-	if bool(ctx.get("is_month_end", false)) and (_core.schema_version() == 2 or _core.schema_version() == 3):
+	if bool(ctx.get("is_month_end", false)) and _core.schema_version() == 4:
+		var ck: Dictionary = _rules.clock_snapshot()
+		var settle_rids: Array = _core._ordered_region_ids()
+		settle_rids.sort()
+		for rid in settle_rids:
+			var mk: String = "%d-%02d" % [int(ck["year"]), int(ck["month"])]
+			var gg: Dictionary = _core.GranaryV4._g(_core, str(rid))
+			if (gg["settled_months"] as Dictionary).has(mk):
+				continue
+			var dr: Dictionary = _rules.rng_int("misc", 0, 9999)
+			if not bool(dr.get("ok", false)):
+				return {"ok": false, "error": "月度仓储意外损耗 misc 域抽取失败：" + str(dr.get("error", ""))}
+			var sr: Dictionary = _core.apply_transaction({"kind": "settle_month", "region_id": str(rid), "month_key": mk, "misc_roll": int(dr["value"])}, int(ck["year"]), int(ck["month"]), int(ck["day"]))
+			if not bool(sr.get("ok", false)):
+				return {"ok": false, "error": str(sr.get("message", "月度粮仓损耗结算失败"))}
+	if bool(ctx.get("is_month_end", false)) and (_core.schema_version() == 2 or _core.schema_version() >= 3):
 		var clock_m: Dictionary = _rules.clock_snapshot()
 		var fallow_res: Dictionary = _core.apply_fallow_recovery(int(clock_m["year"]), int(clock_m["month"]), int(clock_m["day"]))
 		if not bool(fallow_res.get("ok", false)):
 			return {"ok": false, "error": str(fallow_res.get("message", "月末休耕恢复失败"))}
 	if bool(ctx.get("is_year_end", false)):
 		var clock: Dictionary = _rules.clock_snapshot()
+		if _core.schema_version() == 4:
+			var rr: Dictionary = _core.GranaryV4.relief_all(_core, int(clock["year"]), int(clock["month"]), int(clock["day"]))
+			if not bool(rr.get("ok", false)):
+				return {"ok": false, "error": str(rr.get("message", "岁末义仓补粮失败"))}
 		var res: Dictionary = _core.year_end_population(int(clock["year"]), int(clock["month"]), int(clock["day"]))
 		if not bool(res.get("ok", false)):
 			return {"ok": false, "error": str(res.get("message", "岁末人口结算失败"))}
@@ -389,6 +424,13 @@ func get_crop_calendar(crop_id: Variant, region_id: Variant) -> Dictionary:
 
 
 func get_region_seed_balance(region_id: Variant) -> Dictionary:
+	if _core.schema_version() == 4:
+		var rc: Dictionary = _core._check_region(region_id)
+		if not bool(rc.ok): return rc
+		var g: Dictionary = _core._state["granaries"]["regions"][str(region_id)]
+		var out: Dictionary = {}
+		for cd in _core._tables["crops"]["crops"]: out[str(cd["id"])] = _core.GranaryV4._balance(g, "seed", str(cd["id"]))
+		return {"ok": true, "code": "OK", "message": "", "region_id": str(region_id), "seed_balances": out}
 	return _core.get_region_seed_balance(region_id)
 
 
@@ -405,13 +447,40 @@ func economy_request(txn: Dictionary) -> Dictionary:
 	var year: int = int(clock["year"])
 	var month: int = int(clock["month"])
 	var day: int = int(clock["day"])
+	var rules_before: Dictionary = _rules.snapshot() if _core.schema_version() == 4 else {}
 	var sync_res: Dictionary = _core.ensure_labor_month(year, month)
 	if not bool(sync_res.get("ok", false)):
 		_core.restore_checkpoint(before)
+		if not rules_before.is_empty(): _rules.restore_checkpoint(rules_before)
 		return {"ok": false, "code": str(sync_res.get("code", "STALE_LABOR_MONTH")), "message": str(sync_res.get("message", "当月工日账同步失败")), "facts": []}
-	var res: Dictionary = _core.apply_transaction(txn, year, month, day)
+	var effective: Dictionary = txn
+	if _core.schema_version() == 4 and str(txn.get("kind", "")) == "settle_month" and day == 30 and typeof(txn.get("region_id", null)) == TYPE_STRING and typeof(txn.get("month_key", null)) == TYPE_STRING:
+		var rc0: Dictionary = _core._check_region(txn["region_id"])
+		if bool(rc0.get("ok", false)):
+			var gg0: Dictionary = _core.GranaryV4._g(_core, str(txn["region_id"]))
+			if not (gg0["settled_months"] as Dictionary).has(str(txn["month_key"])):
+				# 每仓每未结月必须按 region_id 升序结算一次：公开 settle_month 只允许结算第一个未结区，
+				# 前序区未结则整笔拒绝且不消耗 misc 随机数（否则调用顺序会改变 RNG 归属与命中分配）。
+				if str(txn["month_key"]) == "%d-%02d" % [year, month]:
+					for rid0 in _core._ordered_region_ids():
+						if str(rid0) == str(txn["region_id"]):
+							break
+						var gp0: Dictionary = _core.GranaryV4._g(_core, str(rid0))
+						if not (gp0["settled_months"] as Dictionary).has(str(txn["month_key"])):
+							_core.restore_checkpoint(before)
+							if not rules_before.is_empty(): _rules.restore_checkpoint(rules_before)
+							return {"ok": false, "code": "SETTLEMENT_ORDER_VIOLATION", "message": "月结必须按 region_id 升序：%s 尚未结算 %s，不能先结算 %s" % [str(rid0), str(txn["month_key"]), str(txn["region_id"])], "facts": []}
+				var mdraw: Dictionary = _rules.rng_int("misc", 0, 9999)
+				if not bool(mdraw.get("ok", false)):
+					_core.restore_checkpoint(before)
+					_rules.restore_checkpoint(rules_before)
+					return {"ok": false, "code": "MISC_RNG_FAILED", "message": str(mdraw.get("error", "misc 抽取失败")), "facts": []}
+				effective = txn.duplicate(true)
+				effective["misc_roll"] = int(mdraw["value"])
+	var res: Dictionary = _core.apply_transaction(effective, year, month, day)
 	if not bool(res.get("ok", false)):
 		_core.restore_checkpoint(before)
+		if not rules_before.is_empty(): _rules.restore_checkpoint(rules_before)
 		return {"ok": false, "code": str(res.get("code", "INVALID_TRANSACTION")), "message": str(res.get("message", "")), "facts": []}
 	return res
 
@@ -513,3 +582,43 @@ func clone() -> Dictionary:
 
 func table_hash_value() -> String:
 	return _core.table_hash()
+
+static func create_v4(seed_value: Variant, clock_config: Dictionary, raw_registry: Dictionary, nation_id: String, w3_tables_v4: Dictionary, initial_args: Dictionary = {}) -> Dictionary:
+	if typeof(clock_config) != TYPE_DICTIONARY or typeof(raw_registry) != TYPE_DICTIONARY or typeof(w3_tables_v4) != TYPE_DICTIONARY:
+		return _fail("clock_config/raw_registry/w3_tables_v4 必须为字典")
+	if typeof(nation_id) != TYPE_STRING or not EconomyLoader.NATION_IDS.has(nation_id): return _fail("未知国家：%s" % str(nation_id))
+	if typeof(initial_args) != TYPE_DICTIONARY: return _fail("initial_args 必须为字典")
+	for k in initial_args.keys():
+		if not ["inject_settlement_failure"].has(str(k)): return _fail("initial_args 含未知键：%s" % str(k))
+	if not ValueUtils.is_integral(clock_config.get("start_year", null)) or int(clock_config["start_year"]) != -770: return _fail("UNSUPPORTED_START_CLOCK：W3-04 v4 只支持 start_year=-770")
+	if clock_config.has("start_month") and (not ValueUtils.is_integral(clock_config["start_month"]) or int(clock_config["start_month"]) != 1): return _fail("UNSUPPORTED_START_CLOCK：W3-04 v4 只支持 start_month=1")
+	var rules_res: Dictionary = RulesCore.create(seed_value, clock_config, raw_registry, nation_id)
+	if not bool(rules_res.get("ok", false)): return _fail(str(rules_res.get("error", "W1 RulesCore 创建失败")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	if int(clock["year"]) != -770 or int(clock["month"]) != 1 or int(clock["day"]) != 1: return _fail("UNSUPPORTED_START_CLOCK：W3-04 v4 只支持标准开局 -770-01-01")
+	var econ_res: Dictionary = EconomyCore.create_v4(w3_tables_v4, nation_id, int(clock["year"]), int(clock["month"]))
+	if not bool(econ_res.get("ok", false)): return _fail("W3 v4 数据表/经济内核初始化失败：%s" % str(econ_res.get("error", "")))
+	var core: RefCounted = econ_res["core"]
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, initial_args)
+	if not bool(setup_res.get("ok", false)): return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}
+
+static func _from_snapshot_v4_checked(snap: Dictionary, raw_registry: Dictionary, w3_tables: Dictionary) -> Dictionary:
+	if typeof(raw_registry) != TYPE_DICTIONARY: return _fail("raw_registry/w3_tables 必须为字典")
+	if typeof(snap["rules"]) != TYPE_DICTIONARY or typeof(snap["economy"]) != TYPE_DICTIONARY: return _fail("W3Snapshot rules/economy 必须为字典")
+	var rules_res: Dictionary = RulesCore.from_snapshot((snap["rules"] as Dictionary).duplicate(true), raw_registry)
+	if not bool(rules_res.get("ok", false)): return _fail("W1 rules 快照无效：%s" % str(rules_res.get("error", "")))
+	var rules: RefCounted = rules_res["rules"]
+	var clock: Dictionary = rules.clock_snapshot()
+	var econ_res: Dictionary = EconomyCore.from_snapshot_v4((snap["economy"] as Dictionary).duplicate(true), w3_tables, int(clock["year"]), int(clock["month"]), int(clock["day"]))
+	if not bool(econ_res.get("ok", false)): return _fail("W3 economy v4 快照无效：%s" % str(econ_res.get("error", "")))
+	var core: RefCounted = econ_res["core"]
+	var rng_origin_error: String = _verify_weather_rng_origin(core, snap["rules"])
+	if rng_origin_error != "": return _fail(rng_origin_error)
+	if str(rules.nation_id()) != core.active_nation_id(): return _fail("W1 rules.nation_id 与 W3 economy.active_nation_id 不一致")
+	var session: RefCounted = load("res://godot/scripts/economy/economy_session.gd").new()
+	var setup_res: Dictionary = session._setup(rules, core, raw_registry, core._tables, {})
+	if not bool(setup_res.get("ok", false)): return _fail(str(setup_res.get("error", "W3 会话装配失败")))
+	return {"ok": true, "error": "", "session": session}

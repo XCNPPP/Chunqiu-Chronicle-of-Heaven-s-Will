@@ -1022,3 +1022,151 @@ static func _validate_warm_winter_cross(w: Dictionary, rids: Array) -> String:
 		if (w["pest_carry_months"] as Array).has(int(dm)):
 			return "warm_winter.winter_months 与 pest_carry_months 不得重叠"
 	return ""
+
+const GRANARY_PATH := "res://data/w3/w3_granary_params.json"
+const INITIAL_GRANARIES_PATH := "res://data/w3/w3_initial_granaries.json"
+const GRANARY_SCHEMA_PATH := "res://data/schema/w3_granary_params.schema.json"
+const INITIAL_GRANARIES_SCHEMA_PATH := "res://data/schema/w3_initial_granaries.schema.json"
+const GRANARY_ACCOUNTS := ["general", "seed", "relief", "military"]
+const V4_TABLE_KEYS := ["population_params", "regions", "crops", "soil_params", "initial_lands", "weather_params", "operation_params", "disaster_params", "warm_winter_params", "granary_params", "initial_granaries"]
+
+static func hash_tables_v4(tables: Dictionary) -> String:
+	var payload: Dictionary = {}
+	for key in V4_TABLE_KEYS:
+		payload[key] = tables.get(key, {})
+	return _sha256(canonical_text(payload))
+
+static func load_tables_v4() -> Dictionary:
+	var paths: Dictionary = {"population_params": PARAMS_PATH, "regions": REGIONS_PATH, "crops": CROPS_PATH, "soil_params": SOIL_PATH, "initial_lands": INITIAL_LANDS_PATH, "weather_params": WEATHER_PATH, "operation_params": OPERATION_PATH, "disaster_params": DISASTER_PATH, "warm_winter_params": WARM_WINTER_PATH, "granary_params": GRANARY_PATH, "initial_granaries": INITIAL_GRANARIES_PATH}
+	var docs: Dictionary = {}
+	for key in V4_TABLE_KEYS:
+		var rr: Dictionary = _read_json(str(paths[key]))
+		if not bool(rr.get("ok", false)):
+			return _fail("%s 表不可读：%s" % [key, str(rr.get("error", ""))])
+		docs[key] = rr["value"]
+	return validate_tables_v4(docs)
+
+static func validate_tables_v4(raw_tables: Variant) -> Dictionary:
+	if typeof(raw_tables) != TYPE_DICTIONARY:
+		return _fail("w3_tables_v4 必须是字典")
+	var raw: Dictionary = raw_tables as Dictionary
+	if not _has_exact_keys(raw, V4_TABLE_KEYS):
+		return _fail("w3_tables_v4 顶层必须且只能包含 %s" % str(V4_TABLE_KEYS))
+	var v3raw: Dictionary = {}
+	for key in V3_TABLE_KEYS:
+		v3raw[key] = raw[key]
+	var r3: Dictionary = validate_tables_v3(v3raw)
+	if not bool(r3.get("ok", false)):
+		return _fail("v3 九表校验失败：%s" % str(r3.get("error", "")))
+	var norm: Variant = _normalize_integral({"granary_params": raw["granary_params"], "initial_granaries": raw["initial_granaries"]})
+	if typeof(norm) != TYPE_DICTIONARY:
+		return _fail("v4 新表规范化失败")
+	var nd: Dictionary = norm as Dictionary
+	var gp: Dictionary = nd["granary_params"]
+	var ig: Dictionary = nd["initial_granaries"]
+	var err: String = _schema_validate(gp, GRANARY_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	err = _schema_validate(ig, INITIAL_GRANARIES_SCHEMA_PATH)
+	if err != "":
+		return _fail(err)
+	var t3: Dictionary = r3["tables"]
+	var crops_arr: Array = []
+	for cd in t3["crops"]["crops"]:
+		crops_arr.append(str(cd["id"]))
+	crops_arr.sort()
+	var rids: Array = []
+	for rd in t3["regions"]["regions"]:
+		rids.append(str(rd["id"]))
+	rids.sort()
+	if not _is_int_in(gp["relief_refill_bp"], 0, 10000) or not _is_int_in(gp["relief_target_he"], 0, 1000000000) or not _is_int_in(gp["seed_reserve_bp"], 0, 10000) or not _is_int_in(gp["days_per_month"], 30, 30):
+		return _fail("granary_params 岁末补粮率/月天数非法")
+	if not (crops_arr as Array).has(str(gp["default_stocktake_crop_id"])):
+		return _fail("granary_params.default_stocktake_crop_id 非作物")
+	var types: Dictionary = gp["granary_types"]
+	if types.is_empty() or types.size() > 16:
+		return _fail("granary_params.granary_types 必须非空且不超过16型")
+	for tn in types.keys():
+		if typeof(tn) != TYPE_STRING or str(tn).strip_edges() == "":
+			return _fail("仓型名非法")
+		var td: Variant = types[tn]
+		if typeof(td) != TYPE_DICTIONARY or not _has_exact_keys(td, ["loss_bp_by_month", "rodent_loss_bp", "rodent_months", "aged_after_months", "aged_extra_loss_bp", "misc_loss_max_bp", "misc_loss_event_chance_bp"]):
+			return _fail("仓型 %s 字段不符" % str(tn))
+		if not _int_array_of(td["loss_bp_by_month"], 12, 0, 10000) or not _is_int_in(td["rodent_loss_bp"], 0, 10000) or not _is_int_in(td["aged_extra_loss_bp"], 0, 10000) or not _is_int_in(td["misc_loss_max_bp"], 1, 9999) or not _is_int_in(td["misc_loss_event_chance_bp"], 0, 10000) or not _is_int_in(td["aged_after_months"], 1, 120):
+			return _fail("仓型 %s 损耗参数非法" % str(tn))
+		if int(td["misc_loss_event_chance_bp"]) > 0 and int(td["misc_loss_max_bp"]) > int(td["misc_loss_event_chance_bp"]):
+			return _fail("仓型 %s misc_loss_max_bp 不得大于事件机会 bp" % str(tn))
+		if typeof(td["rodent_months"]) != TYPE_ARRAY or (td["rodent_months"] as Array).is_empty():
+			return _fail("仓型 %s 鼠害月份必须非空" % str(tn))
+		var seen_m: Dictionary = {}
+		for mv in td["rodent_months"]:
+			if not _is_int_in(mv, 1, 12) or seen_m.has(int(mv)):
+				return _fail("仓型 %s 鼠害月份重复或越界" % str(tn))
+			seen_m[int(mv)] = true
+		# 自然/偶然合成允许超过10000bp，由月结公式自然封顶并裁减偶然额度，不在表校验阶段静默禁止。
+	if not types.has(str(gp["default_granary_type"])):
+		return _fail("default_granary_type 未定义")
+	var incoming: Dictionary = gp["store_allowed_reasons_by_account"]
+	var outgoing: Dictionary = gp["withdraw_allowed_reasons_by_account"]
+	if typeof(incoming) != TYPE_DICTIONARY or typeof(outgoing) != TYPE_DICTIONARY or not _has_exact_keys(incoming, GRANARY_ACCOUNTS) or not _has_exact_keys(outgoing, GRANARY_ACCOUNTS):
+		return _fail("入/出库白名单必须恰含四账户")
+	var ok_in: Dictionary = {"general": ["external_store", "initial", "test_injection"], "seed": ["test_injection"], "relief": ["test_injection"], "military": ["initial", "test_injection"]}
+	var ok_out: Dictionary = {"general": ["food", "feed", "engineering"], "seed": ["seeding"], "relief": ["relief_food"], "military": []}
+	for acc in GRANARY_ACCOUNTS:
+		for pair in [[incoming, ok_in], [outgoing, ok_out]]:
+			var rows: Variant = pair[0][acc]
+			if typeof(rows) != TYPE_ARRAY:
+				return _fail("账户 %s 白名单必须为数组" % acc)
+			var seen: Dictionary = {}
+			for rr in rows:
+				if typeof(rr) != TYPE_STRING or seen.has(str(rr)) or not (pair[1][acc] as Array).has(str(rr)):
+					return _fail("账户 %s 含非法/重复 reason：%s" % [acc, str(rr)])
+				seen[str(rr)] = true
+		if (outgoing[acc] as Array).has("spoilage_loss") or (incoming[acc] as Array).has("spoilage_loss") or (outgoing[acc] as Array).has("seed_reserve") or (outgoing[acc] as Array).has("relief_refill"):
+			return _fail("spoilage_loss/预留调拨不得混入 store/withdraw 白名单")
+	var ea: Dictionary = gp["earmark_allowed"]
+	if typeof(ea) != TYPE_DICTIONARY or not _has_exact_keys(ea, ["seed", "relief"]) or str(ea["seed"]) != "seed_reserve" or str(ea["relief"]) != "relief_refill":
+		return _fail("earmark_allowed 只允许 seed→seed_reserve、relief→relief_refill")
+	var rows2: Variant = ig["granaries"]
+	if typeof(rows2) != TYPE_ARRAY or (rows2 as Array).size() != rids.size():
+		return _fail("initial_granaries 必须恰为八地区各一仓")
+	var seen_r: Dictionary = {}
+	var seen_g: Dictionary = {}
+	var seen_id: Dictionary = {}
+	for gv in rows2:
+		if typeof(gv) != TYPE_DICTIONARY or not _has_exact_keys(gv, ["region_id", "granary_id", "granary_type", "capacity_he", "accounts"]):
+			return _fail("initial_granaries 行字段不符")
+		var g: Dictionary = gv as Dictionary
+		var rid: String = str(g["region_id"])
+		if not rids.has(rid) or seen_r.has(rid):
+			return _fail("initial_granaries region_id 未知或重复：%s" % rid)
+		seen_r[rid] = true
+		if typeof(g["granary_id"]) != TYPE_STRING or str(g["granary_id"]).strip_edges() == "" or seen_g.has(str(g["granary_id"])):
+			return _fail("granary_id 为空或重复")
+		seen_g[str(g["granary_id"])] = true
+		if not seen_id.has(rid):
+			seen_id[rid] = {"granary_id": str(g["granary_id"]), "capacity_he": int(g["capacity_he"])}
+		if typeof(g["granary_type"]) != TYPE_STRING or not types.has(str(g["granary_type"])):
+			return _fail("granary_type 未定义：%s" % rid)
+		if not _is_int_in(g["capacity_he"], 1, 1000000000):
+			return _fail("capacity_he 必须为正整数且不超过10亿：%s" % rid)
+		if typeof(g["accounts"]) != TYPE_DICTIONARY or not _has_exact_keys(g["accounts"], ["general", "relief", "military"]):
+			return _fail("initial accounts 必须恰含 general/relief/military（seed 只从旧 seed_store 迁移）")
+		var total: int = 0
+		for acc2 in ["general", "relief", "military"]:
+			if not _is_int_in(g["accounts"][acc2], 0, 1000000000):
+				return _fail("initial %s.%s 必须为非负整数" % [rid, acc2])
+			total += int(g["accounts"][acc2])
+		for rd2 in t3["initial_lands"]["regions"]:
+			if str(rd2["region_id"]) == rid:
+				for cv in rd2["seed_store"].values():
+					total += int(cv)
+		if total > int(g["capacity_he"]):
+			return _fail("初始库存（含迁移种子）超过容量：%s" % rid)
+	var tables: Dictionary = t3.duplicate(true)
+	tables["granary_params"] = gp
+	tables["initial_granaries"] = ig
+	return {"ok": true, "error": "", "tables": tables, "table_hash": hash_tables_v4(tables)}
+
+static func _is_int_in(v: Variant, lo: int, hi: int) -> bool:
+	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and ValueUtils.is_integral(v) and int(v) >= lo and int(v) <= hi

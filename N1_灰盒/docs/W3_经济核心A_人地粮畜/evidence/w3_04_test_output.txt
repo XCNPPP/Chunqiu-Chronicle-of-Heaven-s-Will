@@ -1,0 +1,343 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-04 粮仓与损耗测试 ==
+  PASS  v4 装载十一表并交叉校验
+  PASS  v4 table_hash 初始化值
+  PASS  loader 反例 缺表
+  PASS  loader 反例 仓型未定义
+  PASS  loader 反例 超容初值
+  PASS  loader 反例 白名单越权
+  PASS  v4 标准开局创建
+  PASS  qin_qixi 四账户白名单存在
+  PASS  qin_qixi 初始旧种子真实接管
+  PASS  qin_qixi 不留重复 seed_store
+  PASS  qin_qixi lot/account/total 闭合
+  PASS  qin_weibei 四账户白名单存在
+  PASS  qin_weibei 初始旧种子真实接管
+  PASS  qin_weibei 不留重复 seed_store
+  PASS  qin_weibei lot/account/total 闭合
+  PASS  只激活秦两仓
+  PASS  异国仓读/写拒
+  PASS  snapshot v4 三半顶字段
+  PASS  初始总物理库存 66900
+  PASS  独立入库合法
+  PASS  入库加总且仅加 general
+  PASS  store 事实批次关联
+  PASS  store 反例 超容 code=STORAGE_OVER_CAPACITY
+  PASS  store 反例 超容 全快照逐字不变
+  PASS  store 反例 零数量 code=INVALID_QUANTITY
+  PASS  store 反例 零数量 全快照逐字不变
+  PASS  store 反例 浮点量 code=INVALID_QUANTITY
+  PASS  store 反例 浮点量 全快照逐字不变
+  PASS  store 反例 籽粒仓拒麻纤维 code=INVALID_CROP
+  PASS  store 反例 籽粒仓拒麻纤维 全快照逐字不变
+  PASS  store 反例 general 不允许 seed_reserve code=ACCOUNT_REASON_FORBIDDEN
+  PASS  store 反例 general 不允许 seed_reserve 全快照逐字不变
+  PASS  store 反例 seed 不允许直接入库 code=ACCOUNT_REASON_FORBIDDEN
+  PASS  store 反例 seed 不允许直接入库 全快照逐字不变
+  PASS  store 反例 military 不应有消费 reason code=ACCOUNT_REASON_FORBIDDEN
+  PASS  store 反例 military 不应有消费 reason 全快照逐字不变
+  PASS  再入早批米
+  PASS  FIFO 初始米批年龄0且被选中
+  PASS  支取 200 跨批 FIFO
+  PASS  withdraw 首批为最老批次/同批扣足200
+  PASS  支取后总物理库存减200
+  PASS  余额不足整笔拒 code=ACCOUNT_REASON_FORBIDDEN
+  PASS  余额不足整笔拒 全快照逐字不变
+  PASS  military 无合法扣减 reason code=ACCOUNT_REASON_FORBIDDEN
+  PASS  military 无合法扣减 reason 全快照逐字不变
+  PASS  种子不能按口粮出库 code=ACCOUNT_REASON_FORBIDDEN
+  PASS  种子不能按口粮出库 全快照逐字不变
+  PASS  general 余额不足 code=INSUFFICIENT_STOCK
+  PASS  general 余额不足 全快照逐字不变
+  PASS  general→seed seed_reserve 合法
+  PASS  预留不增总物理库存、不改 stored_day
+  PASS  earmark 反例 反向 code=ACCOUNT_TRANSFER_FORBIDDEN
+  PASS  earmark 反例 反向 全快照逐字不变
+  PASS  earmark 反例 错 reason code=ACCOUNT_TRANSFER_FORBIDDEN
+  PASS  earmark 反例 错 reason 全快照逐字不变
+  PASS  earmark 反例 去 military code=ACCOUNT_TRANSFER_FORBIDDEN
+  PASS  earmark 反例 去 military 全快照逐字不变
+  PASS  earmark 反例 假调拨 spoilage 名 code=ACCOUNT_TRANSFER_FORBIDDEN
+  PASS  earmark 反例 假调拨 spoilage 名 全快照逐字不变
+  PASS  盘点盘亏50/盘盈20成功
+  PASS  盘点两实事实与净差-30
+  PASS  盘亏逐批合计50/盘盈批20
+  PASS  盘点超容拒 code=STORAGE_OVER_CAPACITY
+  PASS  盘点超容拒 全快照逐字不变
+  PASS  盘点非法浮点拒 code=INVALID_QUANTITY
+  PASS  盘点非法浮点拒 全快照逐字不变
+  PASS  v4 公开推进一年
+  PASS  十三月末 spoilage_loss（2地区×13）
+  PASS  岁末 relief_refill 按表仅从余量补且不超目标
+  PASS  损耗事实合计>0、非负逐批闭合
+  PASS  真实陈粮 age>=360 叠加 aged_grain
+  PASS  同月月结重复幂等 already_applied 且无新事实
+  PASS  第二次岁末不重复补粮
+  PASS  v4 clone 成功
+  PASS  clone 独立请求
+  PASS  clone 改后母体逐字不变
+  PASS  v4 快照真实往返恢复
+  PASS  恢复与运行末态逐字一致
+  PASS  损坏 half 拒绝：account
+  PASS  损坏 half 拒绝：lot_qty
+  PASS  损坏 half 拒绝：capacity
+  PASS  损坏 half 拒绝：marker
+  PASS  损坏 half 拒绝：raw_days
+  PASS  损坏 half 拒绝：rules
+  PASS  损坏 half 拒绝：extra
+  PASS  成熟麦田显式 harvest 成功
+  PASS  真实运行产生 POSTED_W3_04_GRANARY 籽粒收获
+  PASS  没有任何 PENDING 残留
+  PASS  籽粒收获后快照可恢复（POSTED/批次/溢出受校验）
+  PASS  真实推进到二月播种窗
+  PASS  sow 使用 seed 账户并准备 W3-03 产量
+  PASS  sow 真实 FIFO 扣60、seed_store视图不外泄
+  PASS  播种后 v4 快照可恢复
+  PASS  全部测试期间 v4 表未改写
+  -- v4 双审修复回归 --
+  PASS  FIFO 入库新 wheat100
+  PASS  FIFO 入库更新 broomcorn100
+  PASS  FIFO 默认支取50
+  PASS  默认不按作物字母插队：先耗旧 millet 批
+  PASS  显式 crop 候选保持调用方顺序，定向取新 broomcorn
+  PASS  seed 实盘0（含 hemp）整体盘亏成功
+  PASS  seed 盘亏逐批合计=qty60000且确含 hemp 批
+  PASS  seed 盘亏后期末=实盘0、事实 reason=annual_stocktake
+  PASS  seed 盘亏后 v4 可恢复
+  PASS  seed 实盘11999中间量盘亏成功
+  PASS  seed 中间盘亏期末精确11999且逐批合计
+  PASS  seed 中间盘亏快照恢复
+  PASS  容量边界基座运行390日
+  PASS  容量边界探测真实收获
+  PASS  空容0：reserved=min(plan,stored), stored+overflow=net
+  PASS  空容0：真实 harvest→from_snapshot 成功且 economy 逐字相等
+  PASS  空容1：reserved=min(plan,stored), stored+overflow=net
+  PASS  空容1：真实 harvest→from_snapshot 成功且 economy 逐字相等
+  PASS  空容1889：reserved=min(plan,stored), stored+overflow=net
+  PASS  空容1889：真实 harvest→from_snapshot 成功且 economy 逐字相等
+  PASS  空容1890：reserved=min(plan,stored), stored+overflow=net
+  PASS  空容1890：真实 harvest→from_snapshot 成功且 economy 逐字相等
+  PASS  空容54565：reserved=min(plan,stored), stored+overflow=net
+  PASS  空容54565：真实 harvest→from_snapshot 成功且 economy 逐字相等
+  PASS  篡改基座是真实 POSTED 收获且合法快照可恢复
+  PASS  首轮篡改负例清单恰为15项且每项有精确期望错误子串
+  PASS  可信重演拒绝篡改：注水lot+account（期望错误含「GRANARY_REPLAY_STATE_MISMATCH」）
+  PASS  可信重演拒绝篡改：首月损耗事实清零（期望错误含「GRANARY_REPLAY_TRIGGER_MISMATCH」）
+  PASS  可信重演拒绝篡改：POSTED空stored_lots（期望错误含「GRANARY_REPLAY_TRIGGER_MISMATCH」）
+  PASS  可信重演拒绝篡改：POSTED伪granary不存在（期望错误含「收获 granary_id 非法」）
+  PASS  可信重演拒绝篡改：POSTED basis篡改（期望错误含「SNAPSHOT_DERIVED_FACT_MISMATCH」）
+  PASS  可信重演拒绝篡改：POSTED audited_gap篡改（期望错误含「v4 harvest_yield 过账字段不符」）
+  PASS  可信重演拒绝篡改：POSTED fodder篡改（期望错误含「v4 harvest_yield 过账字段不符」）
+  PASS  可信重演拒绝篡改：POSTED timely篡改（期望错误含「SNAPSHOT_DERIVED_FACT_MISMATCH」）
+  PASS  可信重演拒绝篡改：POSTED fertility_after篡改（期望错误含「v4 harvest_yield 过账字段不符」）
+  PASS  可信重演拒绝篡改：misc roll篡改（期望错误含「W3_MISC_RNG_MISMATCH」）
+  PASS  可信重演拒绝篡改：misc sampled篡改（期望错误含「GRANARY_REPLAY_TRIGGER_MISMATCH」）
+  PASS  可信重演拒绝篡改：misc applied+loss_bp标签篡改（期望错误含「GRANARY_REPLAY_TRIGGER_MISMATCH」）
+  PASS  可信重演拒绝篡改：last_settled_ym未来900000（期望错误含「last_settled_ym 与实际最大月结 marker 不一致」）
+  PASS  可信重演拒绝篡改：age_days返老0（期望错误含「GRANARY_REPLAY_STATE_MISMATCH」）
+  PASS  可信重演拒绝篡改：carry无主键（期望错误含「spoilage_carries 非法」）
+  PASS  岁末补粮重复调用 already marker facts=[] 且 granary 状态不变
+  PASS  余额不足但 reason 合法：INSUFFICIENT_STOCK
+  PASS  余额不足整快照（含 RNG）逐字回滚
+  -- W3-04 misc 仓储误差规格回归 --
+  PASS  表常量 standard misc：chance=600、max=30（独立于任何事实）
+  PASS  standard roll=0 → sampled=1（表常量独立算）
+  PASS  standard roll=19 → sampled=1（表常量独立算）
+  PASS  standard roll=20 → sampled=2（表常量独立算）
+  PASS  standard roll=580 → sampled=30（表常量独立算）
+  PASS  standard roll=599 → sampled=30（表常量独立算）
+  PASS  standard roll=600 → sampled=0（表常量独立算）
+  PASS  standard roll=9999 → sampled=0（表常量独立算）
+  PASS  表常量 tamped_earth misc：chance=1000、max=50（独立于任何事实）
+  PASS  tamped roll=0 → sampled=1（表常量独立算）
+  PASS  tamped roll=999 → sampled=50（表常量独立算）
+  PASS  tamped roll=1000 → sampled=0（表常量独立算）
+  PASS  chance=0 自定义表仍合法
+  PASS  chance=0 roll=0 也永不命中、无 misc 标签
+  PASS  自然9990封顶自定义表合法
+  PASS  自然9990+sampled30→applied10/rate10000/逐批一次取整全损
+  PASS  全灭后无空批且无无主 carry 残留
+  PASS  真实月结misc抽样==qin_qixi@-770-01（表常量独立oracle：roll=6713 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-01
+  PASS  真实月结misc抽样==qin_weibei@-770-01（表常量独立oracle：roll=1804 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-01
+  PASS  真实月结misc抽样==qin_qixi@-770-02（表常量独立oracle：roll=8096 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-02
+  PASS  真实月结misc抽样==qin_weibei@-770-02（表常量独立oracle：roll=6614 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-02
+  PASS  真实月结misc抽样==qin_qixi@-770-03（表常量独立oracle：roll=1074 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-03
+  PASS  真实月结misc抽样==qin_weibei@-770-03（表常量独立oracle：roll=7222 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-03
+  PASS  真实月结misc抽样==qin_qixi@-770-04（表常量独立oracle：roll=7804 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-04
+  PASS  真实月结misc抽样==qin_weibei@-770-04（表常量独立oracle：roll=4938 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-04
+  PASS  真实月结misc抽样==qin_qixi@-770-05（表常量独立oracle：roll=9713 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-05
+  PASS  真实月结misc抽样==qin_weibei@-770-05（表常量独立oracle：roll=7364 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-05
+  PASS  真实月结misc抽样==qin_qixi@-770-06（表常量独立oracle：roll=5029 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-06
+  PASS  真实月结misc抽样==qin_weibei@-770-06（表常量独立oracle：roll=1766 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-06
+  PASS  真实月结misc抽样==qin_qixi@-770-07（表常量独立oracle：roll=8163 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-07
+  PASS  真实月结misc抽样==qin_weibei@-770-07（表常量独立oracle：roll=2335 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-07
+  PASS  真实月结misc抽样==qin_qixi@-770-08（表常量独立oracle：roll=3367 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-08
+  PASS  真实月结misc抽样==qin_weibei@-770-08（表常量独立oracle：roll=8117 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-08
+  PASS  真实月结misc抽样==qin_qixi@-770-09（表常量独立oracle：roll=6459 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-09
+  PASS  真实月结misc抽样==qin_weibei@-770-09（表常量独立oracle：roll=3797 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-09
+  PASS  真实月结misc抽样==qin_qixi@-770-10（表常量独立oracle：roll=1477 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-10
+  PASS  真实月结misc抽样==qin_weibei@-770-10（表常量独立oracle：roll=3405 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-10
+  PASS  真实月结misc抽样==qin_qixi@-770-11（表常量独立oracle：roll=1576 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-11
+  PASS  真实月结misc抽样==qin_weibei@-770-11（表常量独立oracle：roll=5861 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-11
+  PASS  真实月结misc抽样==qin_qixi@-770-12（表常量独立oracle：roll=4938 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-770-12
+  PASS  真实月结misc抽样==qin_weibei@-770-12（表常量独立oracle：roll=8420 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-770-12
+  PASS  真实月结misc抽样==qin_qixi@-769-01（表常量独立oracle：roll=3750 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_qixi@-769-01
+  PASS  真实月结misc抽样==qin_weibei@-769-01（表常量独立oracle：roll=8000 chance=600 max=30 → sampled=0）
+  PASS  真实月结misc完整恒等式 qin_weibei@-769-01
+  PASS  存在确定性首月 misc 命中种子供空仓/回滚测试
+  PASS  空仓测试先全额盘亏清零
+  PASS  空仓真实月结推进
+  PASS  空仓命中仍抽1次并记sampled正数、entries=[]、loss/total=0
+  PASS  空仓命中后规则 misc 游标/状态确已前移
+  PASS  空仓命中快照可恢复
+  PASS  空仓重复月结 already_applied且无事实/账态不变
+  PASS  失败对照基线360日
+  PASS  真实公开推进命中月：非空批次实际叠加 misc 并标唯一损耗原因
+  PASS  表常量岁末未保护补粮：refill_bp=2500、target=1200（独立于任何事实）
+  PASS  真实岁末未保护补粮精确（表常量bp/target + 年末月结损耗后余额独立oracle）：allowed=mul_bp(general,bp)、plan=min(need,allowed,general)、qty=plan、四余额守恒、shortfall按表目标独立精确
+  PASS  创建岁末失败注入会话
+  PASS  注入会话先运行359日
+  PASS  岁末失败暴露并声明经济半回滚成功
+  PASS  岁末失败后全快照（含 rules.rng.misc）逐字回到失败前
+  PASS  失败后重试 day30
+  PASS  重试成功快照与无失败基线全快照逐字相等
+  -- 第二轮复审回归：day30 时间边界 / 账本事实一一消费 / 月结顺序不漂移 --
+  PASS  R2-P0 推进28日到 -770-01-29
+  PASS  R2-P0 day29 快照（前月已结、当月未结）from_snapshot 成功且规范文本逐字相等
+  PASS  R2-P0 推进29日到 -770-01-30（day30 尚未月结）
+  PASS  R2-P0 day30 未结时钟 -770-01-30、settled_months 为空、无 spoilage_loss
+  PASS  R2-P0 day30 尚未月结快照 from_snapshot 成功（不再误报 MISSING_SPOILAGE）
+  PASS  R2-P0 day30 未结 from_snapshot 往返规范文本逐字相等
+  PASS  R2-P0 day30 未结 clone 成功且规范文本逐字相等
+  PASS  R2-P0 自动推进30日到次月 -770-02-01
+  PASS  R2-P0 run_days(30) 时钟 -770-02-01、两区均已结、2条月损耗
+  PASS  R2-P0 run_days(30) 次月快照 from_snapshot 成功且规范文本逐字相等
+  PASS  R2-P0 手工结清对照：推进29日
+  PASS  R2-P0 day30 手工结清首区 qin_qixi ok、非幂等、产出1条损耗
+  PASS  R2-P0 同一手工月结请求重复提交 → already_applied facts=[] 且全快照逐字不变（真正幂等正例）
+  PASS  R2-P0 day30 仅结首区（部分已结）from_snapshot 成功且规范文本逐字相等
+  PASS  R2-P0 day30 手工结清次区 qin_weibei ok、非幂等、产出1条损耗
+  PASS  R2-P0 day30 两区均已结 marker
+  PASS  R2-P0 day30 手工结清两区后 from_snapshot 成功（不再误报 marker 晚于时钟）
+  PASS  R2-P0 day30 手工结清后 from_snapshot 往返规范文本逐字相等
+  PASS  R2-P0 day30 手工结清后 clone 成功且规范文本逐字相等
+  PASS  R2-P0 两区已结后重复末区请求仍幂等 already_applied facts=[] 且全快照逐字不变
+  PASS  R2-P0 day30 手工结清两区后再推进1日
+  PASS  R2-P0 day30 手工结清两区→推进1日 == 自动 run_days(30) 全快照逐字相等
+  PASS  R2-P0 手工结清两区→次日快照 from_snapshot 成功且逐字相等
+  PASS  R2-P0 负例：同一已结当月状态在 day29/day28 时钟下被拒（day<30 不允许当月 marker）
+  PASS  R2-P0 同一已结当月状态在 day30 与次月合法
+  PASS  R2-P0 未结当月状态在 day30/day01 均合法
+  PASS  R2-P0 推进359日到 -770-12-30
+  PASS  R2-P0 -770-12-30 时钟、两区各11个月结、岁末未保护补粮尚未发生
+  PASS  R2-P0 -770-12-30 岁末未补粮快照 from_snapshot 成功且逐字相等
+  PASS  R2-P0 岁末手工对照克隆自合法359日快照
+  PASS  R2-P0 12-30 手工结清两区12月 ok、共24条月损耗
+  PASS  R2-P0 负例：已结的旧月 -770-11 不得再次月结（已结幂等以外不产生事实；非当前月被内部拒或幂等）
+  PASS  R2-P0 12-30 手工结清12月但岁末未保护补粮未发生 → from_snapshot 成功且逐字相等
+  PASS  R2-P0 12-30 手工结清后再推进1日
+  PASS  R2-P0 推进360日到 -769-01-01 对照
+  PASS  R2-P0 12-30 手工结清12月→推进1日 == run_days(360)（岁末未保护补粮只做一次、RNG 不漂移）
+  PASS  R2-P0 run_days(360) 后两区岁末未保护补粮已发生、账本含 relief_refill
+  PASS  R2-P0 run_days(360) 次年快照 from_snapshot 成功且规范文本逐字相等
+  PASS  R2-P0 正反例：岁末未保护补粮 marker 在 12-30 当天被拒、在次年合法
+  PASS  R2-P1 重演完整性对照：推进360日
+  PASS  R2-P1 对照：账本含 qin_qixi、qin_weibei 两条岁末未保护补粮（升序）与24条月损耗
+  PASS  R2-P1 正例：合法360日快照 from_snapshot 成功且规范文本逐字相等
+  PASS  R2-P1 正例：合法360日快照 clone 成功且规范文本逐字相等
+  PASS  R2-P1 正例：岁末未保护补粮对已触发年份的真正幂等重放 already facts=[] 且账态不变
+  PASS  R2-P1 正例：已结月真正幂等月结 already_applied facts=[] 且账态不变
+  PASS  R2-P1 负例：复制 relief_refill（岁末未保护补粮）追加账尾 next_fact_id+1 → 拒 DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  R2-P1 负例：复制首条 relief_refill 插入原事实旁并重编号 → 拒（GRANARY_REPLAY）
+  PASS  R2-P1 负例：复制第二条 relief_refill 插入原事实旁并重编号 → 拒 DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  R2-P1 对照：首月 qin_qixi misc_roll == 可信种子第1次 misc 抽取，且不同于第2次
+  PASS  R2-P1 负例：复制首月 spoilage_loss 插入原事实旁（重编号+改下一枚 roll+改 rules 终态）→ 拒 DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  R2-P1 负例：复制首月 spoilage_loss 插入原事实旁（不改 rules）→ 拒
+  PASS  R2-P1 负例：复制首月 spoilage_loss 追加账尾 → 拒（日期逆序或重演不产出）
+  PASS  R2-P1 负例：账本出现非规范 kind（settle_month）→ 拒
+  PASS  R2-P1 短缺对照：推进359日
+  PASS  R2-P1 短缺对照：提取 general 至100
+  PASS  R2-P1 短缺对照：推进年末日
+  PASS  R2-P1 正例：真实短缺场景产生 relief_refill_shortfall 且合法快照可恢复、逐字相等
+  PASS  R2-P1 负例：复制 relief_refill_shortfall（岁末未保护补粮短缺）追加账尾 → 拒 DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  R2-P1 负例：复制 relief_refill_shortfall 插入原事实旁并重编号 → 拒（GRANARY_REPLAY）
+  PASS  R2-P1顺序对照：自动推进30日
+  PASS  R2-P1 自动月结按 region_id 升序各抽一次：qin_qixi=6713、qin_weibei=1804
+  PASS  R2-P1顺序：推进29日
+  PASS  R2-P1顺序负例：逆序先结 qin_weibei（前序 qin_qixi 未结）→ 拒 SETTLEMENT_ORDER_VIOLATION、无事实
+  PASS  R2-P1顺序负例：逆序被拒后全快照（含 rules.rng.misc）逐字回滚、无 marker
+  PASS  R2-P1顺序负例：逆序重复尝试仍被拒且不消耗 RNG
+  PASS  R2-P1顺序正例：逆序被拒后按正序手工结清两区成功
+  PASS  R2-P1顺序：逆序被拒→正序手工结清→推进1日
+  PASS  R2-P1顺序：逆序调用被拒后按正序手工结清→推进1日 == 自动 run_days(30) 全快照逐字相等
+  PASS  R2-P1顺序：逆序调用不漂移：qin_qixi 仍得 6713、qin_weibei 仍得 1804
+  PASS  R2-P1顺序：推进29日（部分结清对照）
+  PASS  R2-P1顺序负例：跳过未结 qin_weibei 先结下月 -770-02 → 拒（INVALID_MONTH_KEY）且全快照逐字不变
+  PASS  R2-P1顺序正例：部分结清后自动推进1日补结剩余未结区
+  PASS  R2-P1顺序：部分手工结清（仅首区）+自动推进1日 == 自动 run_days(30) 全快照逐字相等
+  PASS  R2-P1顺序：部分结清后自动补结次区仍拿下一枚 roll 1804，不漂移
+  PASS  R2-P1顺序：自动推进60日
+  PASS  R2-P1顺序：两月账本顺序恒为 month1 qixi→weibei、month2 qixi→weibei 且各月两区 roll 不同
+  PASS  R2-P1顺序：岁末对照自动推进360日
+  PASS  R2-P1顺序：岁末对照推进359日
+  PASS  R2-P1顺序：岁末月先结首区成功；同一请求重复幂等 already_applied facts=[]
+  PASS  R2-P1顺序：岁末月部分手工结清后自动推进1日
+  PASS  R2-P1顺序：岁末月部分手工结清→自动推进1日 == 自动 run_days(360) 全快照逐字相等（岁末未保护补粮只做一次）
+  -- 第三轮复审回归：缺陷A 籽粒收获必须 POSTED（拒绝 PENDING 回滚）/ fiber 与旧 v3 兼容 / 缺陷H 叙事信任边界 --
+  PASS  R3-A 基座：真实 POSTED 籽粒收获快照合法且 economy 往返规范文本逐字相等
+  PASS  R3-A 基座：确有真实 POSTED 籽粒收获 wheat（output_kind=grain、预留1890+普通29610=入库31500、两批次、溢损0）
+  PASS  R3-A 回滚构造成功：仅从账尾删除收获事实、扣回 seed/general 批次与账户、回退 next_lot_id/next_fact_id
+  PASS  R3-A 回滚构造自检：收获事实保留在账但为 PENDING 旧形态、批次仅余9条、总库存少31500、seed少1890、general少29610、next_lot_id=19、next_fact_id不变（事实未删，不空转）
+  PASS  R3-A 负例：真实籽粒收获回滚为 PENDING（删过账字段/删批次/扣账/清carry）→ 拒 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST
+  PASS  R3-A 负例：PENDING 籽粒收获改 crop_id=hemp 试图借 fiber legacy 入口 → 仍拒（产量分解/作物一致性/可信重演不一致）
+  PASS  R3-A 负例：保留全部过账字段/批次/账态但仅改 inventory_posting_status=PENDING → 拒 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST
+  PASS  R3-A overflow 基座：推进390日
+  PASS  R3-A overflow 基座探测：净产>预留>0、可真实入库填至只剩预留空间
+  PASS  R3-A overflow 基座：真实入库填仓
+  PASS  R3-A overflow 基座：真实收获成功
+  PASS  R3-A overflow：真实满仓收获 POSTED、溢损=净产−入库、stored=仅预留空间、派生1条 overflow_loss，原快照合法可恢复
+  PASS  R3-A overflow 回滚构造成功：收获事实保留并改 PENDING，仅其 overflow_loss 派生事实从账尾删除、仅回滚收获批次
+  PASS  R3-A overflow 负例：满仓真实籽粒收获回滚为 PENDING（删溢损派生事实+批次+扣账+清carry）→ 拒 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST
+  PASS  R3-A overflow 负例：满仓收获保留全部过账字段/溢损派生事实仅改状态 PENDING → 拒 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST
+  PASS  R3-A 正例：v4 hemp 对照推进60日到三月播麻窗
+  PASS  R3-A 正例：v4 hemp 播种 qin_qixi_p01
+  PASS  R3-A 正例：v4 hemp 再推进100日成熟
+  PASS  R3-A 正例：v4 hemp 收获为 fiber/POSTED_W3_02_BYPRODUCTS、无 v4 籽粒过账字段、粮仓库存不变
+  PASS  R3-A 正例：v4 hemp fiber 收获快照 from_snapshot 成功且 economy 规范文本逐字相等（非籽粒 legacy 路径保留）
+  PASS  R3-A 正例：旧入口 create_v3(seed42, QIN) 创建
+  PASS  R3-A 正例：旧 v3 推进390日
+  PASS  R3-A 正例：旧 v3 籽粒收获仍为 PENDING_W3_04_NOT_POSTED / grain / 无 v4 过账字段（schema<4 不进入必过账约束）
+  PASS  R3-A 正例：旧 v3 完整快照 from_snapshot 成功（兼容）
+  PASS  R3-H 信任边界基座：推进30日
+  PASS  R3-H 信任边界基座：手工 strict 播种 millet 10亩
+  PASS  R3-H 基座 sow 真实字段：seed_used=60、strict_requested=true、requested_area_mu=10、seed_shortfall_mu/he=0
+  NOTE  R3-H 方案b信任边界：sow 叙事字段(strict_requested/requested_area_mu/seed_shortfall_mu/he)仅闭合校验，自洽改写后 from_snapshot ok=true；不作认证历史真值。真正认证的是 sown_area_mu×seed_rate_he_per_mu==seed_used_he、seed 余额扣减、地块/规范闭合。
+  PASS  R3-H 信任边界（方案b诚实收窄，非漏洞修复宣称）：sow 请求/缺口叙事字段自洽改写后仍可恢复——明确不认证，不对外宣称逐条重演 sow 全部字段
+  PASS  R3-H 对照：真正认证的 sow seed_used 被篡改（≠面积×用种量/seed扣减不符）→ 拒（v3 用种闭合校验：ledger[6] sow 用种不闭合）
+W3-04 TESTS passed=334 failed=0

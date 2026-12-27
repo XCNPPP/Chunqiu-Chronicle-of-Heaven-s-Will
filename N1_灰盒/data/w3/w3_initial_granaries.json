@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_initial_granaries",
+  "granaries": [
+    {"region_id": "qin_qixi", "granary_id": "granary_qin_qixi", "granary_type": "standard", "capacity_he": 120000, "accounts": {"general": 6000, "relief": 600, "military": 300}},
+    {"region_id": "qin_weibei", "granary_id": "granary_qin_weibei", "granary_type": "standard", "capacity_he": 110000, "accounts": {"general": 5500, "relief": 600, "military": 300}},
+    {"region_id": "jin_fenghui", "granary_id": "granary_jin_fenghui", "granary_type": "tamped_earth", "capacity_he": 110000, "accounts": {"general": 5600, "relief": 500, "military": 250}},
+    {"region_id": "jin_jinbeiyuan", "granary_id": "granary_jin_jinbeiyuan", "granary_type": "tamped_earth", "capacity_he": 100000, "accounts": {"general": 5000, "relief": 500, "military": 250}},
+    {"region_id": "qi_haibin", "granary_id": "granary_qi_haibin", "granary_type": "tamped_earth", "capacity_he": 110000, "accounts": {"general": 5400, "relief": 550, "military": 250}},
+    {"region_id": "qi_linzi", "granary_id": "granary_qi_linzi", "granary_type": "standard", "capacity_he": 120000, "accounts": {"general": 6200, "relief": 650, "military": 350}},
+    {"region_id": "chu_jianghan", "granary_id": "granary_chu_jianghan", "granary_type": "tamped_earth", "capacity_he": 120000, "accounts": {"general": 6000, "relief": 650, "military": 350}},
+    {"region_id": "chu_yunmeng", "granary_id": "granary_chu_yunmeng", "granary_type": "tamped_earth", "capacity_he": 100000, "accounts": {"general": 4800, "relief": 550, "military": 250}}
+  ]
+}
