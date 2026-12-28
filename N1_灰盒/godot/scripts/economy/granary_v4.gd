@@ -892,6 +892,14 @@ static func replay_and_verify(c: RefCounted, y: int, m: int, d: int) -> String:
 			if not bool(rg.get("ok", false)):
 				return "GRANARY_REPLAY_ACTION_REJECTED：fact_id=%d %s %s" % [int(f["fact_id"]), kind, str(rg.get("message", ""))]
 			produced = rg.get("facts", [])
+		elif kind == "bridge_general_withdrawal":
+			if not c._v8_bridge_enabled:
+				return "GRANARY_REPLAY_UNEXPECTED_FACT_KIND：fact_id=%d kind=%s 非本内核可生成/可认证的旧域事实" % [int(f["fact_id"]), kind]
+			t._next_fact_id = int(f["fact_id"])
+			var rb: Dictionary = load("res://godot/scripts/economy/w3_v8_bridge.gd").replay_general_withdrawal(t, f)
+			if str(rb.get("error", "")) != "":
+				return str(rb["error"])
+			produced = rb.get("produced", [])
 		else:
 			# 旧域事实必须落在明确白名单内：它们由 W3-03 冻结重演与 v3 结构校验（_check_fact/_check_v3_fact）消费，不产粮仓事实。
 			# 白名单外（含 settle_month/granary/未知 kind 等）在本内核不会生成，一律拒，不能静默当旧事实放行。

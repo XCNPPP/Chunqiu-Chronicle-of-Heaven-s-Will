@@ -19,6 +19,8 @@ const AGE_BUCKETS := 61
 
 const USE_KEYS := ["domestic", "farm_core", "water_corvee", "pasture_herding", "farm_fertility", "water_construction"]
 const DEMAND_USES := ["farm_core", "water_corvee", "pasture_herding", "farm_fertility", "water_construction"]
+## W3 v8 受控桥专用的两个劳力消费科目：只允许 bridge_labor_allocate 入口写入，priority 固定 6、demander_id 必须等于 use。
+const W4_BRIDGE_USES := ["w4_corvee", "w4_extract"]
 const QUOTA_CLASS_KEYS := ["crafts", "merchants", "shi", "officials", "military"]
 ## plot_id 的合法类别由 use 决定；未列出的 use 不接受 plot_id。
 const PLOT_KIND_BY_USE := {"farm_core": "plot", "farm_fertility": "plot", "pasture_herding": "pasture"}
@@ -41,6 +43,11 @@ var _idempotency_keys: Dictionary = {}
 var _remainder_carries: Dictionary = {}
 const GranaryV4 = preload("res://godot/scripts/economy/granary_v4.gd")
 var _schema_version: int = 1
+## W3 v8 受控桥模式标志：只在 create_v8 时置 true；不进入任何快照/哈希，旧 W3-01..v7 行为逐字节不变。
+var _v8_bridge_enabled: bool = false
+## 瞬态内部桥调用标志：仅 _apply_v8_bridge_labor 在同步调用期间临时置位，不进入任何快照。
+var _v8_bridge_internal: bool = false
+var _v8_bridge_require_full: bool = false
 
 
 # ============================================================ basic helpers
@@ -308,13 +315,41 @@ func _raw_labor_days_from_region(region: Dictionary) -> int:
 	return total
 
 
+# ============================================================ W3 v8 bridge helpers
+func _labor_use_keys() -> Array:
+	var ks: Array = USE_KEYS.duplicate()
+	if _v8_bridge_enabled:
+		ks.append_array(W4_BRIDGE_USES)
+	return ks
+
+
+## 持久化 demanda/archive 条目的 use/priority/demander 形态校验（v8 桥科目额外受约束）。
+func _demand_use_valid(de: Dictionary) -> bool:
+	if typeof(de.get("use", null)) != TYPE_STRING:
+		return false
+	var use: String = str(de["use"])
+	if W4_BRIDGE_USES.has(use):
+		if not _v8_bridge_enabled:
+			return false
+		if typeof(de.get("demander", null)) != TYPE_STRING or str(de["demander"]) != use:
+			return false
+		if typeof(de.get("priority", null)) != TYPE_INT or int(de["priority"]) != 6:
+			return false
+		if str(de.get("plot_id", "")) != "" or str(de.get("asset_id", "")) != "":
+			return false
+		if de.has("operation") or de.has("area_mu") or de.has("crop_id"):
+			return false
+		return true
+	return DEMAND_USES.has(use)
+
+
 func _new_labor_month(region: Dictionary, year: int, month: int) -> Dictionary:
 	var raw: int = _raw_labor_days_from_region(region)
 	var season_bp: int = int(_params["season_bp_by_month"][month - 1])
 	var available: int = _mul_bp(raw, season_bp)
 	var domestic: int = _mul_bp(available, int(_params["domestic_bp"]))
 	var allocated: Dictionary = {}
-	for use in USE_KEYS:
+	for use in _labor_use_keys():
 		allocated[use] = 0
 	allocated["domestic"] = domestic
 	return {
@@ -575,6 +610,11 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 	var raw_demands: Array = txn["demands"]
 	if raw_demands.size() < 1 or raw_demands.size() > 256:
 		return _fail("INVALID_DEMAND_LIST", "demands 数量必须在 1..256")
+	if _v8_bridge_internal:
+		if not _v8_bridge_enabled:
+			return _fail("W4_BRIDGE_UNAVAILABLE", "当前内核不是 W3 v8 桥模式")
+		if raw_demands.size() != 1:
+			return _fail("INVALID_BRIDGE_DEMAND", "bridge 每次只接受一条需求")
 	var region: Dictionary = _state["regions"][rid]
 	var labor: Dictionary = region["labor_month"]
 	if int(labor["year"]) != year or int(labor["month"]) != month:
@@ -615,12 +655,25 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			return _fail("USE_MEMO_ONLY", "non_agri_placeholder 为占位备忘，不可作为工日需求")
 		if use == "domestic":
 			return _fail("USE_NOT_DEMANDABLE", "domestic 为自动预留底线，不可作为工日需求")
-		if not allowed_uses.has(use):
+		var is_w4_use: bool = W4_BRIDGE_USES.has(use)
+		if is_w4_use:
+			if not _v8_bridge_enabled or not _v8_bridge_internal:
+				return _fail("USE_BRIDGE_ONLY", "use=%s 只能经 W3 受控桥 bridge_labor_allocate 分配，不能直接进 labor_allocate" % use)
+			if str(dd["demander"]) != use:
+				return _fail("INVALID_BRIDGE_DEMAND", "w4 桥需求 demander 必须等于 use")
+			if dd.has("plot_id") or dd.has("asset_id") or dd.has("operation") or dd.has("area_mu") or dd.has("crop_id"):
+				return _fail("INVALID_BRIDGE_DEMAND", "w4 桥需求不得携带 plot_id/asset_id/operation")
+		elif _v8_bridge_internal:
+			return _fail("INVALID_BRIDGE_DEMAND", "bridge 只接受 w4_corvee/w4_extract")
+		elif not allowed_uses.has(use):
 			return _fail("INVALID_USE", "未知或不可申请的 use：%s" % use)
 		if not ValueUtils.is_integral(dd["priority"]):
 			return _fail("INVALID_PRIORITY", "priority 必须为整数")
 		var prio: int = int(dd["priority"])
-		if not (allowed_uses[use] as Array).has(prio):
+		if is_w4_use:
+			if prio != 6:
+				return _fail("INVALID_BRIDGE_DEMAND", "w4 桥需求 priority 必须固定为 6")
+		elif not (allowed_uses[use] as Array).has(prio):
 			return _fail("INVALID_PRIORITY", "use=%s 不允许优先级 %d（允许 %s）" % [use, prio, str(allowed_uses[use])])
 		if not ValueUtils.is_integral(dd["days_needed"]):
 			return _fail("INVALID_DEMAND_DAYS", "days_needed 必须为整数")
@@ -688,6 +741,10 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 			for entry in group:
 				entry["days_allocated"] = int(entry["days_needed"])
 			pool -= group_total
+		elif _v8_bridge_internal and _v8_bridge_require_full and W4_BRIDGE_USES.has(str(group[0]["use"])):
+			# w4_extract 整批原子：余工不足以满足需求时整笔 0 配，不做部分占用。
+			for entry in group:
+				entry["days_allocated"] = 0
 		else:
 			var used: int = 0
 			for entry in group:
@@ -747,6 +804,36 @@ func _txn_labor_allocate(txn: Dictionary, year: int, month: int, day: int) -> Di
 		return _demand_less(a, b)
 	)
 	return _ok(new_facts)
+
+
+## W3 v8 受控桥劳力入口：供 w3_v8_bridge.gd 调用。单条 w4 科目需求，priority 固定 6，demander_id 必须等于 use。
+## 复用 _txn_labor_allocate 的全部既有校验/排序/账本/需求持久化逻辑，只经瞬态内部标志放开 w4 use 与 require_full 语义。
+## require_full=true 时剩余工日不足即整笔 0 配；false 时 min(need, pool) 并记 shortfall，绝不吃 domestic 底线。
+## 成功返回 fact/request_id/days_allocated/shortfall；失败返回 _fail 结果，调用方负责把非桥错误映射为 W4_LABOR_BRIDGE_REJECTED。
+func _apply_v8_bridge_labor(region_id: String, use: String, days_needed: int, demander_id: String, priority: int, require_full: bool, year: int, month: int, day: int) -> Dictionary:
+	if not _v8_bridge_enabled:
+		return _fail("W4_BRIDGE_UNAVAILABLE", "当前内核不是 W3 v8 桥模式")
+	if not W4_BRIDGE_USES.has(use):
+		return _fail("INVALID_BRIDGE_DEMAND", "bridge 只接受 w4_corvee/w4_extract")
+	if demander_id != use or priority != 6:
+		return _fail("INVALID_BRIDGE_DEMAND", "demander_id 必须等于 use 且 priority 固定为 6")
+	if days_needed < 1 or days_needed > MAX_FACT_VALUE:
+		return _fail("INVALID_DEMAND_DAYS", "days_needed 必须在 1..%d" % MAX_FACT_VALUE)
+	if (use == "w4_corvee" and require_full) or (use == "w4_extract" and not require_full):
+		return _fail("INVALID_BRIDGE_DEMAND", "require_full 与 use 不匹配（w4_corvee=false / w4_extract=true）")
+	var txn_demand: Dictionary = {"demander": demander_id, "use": use, "priority": priority, "days_needed": days_needed}
+	_v8_bridge_internal = true
+	_v8_bridge_require_full = require_full
+	var res: Dictionary = _txn_labor_allocate({"kind": "labor_allocate", "region_id": region_id, "demands": [txn_demand]}, year, month, day)
+	_v8_bridge_internal = false
+	_v8_bridge_require_full = false
+	if not bool(res.get("ok", false)):
+		return res
+	var facts: Array = res["facts"] as Array
+	if facts.size() != 1 or typeof(facts[0]) != TYPE_DICTIONARY:
+		return _fail("INVALID_BRIDGE_DEMAND", "bridge 配工事实数量异常")
+	var fact: Dictionary = facts[0] as Dictionary
+	return {"ok": true, "code": "OK", "message": "", "fact": fact, "request_id": int(fact["request_id"]), "days_allocated": int(fact["days_allocated"]), "shortfall": int(fact["shortfall"])}
 
 
 # ============================================================ population moves
@@ -1232,6 +1319,8 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 		if _schema_version < 3:
 			return "ledger[%d] 未知 kind：%s" % [expected_id, kind]
 		return _check_v3_fact(f, expected_id, rid)
+	if kind == "bridge_general_withdrawal":
+		return load("res://godot/scripts/economy/w3_v8_bridge.gd").check_bridge_general_withdrawal_fact(self, f, expected_id)
 	match kind:
 		"labor_allocation":
 			var keys: Array = ["fact_id", "kind", "date", "region_id", "request_id", "use", "demander", "plot_id", "asset_id", "priority", "days_needed", "days_allocated", "shortfall"]
@@ -1249,10 +1338,14 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 				return "ledger[%d] LABOR_OPERATION_METADATA_MISMATCH：非田间作业配工事实必须保持旧形" % expected_id
 			if not _has_exact_keys(f, keys):
 				return "ledger[%d] labor_allocation 字段不符" % expected_id
-			if not _is_int_in(f["request_id"], 1, MAX_FACT_VALUE) or typeof(f["use"]) != TYPE_STRING or typeof(f["demander"]) != TYPE_STRING or not _is_int_in(f["priority"], 0, 5):
+			if not _is_int_in(f["request_id"], 1, MAX_FACT_VALUE) or typeof(f["use"]) != TYPE_STRING or typeof(f["demander"]) != TYPE_STRING or not _is_int_in(f["priority"], 0, 6):
 				return "ledger[%d] labor_allocation 基本字段非法" % expected_id
 			var use: String = str(f["use"])
-			if not DEMAND_USES.has(use) or not _is_nonempty_str(f["demander"], 64):
+			var is_w4_use: bool = W4_BRIDGE_USES.has(use)
+			if is_w4_use:
+				if not _v8_bridge_enabled or str(f["demander"]) != use or int(f["priority"]) != 6 or str(f["plot_id"]) != "" or str(f["asset_id"]) != "":
+					return "ledger[%d] labor_allocation w4 桥需求约束不符" % expected_id
+			elif not DEMAND_USES.has(use) or not _is_nonempty_str(f["demander"], 64):
 				return "ledger[%d] labor_allocation use/demander 非法" % expected_id
 			if typeof(f["plot_id"]) != TYPE_STRING or typeof(f["asset_id"]) != TYPE_STRING or str(f["plot_id"]).length() > 64 or str(f["asset_id"]).length() > 64:
 				return "ledger[%d] labor_allocation plot_id/asset_id 非法" % expected_id
@@ -1261,7 +1354,7 @@ func _check_fact(fact: Variant, expected_id: int) -> String:
 			var fact_own_err: String = _ownership_error(rid, use, str(f["plot_id"]), str(f["asset_id"]))
 			if fact_own_err != "":
 				return "ledger[%d] labor_allocation %s" % [expected_id, fact_own_err]
-			if not (_params["labor_use_priority_allowed"][use] as Array).has(int(f["priority"])):
+			if not is_w4_use and not (_params["labor_use_priority_allowed"][use] as Array).has(int(f["priority"])):
 				return "ledger[%d] labor_allocation priority 非法" % expected_id
 			if not _is_int_in(f["days_needed"], 1, MAX_FACT_VALUE) or not _is_int_in(f["days_allocated"], 0, MAX_FACT_VALUE) or not _is_int_in(f["shortfall"], 0, MAX_FACT_VALUE):
 				return "ledger[%d] labor_allocation 数量非法" % expected_id
@@ -1404,10 +1497,10 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 	var month: int = int(l["month"])
 	if int(l["available_days"]) != _mul_bp(int(l["raw_days"]), int(_params["season_bp_by_month"][month - 1])):
 		return "region %s labor_month available_days 与 raw×season 不符" % rid
-	if typeof(l["allocated_by_use"]) != TYPE_DICTIONARY or not _has_exact_keys(l["allocated_by_use"], USE_KEYS):
+	if typeof(l["allocated_by_use"]) != TYPE_DICTIONARY or not _has_exact_keys(l["allocated_by_use"], _labor_use_keys()):
 		return "region %s labor_month.allocated_by_use 非法" % rid
 	var ab: Dictionary = l["allocated_by_use"]
-	for use in USE_KEYS:
+	for use in _labor_use_keys():
 		if not _is_int_in(ab[use], 0, MAX_LABOR_DAYS):
 			return "region %s labor_month.allocated_by_use.%s 非法" % [rid, use]
 	var dom_expected: int = _mul_bp(int(l["available_days"]), int(_params["domestic_bp"]))
@@ -1426,7 +1519,7 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 		return "region %s labor_month.demands 条数过多（上限 %d）" % [rid, MAX_LABOR_HISTORY_ENTRIES]
 	var seen_req: Dictionary = {}
 	var sum_by_use: Dictionary = {}
-	for use in USE_KEYS:
+	for use in _labor_use_keys():
 		sum_by_use[use] = 0
 	var sum_allocated: int = int(ab["domestic"])
 	for d in demands:
@@ -1453,7 +1546,7 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 		for opt in ["plot_id", "asset_id"]:
 			if de.has(opt) and not _is_nonempty_str(de[opt], 64):
 				return "region %s labor_month.demands %s 非法" % [rid, opt]
-		if typeof(de["use"]) != TYPE_STRING or not DEMAND_USES.has(str(de["use"])):
+		if not _demand_use_valid(de):
 			return "region %s labor_month.demands use 非法" % rid
 		var demand_own_err: String = _ownership_error(rid, str(de["use"]), str(de.get("plot_id", "")), str(de.get("asset_id", "")))
 		if demand_own_err != "":
@@ -1463,12 +1556,12 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 		if not _is_int_in(de["request_id"], 1, MAX_FACT_VALUE) or seen_req.has(int(de["request_id"])):
 			return "region %s labor_month.demands request_id 非法或重复" % rid
 		seen_req[int(de["request_id"])] = true
-		if typeof(de["use"]) != TYPE_STRING or not DEMAND_USES.has(str(de["use"])):
+		if not _demand_use_valid(de):
 			return "region %s labor_month.demands use 非法" % rid
 		var use2: String = str(de["use"])
-		if not _is_nonempty_str(de["demander"], 64) or not _is_int_in(de["priority"], 0, 5):
+		if not _is_nonempty_str(de["demander"], 64) or not _is_int_in(de["priority"], 0, 6):
 			return "region %s labor_month.demands demander/priority 非法" % rid
-		if not (_params["labor_use_priority_allowed"][use2] as Array).has(int(de["priority"])):
+		if not W4_BRIDGE_USES.has(use2) and not (_params["labor_use_priority_allowed"][use2] as Array).has(int(de["priority"])):
 			return "region %s labor_month.demands priority 与该 use 不符" % rid
 		if not _is_int_in(de["days_needed"], 1, MAX_FACT_VALUE) or not _is_int_in(de["days_allocated"], 0, MAX_FACT_VALUE) or not _is_int_in(de["shortfall"], 0, MAX_FACT_VALUE):
 			return "region %s labor_month.demands 数量非法" % rid
@@ -1476,7 +1569,7 @@ func _validate_labor_month(lm: Variant, rid: String, reg: Dictionary) -> String:
 			return "region %s labor_month.demands 数量不闭合" % rid
 		sum_by_use[use2] = int(sum_by_use[use2]) + int(de["days_allocated"])
 		sum_allocated += int(de["days_allocated"])
-	for use in USE_KEYS:
+	for use in _labor_use_keys():
 		if use == "domestic":
 			# domestic 是自动预留底线；不得出现在 demands 中，其值已与参数核对。
 			if int(sum_by_use[use]) != 0:
@@ -1520,7 +1613,7 @@ func _validate_labor_archive(arch: Variant, rid: String, cache_year: int, cache_
 		for opt in ["plot_id", "asset_id"]:
 			if de.has(opt) and not _is_nonempty_str(de[opt], 64):
 				return "region %s labor_archive[%d] %s 非法" % [rid, i, opt]
-		if typeof(de["use"]) != TYPE_STRING or not DEMAND_USES.has(str(de["use"])):
+		if not _demand_use_valid(de):
 			return "region %s labor_archive[%d] use 非法" % [rid, i]
 		var use: String = str(de["use"])
 		var own_err: String = _ownership_error(rid, use, str(de.get("plot_id", "")), str(de.get("asset_id", "")))
@@ -1529,9 +1622,9 @@ func _validate_labor_archive(arch: Variant, rid: String, cache_year: int, cache_
 		if not _is_int_in(de["request_id"], 1, MAX_FACT_VALUE) or seen_req.has(int(de["request_id"])):
 			return "region %s labor_archive request_id 非法或重复" % rid
 		seen_req[int(de["request_id"])] = true
-		if not _is_nonempty_str(de["demander"], 64) or not _is_int_in(de["priority"], 0, 5):
+		if not _is_nonempty_str(de["demander"], 64) or not _is_int_in(de["priority"], 0, 6):
 			return "region %s labor_archive[%d] demander/priority 非法" % [rid, i]
-		if not (_params["labor_use_priority_allowed"][use] as Array).has(int(de["priority"])):
+		if not W4_BRIDGE_USES.has(use) and not (_params["labor_use_priority_allowed"][use] as Array).has(int(de["priority"])):
 			return "region %s labor_archive[%d] priority 与 use 不符" % [rid, i]
 		if not _is_int_in(de["days_needed"], 1, MAX_FACT_VALUE) or not _is_int_in(de["days_allocated"], 0, MAX_FACT_VALUE) or not _is_int_in(de["shortfall"], 0, MAX_FACT_VALUE):
 			return "region %s labor_archive[%d] 数量非法" % [rid, i]

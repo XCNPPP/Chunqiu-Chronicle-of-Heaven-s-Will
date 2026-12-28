@@ -31,6 +31,7 @@ var _v6: RefCounted = null
 var _v6_tables: Dictionary = {}
 var _v6_tables_hash: String = ""
 var _water: RefCounted = null
+var _bridge: RefCounted = null
 var _v7_tables: Dictionary = {}
 var _v7_hash_v6: String = ""
 var _v7_hash_full: String = ""
@@ -664,6 +665,17 @@ func run_days(count: int) -> Dictionary:
 
 
 func snapshot() -> Dictionary:
+	if _bridge != null:
+		return {
+			"w3_schema_version": 8,
+			"rules": _rules.snapshot(),
+			"economy": _core.snapshot(),
+			"w3_extra": {
+				"v6": _v6.snapshot_extra(),
+				"waterworks_v1": _water.snapshot_extra(),
+				"bridge_v1": _bridge.snapshot_bridge_v1(),
+			},
+		}
 	if _water != null:
 		return {
 			"w3_schema_version": 7,
@@ -711,6 +723,8 @@ func economy_report_view() -> Dictionary:
 
 
 func clone() -> Dictionary:
+	if _bridge != null:
+		return _v7_err("SNAPSHOT_VERSION_MISMATCH", "W3 v8 会话的快照恢复/clone 仅由 EconomyW4Session.from_snapshot_w4 提供")
 	if _water != null:
 		return from_snapshot_waterworks(snapshot(), _raw_registry, _v7_tables)
 	if _v6 != null:
