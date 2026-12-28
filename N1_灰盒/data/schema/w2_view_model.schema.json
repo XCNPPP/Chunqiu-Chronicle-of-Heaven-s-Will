@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "w2_view_model.schema.json",
+  "title": "N1 W2 只读地图与页面外壳 · 视图模型（占位夹具）",
+  "description": "W2-02 只定义界面渲染所需的只读视图模型，不是正式经济/国策/存档 schema。fixture 必须为 true，正式数据须经 W2 之后的 provider 适配并换 schema。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "fixture",
+    "label",
+    "read_only",
+    "generated_note",
+    "notice",
+    "map",
+    "status_strip",
+    "pages",
+    "legend",
+    "entities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "fixture": { "const": true },
+    "read_only": { "const": true },
+    "generated_note": { "type": "string", "minLength": 8, "maxLength": 240 },
+    "label": { "type": "string", "minLength": 8, "maxLength": 96 },
+    "notice": { "type": "string", "minLength": 8, "maxLength": 240 },
+    "map": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "cols",
+        "rows",
+        "tile_px",
+        "season",
+        "default_view",
+        "terrain_palette",
+        "water_palette",
+        "road_palette",
+        "factions",
+        "seasons",
+        "ferries",
+        "terrain_rows",
+        "water_rows",
+        "road_rows",
+        "territory_rows"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "cols": { "const": 56 },
+        "rows": { "const": 32 },
+        "tile_px": { "const": 32 },
+        "season": { "enum": ["spring", "summer", "autumn", "winter"] },
+        "default_view": {
+          "type": "object",
+          "required": ["center_x", "center_y", "zoom_level"],
+          "additionalProperties": false,
+          "properties": {
+            "center_x": { "type": "number", "minimum": 0, "maximum": 1792 },
+            "center_y": { "type": "number", "minimum": 0, "maximum": 1024 },
+            "zoom_level": { "enum": [1, 2, 3] }
+          }
+        },
+        "terrain_palette": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["id", "name", "color"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 2 },
+              "name": { "type": "string", "minLength": 1 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        },
+        "water_palette": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["id", "name", "color", "bank_color"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 2 },
+              "name": { "type": "string", "minLength": 1 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "bank_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        },
+        "road_palette": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["id", "name", "color", "width_px"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 2 },
+              "name": { "type": "string", "minLength": 1 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "width_px": { "type": "number", "minimum": 1, "maximum": 12 }
+            }
+          }
+        },
+        "factions": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "color"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Z]$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        },
+        "seasons": {
+          "type": "object",
+          "required": ["spring", "summer", "autumn", "winter"],
+          "additionalProperties": false,
+          "properties": {
+            "spring": {
+              "type": "object",
+              "required": ["label", "name", "weather", "weather_symbol", "overlay_color", "overlay_alpha"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 4 },
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather_symbol": { "type": "string", "minLength": 1, "maxLength": 2 },
+                "overlay_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "overlay_alpha": { "type": "number", "minimum": 0, "maximum": 0.4 }
+              }
+            },
+            "summer": {
+              "type": "object",
+              "required": ["label", "name", "weather", "weather_symbol", "overlay_color", "overlay_alpha"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 4 },
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather_symbol": { "type": "string", "minLength": 1, "maxLength": 2 },
+                "overlay_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "overlay_alpha": { "type": "number", "minimum": 0, "maximum": 0.4 }
+              }
+            },
+            "autumn": {
+              "type": "object",
+              "required": ["label", "name", "weather", "weather_symbol", "overlay_color", "overlay_alpha"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 4 },
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather_symbol": { "type": "string", "minLength": 1, "maxLength": 2 },
+                "overlay_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "overlay_alpha": { "type": "number", "minimum": 0, "maximum": 0.4 }
+              }
+            },
+            "winter": {
+              "type": "object",
+              "required": ["label", "name", "weather", "weather_symbol", "overlay_color", "overlay_alpha"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 4 },
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weather_symbol": { "type": "string", "minLength": 1, "maxLength": 2 },
+                "overlay_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "overlay_alpha": { "type": "number", "minimum": 0, "maximum": 0.4 }
+              }
+            }
+          }
+        },
+        "ferries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "grid_x", "grid_y"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 16 },
+              "grid_x": { "type": "integer", "minimum": 0, "maximum": 55 },
+              "grid_y": { "type": "integer", "minimum": 0, "maximum": 31 }
+            }
+          }
+        },
+        "terrain_rows": {
+          "type": "array",
+          "minItems": 32,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 56, "maxLength": 56, "pattern": "^[a-z]{56}$" }
+        },
+        "water_rows": {
+          "type": "array",
+          "minItems": 32,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 56, "maxLength": 56, "pattern": "^[.a-z]{56}$" }
+        },
+        "road_rows": {
+          "type": "array",
+          "minItems": 32,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 56, "maxLength": 56, "pattern": "^[.a-z]{56}$" }
+        },
+        "territory_rows": {
+          "type": "array",
+          "minItems": 32,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 56, "maxLength": 56, "pattern": "^[.A-Z]{56}$" }
+        }
+      }
+    },
+    "status_strip": {
+      "type": "object",
+      "required": ["nation", "year_label", "season_label", "summary", "metrics"],
+      "additionalProperties": false,
+      "properties": {
+        "nation": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "year_label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "season_label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "summary": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "metrics": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["label", "value", "unit", "trend"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 12 },
+              "value": { "type": "string", "minLength": 1, "maxLength": 12 },
+              "unit": { "type": "string", "minLength": 1, "maxLength": 12 },
+              "trend": { "enum": ["上升", "下降", "持平"] }
+            }
+          }
+        }
+      }
+    },
+    "pages": {
+      "type": "object",
+      "required": ["default", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "default": { "enum": ["overview", "map", "granary", "finance", "officials", "council", "history", "settings"] },
+        "items": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "status", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "enum": ["overview", "map", "granary", "finance", "officials", "council", "history", "settings"] },
+              "title": { "type": "string", "minLength": 2, "maxLength": 12 },
+              "status": { "type": "string", "minLength": 2, "maxLength": 16 },
+              "summary": { "type": "string", "minLength": 4, "maxLength": 160 }
+            }
+          }
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "required": ["title", "note", "layers", "kinds"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "note": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "layers": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "enum": ["terrain", "water", "roads", "factions", "economy", "settlements", "projects", "flows", "military", "season", "labels"] },
+              "label": { "type": "string", "minLength": 1, "maxLength": 8 }
+            }
+          }
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["kind", "label", "symbol", "color"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["region", "town", "village", "field", "project", "mine", "workshop", "pasture", "convoy", "caravan", "army", "official"] },
+              "label": { "type": "string", "minLength": 1, "maxLength": 8 },
+              "symbol": { "type": "string", "minLength": 1, "maxLength": 2 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 600,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "layer", "name", "grid_x", "grid_y", "detail"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "kind": { "enum": ["region", "town", "village", "field", "project", "mine", "workshop", "pasture", "convoy", "caravan", "army", "official"] },
+          "layer": { "enum": ["factions", "economy", "settlements", "projects", "flows", "military"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "grid_x": { "type": "integer", "minimum": 0, "maximum": 55 },
+          "grid_y": { "type": "integer", "minimum": 0, "maximum": 31 },
+          "label": { "type": "string", "maxLength": 16 },
+          "anchor_id": { "type": "string", "maxLength": 64 },
+          "owner_id": { "type": "string", "maxLength": 8 },
+          "progress": { "type": "number", "minimum": 0, "maximum": 100 },
+          "alert": { "type": "boolean" },
+          "detail": {
+            "type": "object",
+            "required": ["title", "subtitle", "rows", "recent"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 48 },
+              "subtitle": { "type": "string", "minLength": 1, "maxLength": 96 },
+              "rows": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": ["label", "value", "unit"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": { "type": "string", "minLength": 1, "maxLength": 16 },
+                    "value": { "type": "string", "minLength": 1, "maxLength": 24 },
+                    "unit": { "type": "string", "maxLength": 16 }
+                  }
+                }
+              },
+              "recent": { "type": "string", "minLength": 1, "maxLength": 160 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

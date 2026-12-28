@@ -1,0 +1,77 @@
+{
+  "evidence_id": "w3_02_seed_strict_vs_shrink",
+  "step": "W3-02",
+  "fixture_note": "在已创建并推进到2/1的合法会话中把岐西粟种库存置为800合/5合，模拟前期用种后的合法低库存状态；仅用于快速覆盖缩播分支，未改任何表文件、未挪用其它种子或粮仓。",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "initial_seed_before_fixture": 12000,
+  "seed_available_he": 800,
+  "requested_area_mu": 160,
+  "seed_rate_he_per_mu": 6,
+  "strict_true": {
+    "ok": false,
+    "code": "INSUFFICIENT_SEED",
+    "message": "strict 模式种子 millet 不足：需要 960，余额 800",
+    "snapshot_unchanged": true,
+    "ledger_size_before_after": [
+      1,
+      2
+    ]
+  },
+  "default": {
+    "ok": true,
+    "fact": {
+      "fact_id": 2,
+      "kind": "sow",
+      "region_id": "qin_qixi",
+      "plot_id": "qin_qixi_p01",
+      "crop_id": "millet",
+      "requested_area_mu": 160,
+      "sown_area_mu": 133,
+      "seed_shortfall_mu": 27,
+      "seed_shortfall_he": 162,
+      "seed_used_he": 798,
+      "seed_balance_after_he": 2,
+      "strict_requested": false,
+      "expected_harvest_abs_day": -277020,
+      "date": {
+        "year": -770,
+        "month": 2,
+        "day": 1
+      },
+      "seed_rate_he_per_mu": 6,
+      "seed_balance_before_he": 800
+    },
+    "seed_store_after": {
+      "millet": 2,
+      "broomcorn": 12000,
+      "soybean": 12000,
+      "wheat": 12000,
+      "rice": 0,
+      "hemp": 12000
+    },
+    "plot_after": {
+      "id": "qin_qixi_p01",
+      "region_id": "qin_qixi",
+      "area_mu": 160,
+      "kind": "dryland",
+      "cultivable": true,
+      "status": "growing",
+      "crop_id": "millet",
+      "sown_abs_day": -277170,
+      "expected_harvest_abs_day": -277020,
+      "sown_area_mu": 133,
+      "last_crop_id": "soybean",
+      "same_crop_streak": 0,
+      "fallow_since_abs_day": -1,
+      "fertility": 84
+    }
+  },
+  "zero_affordable": {
+    "seed_available_he": 5,
+    "one_mu_need_he": 6,
+    "default_code": "NO_AFFORDABLE_AREA",
+    "strict_code": "INSUFFICIENT_SEED",
+    "snapshot_unchanged": true
+  },
+  "boundary_note": "种子只从所在地区 seed_store 支取；W3-02 收获不入 seed，不建正式仓粮；不借其它作物/地区/军粮。"
+}

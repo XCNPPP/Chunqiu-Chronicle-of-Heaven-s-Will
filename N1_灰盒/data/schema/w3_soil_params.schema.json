@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chunqiu:w3:v1:w3_soil_params",
+  "title": "W3 经济核心 · W3-02 地力因子与休耕恢复参数表",
+  "description": "101 档地力因子（fertility 0..100）与四档月末休耕恢复速率。全部为整数/bp。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "fertility_factor_bp_by_fertility", "fallow_recovery_bands"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "table_id": {"const": "w3_soil_params"},
+    "fertility_factor_bp_by_fertility": {
+      "type": "array",
+      "minItems": 101,
+      "maxItems": 101,
+      "items": {"type": "integer", "minimum": 0, "maximum": 10000}
+    },
+    "fallow_recovery_bands": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["min_fertility", "max_fertility", "points_per_month"],
+        "properties": {
+          "min_fertility": {"type": "integer", "minimum": 0, "maximum": 100},
+          "max_fertility": {"type": "integer", "minimum": 0, "maximum": 100},
+          "points_per_month": {"type": "integer", "minimum": 0, "maximum": 10}
+        }
+      }
+    }
+  }
+}

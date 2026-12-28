@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/livestock.schema.json",
+  "title": "畜禽定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "feed_demand", "pasture_demand_mu", "mature_months", "lifespan_months", "draft_power", "manure_per_year", "disease_resistance", "cold_tolerance", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 32},
+    "category": {"type": "string", "enum": ["draught", "meat", "dairy", "wool", "poultry", "guard", "other"]},
+    "feed_demand": {"type": "number", "minimum": 0},
+    "pasture_demand_mu": {"type": "number", "minimum": 0},
+    "mature_months": {"type": "integer", "minimum": 1, "maximum": 240},
+    "lifespan_months": {"type": "integer", "minimum": 1, "maximum": 600},
+    "draft_power": {"type": "integer", "minimum": 0, "maximum": 100},
+    "manure_per_year": {"type": "number", "minimum": 0},
+    "disease_resistance": {"type": "integer", "minimum": 0, "maximum": 100},
+    "cold_tolerance": {"type": "integer", "minimum": 0, "maximum": 100},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "notes": {"type": "string", "maxLength": 500}
+  }
+}

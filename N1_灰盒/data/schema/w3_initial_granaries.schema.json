@@ -1,0 +1,7 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["schema_version", "table_id", "granaries"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1}, "table_id": {"type": "string", "const": "w3_initial_granaries"},
+    "granaries": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["region_id", "granary_id", "granary_type", "capacity_he", "accounts"], "properties": {"region_id": {"type": "string"}, "granary_id": {"type": "string"}, "granary_type": {"type": "string"}, "capacity_he": {"type": "integer", "minimum": 1}, "accounts": {"type": "object"}}}}
+  }
+}

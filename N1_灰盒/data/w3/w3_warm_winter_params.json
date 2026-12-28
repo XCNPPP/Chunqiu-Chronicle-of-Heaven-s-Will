@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "table_id": "warm_winter_params",
+  "region_ids": ["QIN", "ZHAO", "WEST_RONG", "ZHENG", "CHEN", "CAI", "CHU", "QI"],
+  "judgment_month": 12,
+  "winter_months": [12, 1, 2],
+  "pest_carry_months": [3, 4, 5],
+  "warm_winter_roll_min": 8500,
+  "frost_probability_factor_bp": 6000,
+  "pest_trigger_factor_bp": 12500
+}

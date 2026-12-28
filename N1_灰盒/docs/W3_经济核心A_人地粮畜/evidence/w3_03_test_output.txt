@@ -1,0 +1,509 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-03 自动测试 ==
+  PASS  loader v3 装载九表并通过交叉校验
+  PASS  v3 table_hash 与冻结值一致
+  PASS  概率档和不等于 10000 拒载
+  PASS  rain_level rank 不唯一拒载
+  PASS  rain_level rain_bp 非严格递增拒载
+  PASS  作物阶段数组不完整拒载
+  PASS  操作表缺 wheat.protect_frost 拒载
+  PASS  weather region_ids 与八地区全表不符拒载
+  PASS  create_v3 seed42 QIN
+  PASS  v3 schema_version=3 / 仅激活国两地区
+  PASS  初始生长期冬麦即具备合法 moisture/急性 injury=0
+  PASS  s1.run_day
+  PASS  s2.run_day
+  PASS  月初一次为两地区各抽一条 WeatherMonthFact
+  PASS  同种子天气全量可复现
+  PASS  天气区域/地块固定升序（qin_qixi 在 qin_weibei 前）
+  PASS  不同种子 s3.run_day
+  PASS  不同种子 s3.run_day(2)
+  PASS  不同种子至少一项天气抽取结果不同
+  PASS  田管优先级不取表直接拒
+  PASS  非法田管后 economy 快照字节级不变
+  PASS  第二项为占位备忘 → USE_MEMO_ONLY 整笔拒绝
+  PASS  前项合法也未被吞入、next_request_id 不跳号、账本/余额全还原
+  PASS  domestic 不可申请
+  PASS  未知 use 拒绝
+  PASS  未知田管 operation 拒绝
+  PASS  跨地区 plot 归属拒绝
+  PASS  异国/未知地区拒绝
+  PASS  浮点 days_needed 拒绝
+  PASS  保护性田管 protect_pest 当月一次申请成功
+  PASS  产出 management_operation 且 request_id=原 next_request_id
+  PASS  有效保护期 = 执行日 + effect_days - 1（表值）
+  PASS  首笔田管不消耗 farm_fertility / 不改 fertility
+  PASS  同季二次 protect_pest 拒绝（不可重复申请）
+  PASS  重复田管被拒后快照不变
+  PASS  成熟前不得申请 harvest 工日
+  PASS  在生地块不得整地
+  PASS  作物一致性对照会话创建
+  PASS  作物一致性对照推进一日
+  PASS  在生冬麦请求夹带 crop_id=millet 被拒且明确原因
+  PASS  作物别名被拒后 economy 快照逐字节不变（无半个工日/事实）
+  PASS  省略 crop_id 合法：按真实作物 wheat 取费率/时效并记 rate_crop_id=wheat
+  PASS  先用同优先级合法需求耗尽公余日（不含本笔田管）
+  PASS  劳力不足时田管请求仍成功（合法短缺）
+  PASS  ManagementShortfallFact 缺口闭合、care_left_unfinished=true、reason=labor_shortage
+  PASS  短缺后未标记 protect_pest.done，也无伪造 management_operation
+  PASS  带 shortfall 的会话快照可恢复
+  PASS  推进到播后第 11 日（追肥窗口内）
+  PASS  追肥足额执行成功
+  PASS  追肥 manure 扣库存 = area × units_per_mu、fertility 仅 +gain
+  PASS  追肥只写 fertility，不改 injury/急性损失
+  PASS  同季追肥重复拒绝
+  PASS  追肥后会话快照可恢复
+  PASS  推进 365 天跨年（-770→-769，负年份）
+  PASS  真实时钟到 -769-01-06
+  PASS  13 个月 × 2 地区 = 26 条天气事实，无重复无遗漏
+  PASS  急性灾害事实均带来源/阈值/伤害前后且伤害累加闭合
+  PASS  同地块旱/涝连续越阈只记首月一条 episode（seed42 跨年无连月重复）
+  PASS  跨年后冬麦仍 growing 且跨年不追记整季未耕未锄
+  PASS  跨年运行后快照严格校验并可恢复
+  PASS  成熟后显式 harvest 成功（W3-03 v3 活路径）
+  PASS  YieldBreakdown 七步（suit/fert/water/management/disaster/harvest）齐全且字段可下钻
+  PASS  gross = potential_he_per_mu × area、net = gross − field_loss
+  PASS  尾差审计闭合 audited_gap=0 且三项和=theoretical
+  PASS  逐步 floor 链可重算：base→suit→fert→water→management→disaster
+  PASS  对外别名 potential_output_per_mu/net_output_per_mu 与内部一致
+  PASS  草料 units 保持 W3-02 前缀口径 base_fodder×suit×fert×area
+  PASS  产量系数逐项 floor：net == floor(gross×(10000−harvest_loss_bp)/10000)
+  PASS  W3-04 未实现前粮产只入事实（PENDING_W3_04_NOT_POSTED），不写库存
+  PASS  harvest 按 W3-02 延迟收获可收且及时性/迟收罚可见
+  PASS  地块收后转 idle、runtime 清除、fertility 由 fertility_breakdown 落账
+  INFO  seed42 harvest: net=33880 kind=grain base=1600 suit=8000 fertbp=8040 water=7834 mgmt=8920 disaster_remain=6742 gross=67760 loss=33880 overdue=236
+  PASS  带 YieldBreakdown 的 harvest 后会话快照严格校验并可恢复
+  PASS  同地块二次 harvest 拒绝，不重复结算
+  PASS  二次 harvest 失败后经济快照逐字节不变
+  PASS  对照会话推进 365 天
+  PASS  追肥处理会话 sfur 续推到第 365 日
+  PASS  对照会话 harvest 成功
+  PASS  追肥会话 harvest 成功
+  INFO  追肥对照 control.fert=8040 treated.fert=8320 control.mgmt=8920 treated.mgmt=8920 control.net=31500 treated.net=32620
+  PASS  同种子对照：追肥仅提高 fertility_factor_bp，不改 management_bp
+  PASS  追肥精确黄金值：fertility 72→76，factor 8040→8320，gross/net 唯一差额
+  PASS  同种子对照：水/灾剩余一致，追肥未二次乘入 management/不重复扣灾
+  PASS  篡改 table_hash 拒恢复
+  PASS  篡改 moisture 越界拒恢复
+  PASS  agronomy 多余键拒恢复
+  PASS  v3 快照改标 v2 被拒（不把 v3 当 legacy v2）
+  PASS  篡改 WeatherMonthFact 越界拒恢复
+  PASS  篡改 next_fact_id 跳号拒恢复
+  PASS  无天气事实却伪造 weather 状态拒恢复
+  PASS  WeatherMonthFact 雨量自洽但非表/roll 规范结果拒恢复
+  PASS  YieldBreakdown 主账自洽但草料前缀被篡改拒恢复
+  PASS  YieldBreakdown 某步审计因子被篡改拒恢复
+  PASS  clone() 成功
+  PASS  克隆推进一日不污染原会话
+  PASS  克隆会话自身可继续运行且快照可恢复
+  PASS  create_v3 QI（四国通用）
+  PASS  QI 仅激活 qi_linzi/qi_haibin 且初始天气表来自本地区
+  PASS  fiber 对照：创建 QIN v3
+  PASS  fiber 对照：推进 60 日到三月播麻窗口
+  PASS  fiber 对照：三月播麻成功
+  PASS  fiber 对照：再推进 100 日到成熟
+  PASS  fiber 对照：收获麻成功
+  PASS  fiber 事实标已按 W3-02 副产物过账、单位不折粮
+  PASS  fiber 已过账快照可恢复
+  PASS  fiber 伪装成待入仓粮产拒恢复
+== W3-03 独立复审回归（TR-01..06 / P1-3 / P1-4 / P2）==
+  PASS  P1-3 空闲整地显式未知 crop_id 拒绝
+  PASS  P1-3 未知 crop_id 拒绝后状态/账本/计数器不变
+  PASS  P1-3 空闲整地合法显式 wheat 成功
+  PASS  P1-3 空闲整地省略 crop_id 按既有规则成功
+  PASS  TR-01 追肥 area=1（整块=140）拒绝
+  PASS  TR-01 追肥部分面积 area=1 拒绝后快照全等（粪肥/fertility/账本/request_id）
+  PASS  TR-01 追肥 area=139（整块=140）拒绝
+  PASS  TR-01 追肥部分面积 area=139 拒绝后快照全等（粪肥/fertility/账本/request_id）
+  PASS  TR-01 追肥 area=141（整块=140）拒绝
+  PASS  TR-01 追肥部分面积 area=141 拒绝后快照全等（粪肥/fertility/账本/request_id）
+  PASS  TR-01 整块足额追肥成功
+  PASS  TR-01 成熟冬麦 harvest area=1 拒绝
+  PASS  TR-01 收获部分面积拒绝后快照全等（ready/罚/净产未生效）
+  PASS  TR-02 未篡改播种-天气-生长快照可恢复
+  PASS  TR-02 范围内改 water_months/stress_sum=1/0 拒恢复
+  PASS  TR-02 范围内改 injury_by_kind 且保持截顶闭合拒恢复
+  PASS  TR-02 伪造 management.protect_pest 完成/有效期拒恢复
+  PASS  TR-02 翻转 harvest_labor_ready 拒恢复
+  PASS  TR-05 三月播麻建立无整地/无中耕运行时
+  PASS  TR-05 播种即错过及时整地：补发一条 window_expired 事实
+  PASS  TR-05 同日重查幂等：不再发 plough 事实
+  PASS  TR-05 中耕窗末日当天不提前发中耕到期
+  PASS  TR-05 中耕窗到期未做：一条 window_expired，缺口=整块所需工日
+  PASS  TR-05 中耕到期事实重查幂等
+  INFO  TR-05 harvest boundary sown=-277140 expected=-277040 cap_days=27 check_abs=-277013 facts=[{ "fact_id": 10, "kind": "management_shortfall", "date": { "year": -770, "month": 7, "day": 8 }, "region_id": "qin_qixi", "plot_id": "qin_qixi_p02", "operation": "harvest", "request_id": 0, "crop_id": "wheat", "days_needed": 3, "days_allocated": 0, "shortfall_days": 3, "missed_window": true, "reason": "window_expired", "care_left_unfinished": true, "window_start_abs": -277071, "window_end_abs": -277039 }]
+  PASS  TR-05 收获窗末日当天不提前发 harvest 到期（同批既有冬麦到期不混入）
+  PASS  TR-05 迟收达到上限次日仍发一条 harvest window_expired（未收）
+  PASS  TR-05 过期标记后迟收仍被接受（不拒收）
+  PASS  TR-05 过期后迟收落表损且有 YieldBreakdown
+  PASS  TR-05 已收获后不再补发 harvest 到期（不重复）
+  PASS  P1-4 acute 对照月初工日同步
+  PASS  P1-4 受控丰月天气推进
+  INFO  P1-4 acute controlled moisture=100 water_months=0 stress=0 waterlog=true
+  PASS  P1-4 acute 首月登记水涝且未计慢性月数/胁迫和
+  PASS  P1-4 acute+后续月 labor 推进
+  PASS  P1-4 acute+后续月天气推进
+  PASS  P1-4 acute 后续月不重复登记 episode，可计慢性
+  PASS  TR-04 正常冬 8499：warm_signal=false/active=false/因子10000
+  PASS  TR-04 暖冬 8500：warm_signal=true/active=true/等级12500，持久化判定年/因子
+  PASS  TR-04 同 roll 1500：正常冬 12 月霜触发，暖冬阈值×6000 不触发，伤害差=该事实 severity
+  PASS  TR-04 选定的越冬虫阈值严格可控（暖冬阈值>正常）
+  PASS  TR-04 次年 3 月同 pest_roll：暖冬越冬存活×12500 触发虫害，正常冬不触发；阈值留痕为表算值
+  PASS  TR-04 正常冬对照收获可结算
+  PASS  TR-04 暖冬处理收获可结算
+  INFO  TR-04 暖冬对照 normal(injury=2640,remain=7360,gross=70560,loss=5000,net=35280) warm(injury=2570,remain=7430,gross=71260,loss=5000,net=35630)
+  PASS  TR-04 暖冬最终净产对照：霜免损大于越冬虫害净收益，两通道 injury/remain 差非零且 harvest floor 闭合
+== W3-03 受控因果矩阵 TR-03/04/05/P2-1 ==
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix baseline 内核受控收获（直接core夹具，非公开会话E2E）
+  PASS  matrix baseline 无任何急性灾害
+  INFO  MATRIX baseline net=61192 water_bp=8191 gross=105140 management_bp=8920
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix 月结 -770-06 推进
+  PASS  TR-03 drought 首月不足/连续次月首条/连续第三月不重复/恢复后再越阈新 episode
+  PASS  matrix  drought 内核受控收获（直接core夹具，非公开会话E2E）
+  INFO  MATRIX drought normal_net=61192 trigger_net=29578 water_bp=5363 remain=7400
+  PASS  TR-03 drought 净产真实下降且常规水分与急性余量分账
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix 月结 -770-06 推进
+  PASS  TR-03 waterlog 连续足水仅首月一条 episode 且 severity 表基×阶段
+  PASS  matrix  waterlog 内核受控收获（直接core夹具，非公开会话E2E）
+  INFO  MATRIX waterlog normal_net=61192 trigger_net=34874 water_bp=5460 remain=8575
+  PASS  TR-03 waterlog 净产真实下降且急性仅扣一次
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix  pest 内核受控收获（直接core夹具，非公开会话E2E）
+  PASS  matrix 预备 protect_pest 成功
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix  protected pest 内核受控收获（直接core夹具，非公开会话E2E）
+  INFO  MATRIX pest normal=61192 trigger=55977 protected=58829 severity=840/378 remain=9160/9622 mgmt=8920/8920
+  PASS  TR-03 pest 仅触发组一条 severity=840、protected=false、真实 roll 越阈
+  PASS  TR-03 pest 保护组 severity=840×4500bp=378 且 protected=true
+  PASS  TR-03 pest 正常无灾 / 触发降低净产 / 保护挽回净产 / management_bp 三组不变
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix  frost 内核受控收获（直接core夹具，非公开会话E2E）
+  PASS  matrix 预备 protect_frost 成功
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix  protected frost 内核受控收获（直接core夹具，非公开会话E2E）
+  INFO  MATRIX frost normal=61192 trigger=57281 protected=59644 severity=630/252 remain=9370/9748 mgmt=8920/8920
+  PASS  TR-03 frost 无保护 severity=630、protected=false
+  PASS  TR-03 frost 保护 severity=630×4000bp=252、protected=true
+  PASS  TR-03 frost 正常无灾 / 触发降低净产 / 保护挽回净产 / management_bp 三组不变
+  PASS  matrix 预备 protect_frost 成功
+  PASS  matrix 月结 -770-01 推进
+  PASS  matrix 月结 -770-02 推进
+  PASS  matrix 月结 -770-03 推进
+  PASS  matrix 月结 -770-04 推进
+  PASS  matrix 月结 -770-05 推进
+  PASS  matrix  expired protection frost 内核受控收获（直接core夹具，非公开会话E2E）
+  INFO  MATRIX frost expiry protected_fact=false severity=630 net=57281 (unprotected net=57281)
+  PASS  TR-03 保护到期后三月霜不再减免（protected=false, severity=630，与无保护净产相同）
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-03 breakdown qin_qixi_p02 逐项/合计闭合、前期按亩floor尾差与末段负尾差逐项可审计、伤值逐因闭合
+  PASS  TR-04 暖冬变异拒载：重复冬月
+  PASS  TR-04 暖冬变异拒载：冬月与虫携带重叠
+  PASS  TR-04 暖冬变异拒载：roll_min越界
+  PASS  TR-04 暖冬变异拒载：roll_min非整数
+  PASS  TR-04 暖冬变异拒载：霜因子越界
+  PASS  TR-04 暖冬变异拒载：虫因子越界
+  PASS  TR-04 暖冬变异拒载：缺字段
+  PASS  TR-04 暖冬变异拒载：未知键
+  PASS  TR-04 暖冬变异拒载：judgment布尔
+  INFO  MATRIX warm params judgment=12 roll_min=8500 frost=6000 pest=12500 boundary=roll_min-1/roll_min
+  PASS  TR-04 暖冬字段为整数且边界值仅>=roll_min激活
+  INFO  MATRIX P2 tail scan area=1..30 bp=0..9999 pairs=300000 negative=270400 out_of_set=0 example_ideal=floor(gross*(10000-bp)/10000), actual=gross-floor(gross*bp/10000)
+  PASS  P2-1 小面积×0..9999 bp 系统扫描负尾差仅为 -1，actual比ideal少1不掩盖成0
+  PASS  P2-1 实际正式迟收/缺工双因子产生尾差
+  INFO  MATRIX P2 actual_direct net=74718 gross=128380 loss_bp=4180 tail_harvest=-1 tail_total=136 audited_gap=0
+  PASS  P2-1 实际 grain 收获段负尾差为-1、逐项合计闭合且核心审计 gap=0
+  PASS  P2-1 实时会话推进60日
+  PASS  P2-1 实时会话播麻
+  PASS  P2-1 实时会话推进100日成熟
+  PASS  P2-1 实时会话足额派收工（改变 harvest_loss_bp 以命中余数）
+  PASS  P2-1 正式实时会话收获麻成功
+  INFO  MATRIX P2 live_session hemp tail_harvest=-1 tail_total=312 gross=31520 net=30102 from_snapshot.ok=true
+  PASS  P2-1 实时正式收获负尾差可审计且完整快照恢复通过
+  PASS  TR-05补做 推进到三月
+  PASS  TR-05补做 播麻
+  PASS  TR-05补做 合法其他农耗用池-1日
+  PASS  TR-05补做 推进到中耕窗内第10日
+  PASS  TR-05补做 早期劳力不足仍合法成功
+  PASS  TR-05补做 早期短缺 missed_window=false、labor_shortage、allocated<need
+  PASS  TR-05补做 推进到次月工池刷新
+  PASS  TR-05补做 窗内正式补做完成
+  PASS  TR-05补做 推进经过整段窗结束
+  PASS  TR-05补做 到期不误报/不重复/只留原 shortage
+== W3-03 第三轮：管理/收工/迟收精确单变量 ==
+  PASS  MX 播前整地成功
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 内核受控播种后中耕
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 迟播 day=1 内核受控流程可完成
+  PASS  MX 迟播 day=1 精确 management=10000 gross=181760 net=176308 罚=0
+  PASS  MX 迟播 day=1 只走 management：田损固定300bp，地力8880/水10000/灾10000未动
+  PASS  MX 迟播 day=1 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链（仅表基数×分段因子×面积，不调实现计算器）迟播 day=1
+  INFO MX LATESOW day=1 mgmt=10000 gross=181760 net=176308 penalty=0
+  PASS  MX 播前整地成功
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 内核受控播种后中耕
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 迟播 day=2 内核受控流程可完成
+  PASS  MX 迟播 day=2 精确 management=9880 gross=179520 net=174135 罚=120
+  PASS  MX 迟播 day=2 只走 management：田损固定300bp，地力8880/水10000/灾10000未动
+  PASS  MX 迟播 day=2 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链（仅表基数×分段因子×面积，不调实现计算器）迟播 day=2
+  INFO MX LATESOW day=2 mgmt=9880 gross=179520 net=174135 penalty=120
+  PASS  MX 播前整地成功
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 内核受控播种后中耕
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 迟播 day=16 内核受控流程可完成
+  PASS  MX 迟播 day=16 精确 management=8200 gross=148960 net=144492 罚=1800
+  PASS  MX 迟播 day=16 只走 management：田损固定300bp，地力8880/水10000/灾10000未动
+  PASS  MX 迟播 day=16 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链（仅表基数×分段因子×面积，不调实现计算器）迟播 day=16
+  INFO MX LATESOW day=16 mgmt=8200 gross=148960 net=144492 penalty=1800
+  PASS  MX 播前整地成功
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 内核受控播种后中耕
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 迟播 day=17 内核受控流程可完成
+  PASS  MX 迟播 day=17 精确 management=8200 gross=148960 net=144492 罚=1800
+  PASS  MX 迟播 day=17 只走 management：田损固定300bp，地力8880/水10000/灾10000未动
+  PASS  MX 迟播 day=17 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链（仅表基数×分段因子×面积，不调实现计算器）迟播 day=17
+  INFO MX LATESOW day=17 mgmt=8200 gross=148960 net=144492 penalty=1800
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 漏做 none 内核受控流程可完成
+  PASS  MX 漏做 none 精确 management_bp=7600 penalties=900+1500 gross=138080 net=133938
+  PASS  MX 漏做 none 管理罚不串入田损/迟播：田损仅300bp，收工足额、播期按期
+  PASS  MX 漏做 none 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链漏整地/中耕 none
+  PASS  MX 漏做 none 逐项 missed_window 事实与未完成项一致
+  INFO MX MISS mode=none mgmt=7600 gross=138080 net=133938 penalty=900+1500 lossbp=300 missed=["hoe_weed", "plough"]
+  PASS  MX 播前整地成功
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 漏做 plough_only 内核受控流程可完成
+  PASS  MX 漏做 plough_only 精确 management_bp=8500 penalties=0+1500 gross=154400 net=149768
+  PASS  MX 漏做 plough_only 管理罚不串入田损/迟播：田损仅300bp，收工足额、播期按期
+  PASS  MX 漏做 plough_only 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链漏整地/中耕 plough_only
+  PASS  MX 漏做 plough_only 逐项 missed_window 事实与未完成项一致
+  INFO MX MISS mode=plough_only mgmt=8500 gross=154400 net=149768 penalty=0+1500 lossbp=300 missed=["hoe_weed"]
+  PASS  MX 内核受控播种 wheat
+  PASS  MX 内核受控播种后中耕
+  PASS  MX 足额派收工
+  PASS  MX 收获成功
+  PASS  MX 漏做 hoe_only 内核受控流程可完成
+  PASS  MX 漏做 hoe_only 精确 management_bp=9100 penalties=900+0 gross=165280 net=160322
+  PASS  MX 漏做 hoe_only 管理罚不串入田损/迟播：田损仅300bp，收工足额、播期按期
+  PASS  MX 漏做 hoe_only 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链漏整地/中耕 hoe_only
+  PASS  MX 漏做 hoe_only 逐项 missed_window 事实与未完成项一致
+  INFO MX MISS mode=hoe_only mgmt=9100 gross=165280 net=160322 penalty=900+0 lossbp=300 missed=["plough"]
+  PASS  收工矩阵 none overdue=0 收获
+  PASS  MX 收工 none overdue=0 精确 gross/net/loss_bp 且只进 harvest_loss
+  PASS  MX 收工 none overdue=0 management/水/灾/管理罚不因工日变化
+  PASS  MX 收工 none overdue=0 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链足额/短缺/零工/迟收 none/0
+  PASS  MX 收工 none 无 labor_shortage 假事实
+  INFO MX LABOR mode=none overdue=0 gross=128380 net=96285 loss=2500 late=0 laborfail=2200 ready=false shortfalls=0
+  PASS  收工矩阵 short overdue=0 消耗工池
+  PASS  收工矩阵 short overdue=0 派工
+  PASS  收工矩阵 short overdue=0 收获
+  PASS  MX 收工 short overdue=0 精确 gross/net/loss_bp 且只进 harvest_loss
+  PASS  MX 收工 short overdue=0 management/水/灾/管理罚不因工日变化
+  PASS  MX 收工 short overdue=0 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链足额/短缺/零工/迟收 short/0
+  PASS  MX 收工合法部分短缺：成功不是拒单，fact reason=labor_shortage/missed_window=false，2/3工日、缺1
+  INFO MX LABOR mode=short overdue=0 gross=128380 net=96285 loss=2500 late=0 laborfail=2200 ready=false shortfalls=1
+  PASS  收工矩阵 full overdue=0 派工
+  PASS  收工矩阵 full overdue=0 收获
+  PASS  MX 收工 full overdue=0 精确 gross/net/loss_bp 且只进 harvest_loss
+  PASS  MX 收工 full overdue=0 management/水/灾/管理罚不因工日变化
+  PASS  MX 收工 full overdue=0 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链足额/短缺/零工/迟收 full/0
+  PASS  MX 收工 full 无 labor_shortage 假事实
+  INFO MX LABOR mode=full overdue=0 gross=128380 net=124529 loss=300 late=0 laborfail=0 ready=true shortfalls=0
+  PASS  收工矩阵 full overdue=1 派工
+  PASS  收工矩阵 full overdue=1 收获
+  PASS  MX 收工 full overdue=1 精确 gross/net/loss_bp 且只进 harvest_loss
+  PASS  MX 收工 full overdue=1 management/水/灾/管理罚不因工日变化
+  PASS  MX 收工 full overdue=1 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链足额/短缺/零工/迟收 full/1
+  PASS  MX 收工 full 无 labor_shortage 假事实
+  INFO MX LABOR mode=full overdue=1 gross=128380 net=123502 loss=380 late=80 laborfail=0 ready=true shortfalls=0
+  PASS  收工矩阵 full overdue=40 派工
+  PASS  收工矩阵 full overdue=40 收获
+  PASS  MX 收工 full overdue=40 精确 gross/net/loss_bp 且只进 harvest_loss
+  PASS  MX 收工 full overdue=40 management/水/灾/管理罚不因工日变化
+  PASS  MX 收工 full overdue=40 完整 YieldBreakdown 闭合
+  PASS  TR-07 独立参考链足额/短缺/零工/迟收 full/40
+  PASS  MX 收工 full 无 labor_shortage 假事实
+  INFO MX LABOR mode=full overdue=40 gross=128380 net=92434 loss=2800 late=2500 laborfail=0 ready=true shortfalls=0
+== W3-03 R6 规范派生重演：管理锚定与收获事实不可自报 ==
+  PASS  R6 管理锚：足额保护作业成功
+  PASS  R6 管理派生未篡改快照可恢复
+  PASS  R6 找到真实 management_operation 作为篡改对象
+  PASS  R6 自洽形状但延后保护到期的管理事实拒恢复（规范重演不一致）
+  PASS  R6 删除管理事实并重编连续 fact_id 仍拒恢复（管理效果无账本依据）
+  PASS  R6 收获锚：公开收获产出 harvest_yield
+  PASS  R6 收获派生未篡改快照可恢复
+  PASS  R6 找到真实 harvest_yield 作为篡改对象
+  PASS  R6 改写收获事实天气月数拒恢复（由真实收获重演得出原值）
+== W3-03 TR-06 公开入口三年真实经营 / TR-08 公开端到端 ==
+  PASS  TR-06 年-770 保护办理日有效（今日≤effective_until）
+  PASS  TR-07 公开年度收获 y=-770(wheat) 独立参考链+闭合
+  INFO E2E harvest y=-770 clock={ "start_year": -770, "end_year": -768, "year": -769, "month": 5, "day": 1, "days_elapsed": 480, "finished": false } gross=91040 net=88309 mgmt=10000 water=6429 disaster=7805 labor_ready=true
+  PASS  TR-06 年-770 公开播—整地—中耕—保护—派工—收完成且田转闲
+  PASS  TR-06 年-769 保护办理日有效（今日≤effective_until）
+  PASS  TR-07 公开年度收获 y=-769(wheat) 独立参考链+闭合
+  INFO E2E harvest y=-769 clock={ "start_year": -770, "end_year": -768, "year": -768, "month": 5, "day": 1, "days_elapsed": 840, "finished": false } gross=47520 net=46095 mgmt=10000 water=6881 disaster=3940 labor_ready=true
+  PASS  TR-06 年-769 公开播—整地—中耕—保护—派工—收完成且田转闲
+  PASS  TR-06 年-768 保护办理日有效（今日≤effective_until）
+  PASS  TR-07 公开年度收获 y=-768(soybean) 独立参考链+闭合
+  INFO E2E harvest y=-768 clock={ "start_year": -770, "end_year": -768, "year": -768, "month": 9, "day": 1, "days_elapsed": 960, "finished": false } gross=88320 net=84788 mgmt=8200 water=8450 disaster=10000 labor_ready=true
+  PASS  TR-06 年-768 公开播—整地—中耕—保护—派工—收完成且田转闲
+  PASS  TR-06 三年公开操作全成功
+  INFO TR-06 public final_clock={ "start_year": -770, "end_year": -768, "year": -767, "month": 1, "day": 1, "days_elapsed": 1080, "finished": true } facts=72 months=72 dec={ "qin_qixi@-770": 1, "qin_weibei@-770": 1, "qin_qixi@-769": 1, "qin_weibei@-769": 1, "qin_qixi@-768": 1, "qin_weibei@-768": 1 }
+  PASS  TR-06 公开三年经营覆盖≥36月、每区每月唯一且无重无漏
+  PASS  TR-06 三年度每区12月恰判一次（6个区年）
+  PASS  TR-06 公开自然冬末保留审计判定；合法时钟在年底结束（不越界造第三熟冬麦）
+  PASS  TR-06 第三年麦已收后保护失效/运行时清除
+  PASS  TR-06 三年公开经营结束快照严格恢复
+  PASS  TR-06 内核受控：暖冬因子跨1-5月携带、6月入夏清活动等级且历史事实暖签保留
+  PASS  TR-08② 公开入口保护作业
+  PASS  TR-08② 公开run_day推进保护到期
+  PASS  TR-08② 到期后今日>保护截止
+  PASS  TR-08③ 公开入口追肥
+  PASS  TR-08③ 追肥组公开成熟收获
+  PASS  TR-08③ 对照组公开成熟收获
+  PASS  TR-08③ 公开追肥净产严格增加且只经 fertility/管理不变
+  PASS  TR-08④ 推进到冬麦成熟之后
+  PASS  TR-08④ 公开run_day自动发到期management_shortfall(window_expired)
+  PASS  TR-08④ 过期后公开迟收成功且late loss>0
+  PASS  TR-08⑤ 公开推进到成熟
+  PASS  TR-08⑤ 公开入口超/错面积收工拒绝
+  PASS  TR-08⑤ 公开非法失败后状态/工池/计数器/台账/幂等全不变
+== W3-03 TR-02A/02B 可信根因一致回归 ==
+  PASS  TR-02A 对照推进365日
+  PASS  TR-02A 未篡改快照恢复正例
+  PASS  TR-02A 只改regions.plots[1].fertility=100拒恢复
+  PASS  TR-02B 对照推进334日
+  PASS  TR-02B 未篡改快照恢复正例
+  PASS  TR-02B 找到QIN十二月天气事实
+  PASS  TR-02B 四项roll自洽伪造暖冬拒绝且定位RNG来源
+  PASS  TR-02B雨 月初真实推进
+  PASS  TR-02B雨 构造确实改变雨量档
+  PASS  TR-02B雨 内核受控夹具按新签重算整月全派生成功
+  PASS  TR-02B雨 一致伪造rain_roll+全部雨派生值/地学副本也必须拒绝且定位W3_WEATHER_RNG_MISMATCH
+  INFO  TR-06 natural run_days(1080): days=1080 facts=72 unique=72 finished=true clock={ "start_year": -770, "end_year": -768, "year": -767, "month": 1, "day": 1, "days_elapsed": 1080, "finished": true }
+  PASS  TR-06 三年自然推进72条区域月份事实无重无漏
+  PASS  TR-06 三年结束快照可恢复（不把自然结束视为损坏）
+  PASS  R5 seed43 推进242日到播期
+  PASS  R5 seed43 公开播种1亩小麦
+  PASS  R5 seed43 推进240日至成熟
+  PASS  R5 seed43 公开收获成功
+  PASS  R5 seed43 真实负总尾差-1且净产369
+  PASS  R5 seed43 合法负总尾差快照恢复成功
+  INFO R5 frost thresholds cold={ "-770-1": 1680, "-770-2": 1400, "-770-3": 1400, "-770-4": 840, "-770-10": 560, "-770-11": 980, "-770-12": 1540, "-769-1": 1680, "-769-2": 1400, "-769-3": 1400 } warm={ "-770-1": 1680, "-770-2": 1400, "-770-3": 1400, "-770-4": 840, "-770-10": 560, "-770-11": 980, "-770-12": 924, "-769-1": 1008, "-769-2": 840, "-769-3": 1400 } factor=6000
+  PASS  R5 暖冬12月霜阈值按表折扣、次年3月不折扣
+  PASS  R5 派生事实反例对照推进365日
+  PASS  R5 找到真实灾害作为自洽改写对象
+  PASS  R5 自洽改写灾害severity/injury快照拒绝
+== W3-03 R8 labor_allocation 权威元数据绑定 / 规范重演 ==
+  PASS  R8正例 公开推进至-770-01-02
+  PASS  R8正例 公开整块追肥140亩成功
+  PASS  R8正例 真实追肥快照可恢复
+  PASS  R8正例 v3追肥配工事实精确16键且三项权威元数据规范
+  PASS  R8正例 真实施肥账本肥力72→76/耗粪140/工2日不变
+  PASS  R8-A1 demand.operation擅改harvest即拒(LABOR_OPERATION_METADATA_MISMATCH)
+  INFO  R8拒收实码 R8-A1 demand.operation擅改harvest即拒(LABOR_OPERATION_METADATA_MISMATCH) -> W3 economy v3 快照无效：LABOR_OPERATION_METADATA_MISMATCH：request_id=1 的 operation/area_mu/crop_id 与账本 labor_allocation 不一致（state.regions.qin_qixi labor_month.demands request_id=1 与账本 labor_allocation 不一致）
+  PASS  R8-A2 同步伪造harvest元数据/ready/肥力派生，无成熟事实→规范重演必拒
+  INFO  R8拒收实码 R8-A2 同步伪造harvest元数据/ready/肥力派生，无成熟事实→规范重演必拒 -> W3 economy v3 快照无效：REPLAY_FIELD_OPERATION_REJECTED：request_id=1 收获工日只能安排在成熟后：预计 -277071，今日 -277199
+  INFO  R8-A2 正常成熟收获需3工日；伪造快照仅给未成熟冬麦追加工日，重演拒码见上
+  PASS  R8-B 伪造1亩追肥同步库存/肥力/工期→整块校验规范重演必拒
+  INFO  R8拒收实码 R8-B 伪造1亩追肥同步库存/肥力/工期→整块校验规范重演必拒 -> W3 economy v3 快照无效：REPLAY_FIELD_OPERATION_REJECTED：request_id=1 area_mu 必须等于整块可作业面积 140；不支持部分面积田间作业
+  PASS  R8-C1 同步改账本/demand.crop_id=wheat→millet，重演作物不一致必拒
+  INFO  R8拒收实码 R8-C1 同步改账本/demand.crop_id=wheat→millet，重演作物不一致必拒 -> W3 economy v3 快照无效：REPLAY_FIELD_OPERATION_REJECTED：request_id=1 crop_id 必须与在生作物一致：地块为 wheat
+  PASS  R8-C2 只改派生management事实rate_crop_id必拒
+  INFO  R8拒收实码 R8-C2 只改派生management事实rate_crop_id必拒 -> W3 economy v3 快照无效：SNAPSHOT_DERIVED_FACT_MISMATCH：派生台账与可信重算不一致（actual=3 replay=3）
+  PASS  R8-C3 只改demand.plot_id必须与权威配工事实不一致拒
+  INFO  R8拒收实码 R8-C3 只改demand.plot_id必须与权威配工事实不一致拒 -> W3 economy v3 快照无效：LABOR_DEMAND_FACT_MISMATCH：plot_id/asset_id 不一致（state.regions.qin_qixi labor_month.demands request_id=1 与账本 labor_allocation 不一致）
+  PASS  R8-M1 账本配工事实缺operation(留area,crop)拒
+  INFO  R8拒收实码 R8-M1 账本配工事实缺operation(留area,crop)拒 -> W3 economy v3 快照无效：ledger[3] LABOR_OPERATION_METADATA_MISMATCH：operation/area_mu/crop_id 必须完整，不得缺 operation
+  PASS  R8-M2 三项元数据全删伪装旧配工事实，与v3 demand脱锚拒
+  INFO  R8拒收实码 R8-M2 三项元数据全删伪装旧配工事实，与v3 demand脱锚拒 -> W3 economy v3 快照无效：LABOR_OPERATION_METADATA_MISMATCH：request_id=1 的 operation/area_mu/crop_id 必须在账本事实与持久需求中同时存在且完整（state.regions.qin_qixi labor_month.demands request_id=1 与账本 labor_allocation 不一致）
+  PASS  R8-M3 账本配工事实夹带额外字段拒
+  INFO  R8拒收实码 R8-M3 账本配工事实夹带额外字段拒 -> W3 economy v3 快照无效：ledger[3] LABOR_OPERATION_METADATA_MISMATCH：田间作业事实必须完备且不得夹带额外字段
+  PASS  R8-M4 demand夹带额外元数据字段拒
+  INFO  R8拒收实码 R8-M4 demand夹带额外元数据字段拒 -> W3 economy v3 快照无效：region qin_qixi labor_month.demands 字段不符
+  PASS  R8-N 非操作对照公开推进
+  PASS  R8-N 公开非田间作业配工1日成功
+  PASS  R8-N 非操作真实快照可恢复
+  PASS  R8-N v3普通配工事实保持旧13键且无operation/area_mu/crop_id
+  PASS  R8-N1 在非田间作业demand附加追肥三字段拒
+  INFO  R8拒收实码 R8-N1 在非田间作业demand附加追肥三字段拒 -> W3 economy v3 快照无效：LABOR_OPERATION_METADATA_MISMATCH：request_id=1 的 operation/area_mu/crop_id 必须在账本事实与持久需求中同时存在且完整（state.regions.qin_qixi labor_month.demands request_id=1 与账本 labor_allocation 不一致）
+  PASS  R8-N2 在普通配工账本事实单边附加追肥三字段拒
+  INFO  R8拒收实码 R8-N2 在普通配工账本事实单边附加追肥三字段拒 -> W3 economy v3 快照无效：LABOR_OPERATION_METADATA_MISMATCH：request_id=1 的 operation/area_mu/crop_id 必须在账本事实与持久需求中同时存在且完整（state.regions.qin_qixi labor_month.demands request_id=1 与账本 labor_allocation 不一致）
+== W3-03 R8-02 公开暖冬因果（公开扫描正整数种子取真实暖签） ==
+  PASS  R8-02 公开扫描正整数种子1..8，前进331日至-770-12-02并取得真实暖签
+  PASS  R8-02 公开自然十二月暖签roll9115>=8500/暖签真/已判真
+  PASS  R8-02 十二月判定后active=true/factor=12500/judged_year=-770
+  PASS  R8-02 十二月历史台账roll/signal/judged基线正确
+  PASS  R8-02 次年1/2/3月公开推进均保留active=true/factor=12500（跨年携带）
+  PASS  R8-02 三月天气历史卷已翻新而暖冬判年不变
+  PASS  R8-02 三月历史十二月台账roll/signal/judged未被改写
+  PASS  R8-02 三月中途真实快照from_snapshot恢复
+  PASS  R8-02 恢复与连续运行第4步同快照/时钟月份4
+  PASS  R8-02 恢复与连续运行第5步同快照/时钟月份5
+  PASS  R8-02 恢复与连续运行第6步同快照/时钟月份6
+  PASS  R8-02 四月/五月仍携带因子12500，六月入夏清active=false/factor=10000但判年保留-770
+  PASS  R8-02 至六月历史十二月roll9115/signal真/judged真仍未改
+  INFO  R8-02 公开扫描选中seed=1/真实十二月roll=9115；3月快照恢复后继续Jun2与连续运行canonical一致，active仅3-5月乘虫压（winter_months12/1/2不含春季霜月3/4）；仅证明公开状态携带/复位，不宣称该种子发生实际虫灾
+  PASS  R8-02 六月快照伪造暖冬仍active/12500语义矛盾必拒
+  INFO  R8拒收实码 R8-02 六月快照伪造暖冬仍active/12500语义矛盾必拒 -> W3 economy v3 快照无效：agronomy.qin_weibei.warm_winter judged_year/active与当前天气月份语义不一致
+== W3-03 结果：passed=449 failed=0 ==

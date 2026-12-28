@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "horse_pasture_capacity_heads"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_horse_pasture_capacity"
+    },
+    "horse_pasture_capacity_heads": {
+      "type": "object"
+    }
+  }
+}

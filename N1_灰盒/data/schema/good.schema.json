@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/good.schema.json",
+  "title": "物资定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "unit", "storable", "storage_months", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 32},
+    "category": {"type": "string", "enum": ["grain", "livestock", "material", "fuel", "tool", "weapon", "ritual", "treasure", "other"]},
+    "unit": {"type": "string", "minLength": 1, "maxLength": 16},
+    "storable": {"type": "boolean"},
+    "storage_months": {"type": "integer", "minimum": 0, "maximum": 600},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "notes": {"type": "string", "maxLength": 500}
+  }
+}

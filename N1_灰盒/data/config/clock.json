@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "start_year": -770,
+  "end_year": -768,
+  "days_per_month": 30,
+  "months_per_year": 12,
+  "note": "W1 游戏历法为 12 月 × 30 日 = 360 日的规则年，不是天文历；起止年份含首尾，共 3 个游戏年。"
+}

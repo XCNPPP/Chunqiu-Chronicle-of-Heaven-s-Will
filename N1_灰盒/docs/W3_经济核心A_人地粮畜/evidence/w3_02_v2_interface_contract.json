@@ -1,0 +1,96 @@
+{
+  "evidence_id": "w3_02_v2_interface_contract",
+  "step": "W3-02",
+  "table_hash_v2": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "table_hash_v1_unchanged": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+  "v1_expected_hash": "30116b82c0a31bcbc6f6d15a869dd4c93d95987ff653464625140614e55dd159",
+  "five_table_keys": [
+    "population_params",
+    "regions",
+    "crops",
+    "soil_params",
+    "initial_lands"
+  ],
+  "five_table_hashes": {
+    "population_params": "04942ea421acc3b9160117b2921678b33e94c51e0627e0a7b70106feb1be6d3d",
+    "regions": "2cb37d1276c6389b70b417b58277bc0c2b1217092b00f7d8c45deae9fe91126f",
+    "crops": "67c0b026a2074f81bbd4c8fd8010fb7cce736b4203c69503a3de80a2f9634a3b",
+    "soil_params": "67fc88e400ee181a3e30147fbfb259e20626cdea7e8de750c49457fc982cb16d",
+    "initial_lands": "ef0a6117ff84e66020aa00b3b3f94bf52f982b2eab70ffd2e2e4859f8ee80a13"
+  },
+  "v1_top_keys": [
+    "population_params",
+    "regions"
+  ],
+  "v1_load_validate_ok": true,
+  "old_v1_core": {
+    "unknown_sow_code": "UNKNOWN_TRANSACTION_KIND",
+    "no_plot_farm_core_ok": true
+  },
+  "v2_session": {
+    "create_v2_ok": true,
+    "w3_outer_version": 2,
+    "economy_version": 2,
+    "snapshot_bytes": 10983,
+    "snapshot_sha256": "2b98feab8ce66a1a3f16da4782e4361d486c49497fd84c220893cf6c52945f37",
+    "ledger_facts": 3,
+    "idempotency_keys": []
+  },
+  "ownership_cases": [
+    {
+      "label": "v2 farm_core 绑定本地区旱地 qin_qixi_p01",
+      "ok": true,
+      "code": "OK"
+    },
+    {
+      "label": "v2 farm_core 绑定本地区牧场 qin_weibei_p03",
+      "ok": false,
+      "code": "ASSET_TYPE_MISMATCH"
+    },
+    {
+      "label": "v2 farm_core 绑定外国 jin_fenghui_p01",
+      "ok": false,
+      "code": "CROSS_NATION_FORBIDDEN"
+    },
+    {
+      "label": "v2 farm_core 绑定同国异地区 qin_weibei_p01",
+      "ok": false,
+      "code": "CROSS_NATION_FORBIDDEN"
+    },
+    {
+      "label": "v2 pasture_herding 绑定本地区牧场 qin_weibei_p03",
+      "ok": true,
+      "code": "OK"
+    },
+    {
+      "label": "v2 pasture_herding 绑定旱地 qin_weibei_p01",
+      "ok": false,
+      "code": "ASSET_TYPE_MISMATCH"
+    },
+    {
+      "label": "v2 farm_core 不带 plot_id（旧 W3-01 请求兼容）",
+      "ok": true,
+      "code": "OK"
+    }
+  ],
+  "allocated_after": {
+    "qin_qixi": {
+      "domestic": 4806,
+      "farm_core": 110,
+      "water_corvee": 0,
+      "pasture_herding": 0,
+      "farm_fertility": 0,
+      "water_construction": 0
+    },
+    "qin_weibei": {
+      "domestic": 3788,
+      "farm_core": 0,
+      "water_corvee": 0,
+      "pasture_herding": 50,
+      "farm_fertility": 0,
+      "water_construction": 0
+    }
+  },
+  "interface_note": "v1 create/from_snapshot 仍独立；v2 新增 create_v2/from_snapshot_v2；v1 路径不读 v2 五表、空 plot 归属语义保留。",
+  "do_not_claim": "本接口证据不代表 W3-02 已通过独立 QA 或用户验收；不将 W3-02 实现包装成整体 W3 完成。"
+}

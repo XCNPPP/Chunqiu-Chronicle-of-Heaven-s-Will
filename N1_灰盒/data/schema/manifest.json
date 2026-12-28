@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "N1 数据契约清单。JSON Schema Draft 2020-12 的子集（本工程自带轻量校验器，不依赖网络）。",
+  "schemas": {
+    "state": "state.schema.json",
+    "effect_record": "effect_record.schema.json",
+    "decision_record": "decision_record.schema.json",
+    "region": "region.schema.json",
+    "plot": "plot.schema.json",
+    "crop": "crop.schema.json",
+    "livestock": "livestock.schema.json",
+    "good": "good.schema.json",
+    "project": "project.schema.json",
+    "office": "office.schema.json",
+    "official": "official.schema.json",
+    "policy_atom": "policy_atom.schema.json",
+    "event": "event.schema.json",
+    "minutes": "minutes.schema.json",
+    "w2_view_model": "w2_view_model.schema.json"
+  }
+}

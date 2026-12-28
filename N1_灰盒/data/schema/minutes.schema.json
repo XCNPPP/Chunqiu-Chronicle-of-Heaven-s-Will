@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/minutes.schema.json",
+  "title": "国君议政纪要 / 祭祀纪要",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "nation_id", "ruler_id", "year", "season", "kind", "goals", "judgments", "tradeoffs", "expectations", "actuals", "mood", "next_plans", "public_summary", "raw_summary", "discrepancies", "source_engine", "model", "tick", "edited"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,79}$"},
+    "nation_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$"},
+    "ruler_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "year": {"type": "integer", "minimum": -100000, "maximum": 100000},
+    "season": {"type": "string", "enum": ["春", "夏", "秋", "冬", "岁末"]},
+    "kind": {"type": "string", "enum": ["court", "ritual", "year_end", "special"]},
+    "goals": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "judgments": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "tradeoffs": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "expectations": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "actuals": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "mood": {"type": "array", "items": {"type": "string", "maxLength": 200}},
+    "next_plans": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "public_summary": {"type": "string", "maxLength": 3000},
+    "raw_summary": {"type": "string", "maxLength": 3000},
+    "discrepancies": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "source_engine": {"type": "string", "maxLength": 120},
+    "model": {"type": "string", "maxLength": 160},
+    "tick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_year", "end_year", "year", "month", "day", "days_elapsed", "finished"],
+      "properties": {
+        "start_year": {"type": "integer"},
+        "end_year": {"type": "integer"},
+        "year": {"type": "integer"},
+        "month": {"type": "integer", "minimum": 1, "maximum": 12},
+        "day": {"type": "integer", "minimum": 1, "maximum": 30},
+        "days_elapsed": {"type": "integer", "minimum": 0},
+        "finished": {"type": "boolean"}
+      }
+    },
+    "edited": {"type": "boolean"}
+  }
+}

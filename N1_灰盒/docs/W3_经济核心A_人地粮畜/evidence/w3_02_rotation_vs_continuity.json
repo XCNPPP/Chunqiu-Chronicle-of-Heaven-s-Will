@@ -1,0 +1,155 @@
+{
+  "evidence_id": "w3_02_rotation_vs_continuity",
+  "step": "W3-02",
+  "scope": "同 QIN 岐西 p01 初态（84肥、空闲、前作菽/streak0）、同初态种子、同基线 W3-02全部按成熟日整块收获；不计天气/水/劳役/入仓/市场，属纸面净产对照。",
+  "table_hash": "4581e115337e95ad6390c11b589a2e0b02b858ccf18a1152a015df147de8161f",
+  "continuity_millet_3y": {
+    "sequence": [
+      "millet",
+      "millet",
+      "millet"
+    ],
+    "years": [
+      -770,
+      -769,
+      -768
+    ],
+    "harvests": [
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -770,
+        "crop": "millet",
+        "grain": 250560,
+        "fodder": 208800,
+        "fertility_before": 84,
+        "fertility_after": 79,
+        "soil_cost": 5,
+        "cont_penalty": 0,
+        "legume_gain": 0,
+        "streak_before": 0,
+        "streak_after": 1,
+        "last_crop_after": "millet",
+        "plot_fertility_after": 79
+      },
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -769,
+        "crop": "millet",
+        "grain": 240640,
+        "fodder": 200480,
+        "fertility_before": 79,
+        "fertility_after": 72,
+        "soil_cost": 5,
+        "cont_penalty": 2,
+        "legume_gain": 0,
+        "streak_before": 1,
+        "streak_after": 2,
+        "last_crop_after": "millet",
+        "plot_fertility_after": 72
+      },
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -768,
+        "crop": "millet",
+        "grain": 226880,
+        "fodder": 188960,
+        "fertility_before": 72,
+        "fertility_after": 63,
+        "soil_cost": 5,
+        "cont_penalty": 4,
+        "legume_gain": 0,
+        "streak_before": 2,
+        "streak_after": 3,
+        "last_crop_after": "millet",
+        "plot_fertility_after": 63
+      }
+    ],
+    "total_grain": 718080,
+    "plot_final": {
+      "fertility": 63,
+      "last_crop_id": "millet",
+      "same_crop_streak": 3
+    }
+  },
+  "rotation_millet_soy_millet_3y": {
+    "sequence": [
+      "millet",
+      "soybean",
+      "millet"
+    ],
+    "years": [
+      -770,
+      -769,
+      -768
+    ],
+    "harvests": [
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -770,
+        "crop": "millet",
+        "grain": 250560,
+        "fodder": 208800,
+        "fertility_before": 84,
+        "fertility_after": 79,
+        "soil_cost": 5,
+        "cont_penalty": 0,
+        "legume_gain": 0,
+        "streak_before": 0,
+        "streak_after": 1,
+        "last_crop_after": "millet",
+        "plot_fertility_after": 79
+      },
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -769,
+        "crop": "soybean",
+        "grain": 132000,
+        "fodder": 108000,
+        "fertility_before": 79,
+        "fertility_after": 82,
+        "soil_cost": 1,
+        "cont_penalty": 0,
+        "legume_gain": 4,
+        "streak_before": 1,
+        "streak_after": 1,
+        "last_crop_after": "soybean",
+        "plot_fertility_after": 82
+      },
+      {
+        "ok": true,
+        "code": "OK",
+        "year": -768,
+        "crop": "millet",
+        "grain": 246560,
+        "fodder": 205440,
+        "fertility_before": 82,
+        "fertility_after": 77,
+        "soil_cost": 5,
+        "cont_penalty": 0,
+        "legume_gain": 0,
+        "streak_before": 1,
+        "streak_after": 1,
+        "last_crop_after": "millet",
+        "plot_fertility_after": 77
+      }
+    ],
+    "total_grain": 629120,
+    "plot_final": {
+      "fertility": 77,
+      "last_crop_id": "millet",
+      "same_crop_streak": 1
+    }
+  },
+  "interpretation": "连作粟 streak 1→2→3，连作惩罚递增，地力与产量回落；轮作插入菽使 streak 重置、菽净养地+3、下季粟仍按 streak=1。轮作总粮是否更高受菽单产较低影响，本证据只量化取舍；不将 W3-02 纸面结果当作最终平衡结论。",
+  "boundaries": [
+    "W3-03 实际水分/灾害/田损会改变产量",
+    "W3-04 仓储/种子/膳食营养会改变策略",
+    "W3-06 役畜、粪肥、草料与工时决定双熟/连作约束",
+    "W3-09 最终校准"
+  ]
+}

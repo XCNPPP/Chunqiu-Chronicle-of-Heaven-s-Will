@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_initial_waterworks"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "region_id",
+          "kind",
+          "benefit_plot_ids",
+          "condition",
+          "silt_bp"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "qin_weibei",
+              "qin_qixi",
+              "jin_jinbeiyuan",
+              "jin_fenghui",
+              "qi_linzi",
+              "qi_haibin",
+              "chu_jianghan",
+              "chu_yunmeng"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "canal",
+              "pond",
+              "dyke",
+              "well"
+            ]
+          },
+          "benefit_plot_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "condition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "silt_bp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      }
+    }
+  }
+}

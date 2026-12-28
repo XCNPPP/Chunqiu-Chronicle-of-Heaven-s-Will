@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "seed_reserve_bp", "relief_target_he",
+    "schema_version",
+    "table_id",
+    "granary_types",
+    "default_granary_type",
+    "default_stocktake_crop_id",
+    "relief_refill_bp",
+    "days_per_month",
+    "store_allowed_reasons_by_account",
+    "withdraw_allowed_reasons_by_account",
+    "earmark_allowed",
+    "seed_reserve_bp",
+    "relief_target_he"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_granary_params"
+    },
+    "granary_types": {
+      "type": "object"
+    },
+    "default_granary_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "default_stocktake_crop_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relief_refill_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "days_per_month": {
+      "type": "integer",
+      "const": 30
+    },
+    "store_allowed_reasons_by_account": {
+      "type": "object"
+    },
+    "withdraw_allowed_reasons_by_account": {
+      "type": "object"
+    },
+    "earmark_allowed": {
+      "type": "object"
+    },
+    "seed_reserve_bp": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "relief_target_he": {
+      "maximum": 1000000000,
+      "minimum": 0,
+      "type": "integer"
+    }
+  }
+}

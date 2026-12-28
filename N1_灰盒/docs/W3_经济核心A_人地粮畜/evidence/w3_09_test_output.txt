@@ -1,0 +1,97 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-09 不变量与回归测试 ==
+  PASS  装载 v4 表
+  PASS  装载 v6 表
+  PASS  装载 v7 表
+  PASS  夹具：create_v6 seed42 QIN run_days(29)
+  PASS  day30 未结快照：时钟 -770-01-30 且可 from_snapshot_v6 恢复
+  PASS  day30 未结快照可信重演成功且规范文本逐字相等
+  PASS  夹具：day30 推进 1 日到 -770-02-01
+  PASS  跨月后 -770-02-01 快照可 from_snapshot_v6 恢复
+  PASS  夹具：独立重跑 run_days(30)
+  PASS  I-07 同 genesis/种子/输入 30 日重跑规范文本逐字相等
+  PASS  I-07 月终快照 from_snapshot_v6 建克隆
+  PASS  I-07 快照续跑 30 日与不中断续跑终态逐字一致
+  PASS  夹具：v6 run_days(330)
+  PASS  夹具：v6 公开 harvest qin_qixi_p02
+  PASS  夹具：真实 v6 harvest 快照 Builder 报告
+  PASS  夹具：零牛粮 run_days(330)
+  PASS  夹具：零牛粮 harvest
+  PASS  夹具：短缺策略 set_livestock sheep=0
+  PASS  夹具：短缺策略 set_livestock pig=60
+  PASS  夹具：合法短缺策略 run_days(1080)
+  PASS  夹具：create_v7 seed42 QIN run_days(30)
+  PASS  I-09 真实 v7 快照 Builder 报告
+-- I-01 类型、有限域与已废止字段 --
+  PASS  I-01 v6 有真实 livestock_month/diet_month
+  PASS  I-01 satiety/diet_health∈[0,100]整数、头数非负、肉池/BP/狗点/粪肥有限域
+  PASS  I-01 旧态 satiety/diet_health/粪肥与 v6 态肉池/服务/战略资源有限域一致
+  PASS  I-01 v6 区域态键集固定，无年龄性别/草料/繁殖/死亡字段
+  PASS  I-01 v6/v7 报告 AST/键清单无已废止能量蛋白/疾病/逃荒/草料/繁殖/屠宰/死亡指标
+  PASS  I-01 低 satiety/diet_health 只投影指标、不推导死亡/逃荒/疾病
+-- I-02 旧粮仓/农艺不变量 --
+  PASS  I-02 真实籽粒 harvest POSTED、output_units/seed_reserved_he 字段真实且无 seed_used_he/v3_net*
+  PASS  I-02 yield_breakdown 四真实字段整数且毛产-田损=净产=output_units
+  PASS  I-02 籽粒收获回滚 PENDING 拒 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST
+  PASS  I-02 day30 当月未结合法且 -770-01 月结后继续运行不破坏 marker 约束
+-- I-03 全账 store 双射与 genesis/牛粮配对 --
+  PASS  I-03 全账 store 多重集 S/O/C 带重数双射、external_store 恰等于 O⊎C
+  PASS  I-03 opening_food 配对 source_fact_id=0/qty=topup；cattle_bonus 配对 source_fact_id=harvest_fact_id/qty=stored_he
+  PASS  I-04 零牛粮仍落零值 cattle_bonus_harvest 且 store_fact_id=0/stored_he=0
+  PASS  I-03 opening_food 配对 store 的 source_fact_id 写成 opening 自身 id 拒 V6_REPLAY_STORE_BINDING_MISMATCH
+  PASS  I-03 牛粮 store 的 source_fact_id 写成 v6 event id 拒 V6_REPLAY_STORE_BINDING_MISMATCH
+  PASS  I-03 额外未配对 external_store 追加账尾被重演拒收
+  PASS  I-06 旧账尾追加 test_injection store 拒 V6_REPLAY_STORE_REASON_FORBIDDEN
+-- I-04 月结闭合与跨表 --
+  PASS  I-04 人口夹具：snap_h 无人口变动事实，独立求和 snap_h 终态 cohorts 即各月当周全部人口且两城为正
+  PASS  I-04 六畜月结逐字段公式重算：劳力/六畜产肉/围猎/肉池上限与溢出/战略资源/羊毛链与终态/粪肥/服务
+  PASS  I-04 膳食月结逐字段公式重算：支取双射、G=gen+relief、M=P+X、饱食/健康三项得分/新旧粮/肉池链/缺口，D=0 不外食
+  PASS  I-04 冬月羊毛需求独立重算=当周全部人口×表系数；同步调整消耗/短缺/月末库存后的 need+1 负例仍被拒
+  PASS  I-04 牛粮公式 bonus=floor(output_units*bp/10000)、stored=min(bonus,room_before)、overflow=bonus-stored
+  PASS  I-04 存在全粟米/低 diet_health 68 而 satiety 高且 deficit=0 的真实月份（两指标独立）
+-- I-05 单一时间线、版本、RNG 与账本 --
+  PASS  I-07 v6 顶层四键/容器仅 v6、v7 顶层四键/容器恰 v6+waterworks_v1
+  PASS  I-07 v4/v6/v7 入口互拒（旧 v4 入口无 structured code 按顶层形状错误拒；v6/v7 按 SNAPSHOT_VERSION_MISMATCH）
+  PASS  I-07 v6 genesis 早于 Y0-02-01 可显式迁移 v7，含空水利账并通过 v7 重演
+  PASS  I-07 已到 Y0-02-01 的 v6 快照 v6→v7 拒 WATERWORKS_MIGRATION_NOT_ELIGIBLE
+  PASS  I-05 v6 围猎 RNG 独立推导：22 次 day30 抽值逐值一致、seed/终态一致，且每月按 region_id 升序两城各抽一次
+  PASS  I-05 全畜零夹具 day30 仍按 sorted region 各抽一次 v6 RNG（零狗/零肉不省略抽签）：抽值/seed/终态独立一致
+  PASS  I-05 旧 misc 仅 W3-04 月损每未结城每城抽 1 次（22 城月=2城×11月）并绑定 spoilage_loss
+  PASS  I-05 双账 fact_id 连续唯一、next_fact_id=N+1、无空洞
+  PASS  I-05 真实 harvest 快照 from_snapshot_v6 建克隆
+  PASS  I-05 跨岁末真实产生岁末未保护补粮 relief_refill（正数量）且未伪称保护口粮
+  PASS  I-05 追加重复 relief_refill 账尾拒 V6_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT
+  PASS  I-07 非法 set_livestock 失败回滚不占 fact_id，重试终态与一次成功逐字相同
+-- I-06 账户、用途、授权与 W3-07 工程粮 --
+  PASS  I-06 v6 自然历史全部 withdrawal 仅 general/food 或 relief/relief_food（无 seed/military/feed/engineering）
+  PASS  I-06 v7 公开直接 general/engineering withdraw 拒 WATERWORKS_ENGINEERING_WITHDRAW_FORBIDDEN 且零副作用
+  PASS  I-06/I-09 v7 受控水建内建工程粮/工日成功且计入年预算
+  PASS  I-09 v7 water_benefit_for_plot 仅当前月有效；未来月拒 WATER_BENEFIT_NOT_CURRENT_MONTH
+-- I-09 W3-07 v7 重演/双哈希与 W3-08 报表 --
+  PASS  I-09 真实 v7 快照 from_snapshot_waterworks 成功且规范文本逐字相等
+  PASS  I-09 v7 两哈希独立：waterworks_v1=完整 v7 哈希，v6=冻结 v6 子集哈希，二者不等不互替
+  PASS  I-09 v7 篡改 waterworks_v1.tables_hash 拒 WATERWORKS_TABLES_HASH_MISMATCH field_path=w3_extra.waterworks_v1.tables_hash
+  PASS  I-09 v7 篡改 v6.tables_hash（填完整 v7 hash）拒并精确 field_path=w3_extra.v6.tables_hash
+  PASS  I-09 真实 v7 报表 R7=not_available（冻结原因）且旧域 R1-R6/R8 正常
+  PASS  I-09 Builder 两次同参字节一致，且不改快照/视图入参
+  PASS  I-09 Builder 两次同参 v6 字节一致，不改快照/视图/账本/RNG
+  PASS  I-09 Builder 表哈希与视图不符拒 E_REPORT_TABLES_HASH_MISMATCH field_path=tables_or_view.tables_hash
+  PASS  I-09 Builder 拒绝非当前月历史期末 scope，防混时点假数据
+-- I-09 W3-08 Builder/Runner AC-11 B/C/D（A 只读解释） --
+  PASS  AC-11 Runner B set_fallow 真实公开请求成功：from_snapshot_v6 验证、控制≠实验、原哈希不变、source=scenario
+  PASS  AC-11 Runner C set_livestock 真实公开请求成功：from_snapshot_v6 验证、控制≠实验、原哈希不变、source=scenario
+  PASS  AC-11 Runner D sow 真实公开请求成功：from_snapshot_v6 验证、控制≠实验、原哈希不变、source=scenario
+  PASS  AC-11 Runner 三案例调用后原 day30/-770-02-01 快照及 harvest 快照规范文本均不变
+  PASS  AC-11 Runner 空干预拒 E_SCENARIO_INTERVENTION_REJECTED 不返回半份
+  PASS  AC-11 Runner 只接受 v6：v7 拒 E_SCENARIO_SCHEMA_UNSUPPORTED（frozen W3-08 合同）
+  PASS  AC-11 Runner 两步净零往返（pig 21→32）虽历史哈希不同但报告无章节差异，拒 E_SCENARIO_NO_EFFECT
+  PASS  AC-11 A 只读解释：R8 仅引用可用章节、带源事实 id 与差值，不伪造 Runner/天气注入
+-- I-08 合法短缺/非法失败与幂等边界 --
+  PASS  I-08 合法月结可落账缺粮（真实字段差）而非错误；公开策略 sheep=0/pig=60 真实产生缺粮/冬毛短缺/肉池溢出
+  PASS  I-08 合法短缺只缩放指标/产肉/配给，不合成死亡/逃荒/疾病废止字段（真实短缺夹具无禁止键）
+  PASS  I-08 非法 sow crop 枚举被拒且零副作用（错误码非空、前后规范文本逐字相等）
+  PASS  I-08 Builder 失败不返回半份报告（坏视图 tables_hash 无 report 键）
+  PASS  I-08 relief_refill 对外名称统一为岁末未保护补粮，未称保护口粮
+  PASS  I-07 收尾：真实快速夹具快照与视图未被任何断言/Builder/Runner 改动
+== W3-09 RESULT passed=84 failed=0 total=84 ==

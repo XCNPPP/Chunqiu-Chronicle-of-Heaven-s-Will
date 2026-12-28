@@ -1,0 +1,1705 @@
+{
+  "generated_on": "2026-12-27",
+  "suite": "W3-04 粮仓与损耗",
+  "table_hash": "68fadf5f7feed3085f3da19045cbfd963492c657fd9398cf3a89779d424e221e",
+  "authority": "实测 EconomySession.create_v4 / run_days / economy_request；本文件由脚本写入",
+  "initial_by_nation": {
+    "QIN": {
+      "qin_qixi": {
+        "granary_id": "granary_qin_qixi",
+        "capacity_he": 120000,
+        "accounts": {
+          "general": {
+            "quantity_he": 6000
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 600
+          },
+          "military": {
+            "quantity_he": 300
+          }
+        },
+        "total_he": 66900,
+        "lot_count": 8
+      },
+      "qin_weibei": {
+        "granary_id": "granary_qin_weibei",
+        "capacity_he": 110000,
+        "accounts": {
+          "general": {
+            "quantity_he": 5500
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 600
+          },
+          "military": {
+            "quantity_he": 300
+          }
+        },
+        "total_he": 66400,
+        "lot_count": 8
+      }
+    },
+    "JIN": {
+      "jin_fenghui": {
+        "granary_id": "granary_jin_fenghui",
+        "capacity_he": 110000,
+        "accounts": {
+          "general": {
+            "quantity_he": 5600
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 500
+          },
+          "military": {
+            "quantity_he": 250
+          }
+        },
+        "total_he": 66350,
+        "lot_count": 8
+      },
+      "jin_jinbeiyuan": {
+        "granary_id": "granary_jin_jinbeiyuan",
+        "capacity_he": 100000,
+        "accounts": {
+          "general": {
+            "quantity_he": 5000
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 500
+          },
+          "military": {
+            "quantity_he": 250
+          }
+        },
+        "total_he": 65750,
+        "lot_count": 8
+      }
+    },
+    "QI": {
+      "qi_haibin": {
+        "granary_id": "granary_qi_haibin",
+        "capacity_he": 110000,
+        "accounts": {
+          "general": {
+            "quantity_he": 5400
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 550
+          },
+          "military": {
+            "quantity_he": 250
+          }
+        },
+        "total_he": 66200,
+        "lot_count": 8
+      },
+      "qi_linzi": {
+        "granary_id": "granary_qi_linzi",
+        "capacity_he": 120000,
+        "accounts": {
+          "general": {
+            "quantity_he": 6200
+          },
+          "seed": {
+            "quantity_he": 60000
+          },
+          "relief": {
+            "quantity_he": 650
+          },
+          "military": {
+            "quantity_he": 350
+          }
+        },
+        "total_he": 67200,
+        "lot_count": 8
+      }
+    },
+    "CHU": {
+      "chu_jianghan": {
+        "granary_id": "granary_chu_jianghan",
+        "capacity_he": 120000,
+        "accounts": {
+          "general": {
+            "quantity_he": 6000
+          },
+          "seed": {
+            "quantity_he": 76000
+          },
+          "relief": {
+            "quantity_he": 650
+          },
+          "military": {
+            "quantity_he": 350
+          }
+        },
+        "total_he": 83000,
+        "lot_count": 9
+      },
+      "chu_yunmeng": {
+        "granary_id": "granary_chu_yunmeng",
+        "capacity_he": 100000,
+        "accounts": {
+          "general": {
+            "quantity_he": 4800
+          },
+          "seed": {
+            "quantity_he": 76000
+          },
+          "relief": {
+            "quantity_he": 550
+          },
+          "military": {
+            "quantity_he": 250
+          }
+        },
+        "total_he": 81600,
+        "lot_count": 9
+      }
+    }
+  },
+  "qin_qixi_run": {
+    "days_run": 390,
+    "clock": {
+      "start_year": -770,
+      "end_year": -768,
+      "year": -769,
+      "month": 2,
+      "day": 1,
+      "days_elapsed": 390,
+      "finished": false
+    },
+    "harvest_response_ok": true,
+    "harvest_facts": [
+      {
+        "fact_id": 1358,
+        "kind": "harvest_yield",
+        "yield_basis": "W3-03_yield_breakdown_v1",
+        "date": {
+          "year": -769,
+          "month": 2,
+          "day": 1
+        },
+        "region_id": "qin_qixi",
+        "plot_id": "qin_qixi_p02",
+        "crop_id": "wheat",
+        "timely": false,
+        "sown_abs_day": -277311,
+        "expected_harvest_abs_day": -277071,
+        "harvest_abs_day": -276810,
+        "sown_area_mu": 140,
+        "plot_area_mu": 140,
+        "output_kind": "grain",
+        "output_units": 31500,
+        "output_breakdown": {
+          "basis": "W3-03_yield_breakdown_v1",
+          "plot_id": "qin_qixi_p02",
+          "crop_id": "wheat",
+          "date": {
+            "year": -769,
+            "month": 2,
+            "day": 1
+          },
+          "base_yield_he_per_mu": 1600,
+          "base_value_per_mu": 1600,
+          "output_kind": "grain",
+          "suitability_bp": 8000,
+          "fertility_before": 72,
+          "fertility_factor_bp": 8040,
+          "water_bp": 7834,
+          "management_bp": 8920,
+          "disaster_bp_remain": 6280,
+          "potential_after_suitability": 1280,
+          "potential_after_fertility": 1029,
+          "potential_after_water": 806,
+          "potential_he_per_mu": 450,
+          "sown_area_mu": 140,
+          "gross_candidate_he": 63000,
+          "harvest_loss_bp": 5000,
+          "field_harvest_loss_he": 31500,
+          "net_harvest_he": 31500,
+          "late_sow_days": 9,
+          "late_sow_penalty_bp": 1080,
+          "missed_plough_penalty_bp": 0,
+          "missed_hoe_weed_penalty_bp": 0,
+          "harvest_overdue_days": 261,
+          "late_harvest_loss_bp": 2500,
+          "harvest_labor_ready": false,
+          "missed_harvest_labor_penalty_bp": 2200,
+          "water_stress_sum": 23835,
+          "water_months": 11,
+          "injury_bp_by_disaster": {
+            "drought": 0,
+            "waterlog": 2250,
+            "pest": 1470,
+            "frost": 0
+          },
+          "injury_bp_total": 3720,
+          "theoretical_max_he": 224000,
+          "loss_audit_steps": [
+            {
+              "step": "suitability",
+              "before_total_he": 224000,
+              "factor_bp": 8000,
+              "ideal_after_total_he": 179200,
+              "actual_per_mu_after_he": 1280,
+              "actual_after_total_he": 179200,
+              "factor_loss_he": 44800,
+              "rounding_tail_he": 0
+            },
+            {
+              "step": "fertility",
+              "before_total_he": 179200,
+              "factor_bp": 8040,
+              "ideal_after_total_he": 144076,
+              "actual_per_mu_after_he": 1029,
+              "actual_after_total_he": 144060,
+              "factor_loss_he": 35124,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "water",
+              "before_total_he": 144060,
+              "factor_bp": 7834,
+              "ideal_after_total_he": 112856,
+              "actual_per_mu_after_he": 806,
+              "actual_after_total_he": 112840,
+              "factor_loss_he": 31204,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "management",
+              "before_total_he": 112840,
+              "factor_bp": 8920,
+              "ideal_after_total_he": 100653,
+              "actual_per_mu_after_he": 718,
+              "actual_after_total_he": 100520,
+              "factor_loss_he": 12187,
+              "rounding_tail_he": 133
+            },
+            {
+              "step": "disaster_acute",
+              "before_total_he": 100520,
+              "factor_bp": 6280,
+              "ideal_after_total_he": 63126,
+              "actual_per_mu_after_he": 450,
+              "actual_after_total_he": 63000,
+              "factor_loss_he": 37394,
+              "rounding_tail_he": 126
+            },
+            {
+              "step": "harvest_loss",
+              "before_total_he": 63000,
+              "factor_bp": 5000,
+              "ideal_after_total_he": 31500,
+              "actual_per_mu_after_he": -1,
+              "actual_after_total_he": 31500,
+              "factor_loss_he": 31500,
+              "rounding_tail_he": 0
+            }
+          ],
+          "factor_loss_total_he": 192209,
+          "rounding_tail_total_he": 291,
+          "audited_gap_he": 0,
+          "potential_after_management": 718,
+          "potential_output_per_mu": 450,
+          "net_output_per_mu": 225,
+          "gross_candidate_units": 63000,
+          "field_harvest_loss_units": 31500,
+          "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+          "fodder_units": 107940
+        },
+        "yield_breakdown": {
+          "basis": "W3-03_yield_breakdown_v1",
+          "plot_id": "qin_qixi_p02",
+          "crop_id": "wheat",
+          "date": {
+            "year": -769,
+            "month": 2,
+            "day": 1
+          },
+          "base_yield_he_per_mu": 1600,
+          "base_value_per_mu": 1600,
+          "output_kind": "grain",
+          "suitability_bp": 8000,
+          "fertility_before": 72,
+          "fertility_factor_bp": 8040,
+          "water_bp": 7834,
+          "management_bp": 8920,
+          "disaster_bp_remain": 6280,
+          "potential_after_suitability": 1280,
+          "potential_after_fertility": 1029,
+          "potential_after_water": 806,
+          "potential_he_per_mu": 450,
+          "sown_area_mu": 140,
+          "gross_candidate_he": 63000,
+          "harvest_loss_bp": 5000,
+          "field_harvest_loss_he": 31500,
+          "net_harvest_he": 31500,
+          "late_sow_days": 9,
+          "late_sow_penalty_bp": 1080,
+          "missed_plough_penalty_bp": 0,
+          "missed_hoe_weed_penalty_bp": 0,
+          "harvest_overdue_days": 261,
+          "late_harvest_loss_bp": 2500,
+          "harvest_labor_ready": false,
+          "missed_harvest_labor_penalty_bp": 2200,
+          "water_stress_sum": 23835,
+          "water_months": 11,
+          "injury_bp_by_disaster": {
+            "drought": 0,
+            "waterlog": 2250,
+            "pest": 1470,
+            "frost": 0
+          },
+          "injury_bp_total": 3720,
+          "theoretical_max_he": 224000,
+          "loss_audit_steps": [
+            {
+              "step": "suitability",
+              "before_total_he": 224000,
+              "factor_bp": 8000,
+              "ideal_after_total_he": 179200,
+              "actual_per_mu_after_he": 1280,
+              "actual_after_total_he": 179200,
+              "factor_loss_he": 44800,
+              "rounding_tail_he": 0
+            },
+            {
+              "step": "fertility",
+              "before_total_he": 179200,
+              "factor_bp": 8040,
+              "ideal_after_total_he": 144076,
+              "actual_per_mu_after_he": 1029,
+              "actual_after_total_he": 144060,
+              "factor_loss_he": 35124,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "water",
+              "before_total_he": 144060,
+              "factor_bp": 7834,
+              "ideal_after_total_he": 112856,
+              "actual_per_mu_after_he": 806,
+              "actual_after_total_he": 112840,
+              "factor_loss_he": 31204,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "management",
+              "before_total_he": 112840,
+              "factor_bp": 8920,
+              "ideal_after_total_he": 100653,
+              "actual_per_mu_after_he": 718,
+              "actual_after_total_he": 100520,
+              "factor_loss_he": 12187,
+              "rounding_tail_he": 133
+            },
+            {
+              "step": "disaster_acute",
+              "before_total_he": 100520,
+              "factor_bp": 6280,
+              "ideal_after_total_he": 63126,
+              "actual_per_mu_after_he": 450,
+              "actual_after_total_he": 63000,
+              "factor_loss_he": 37394,
+              "rounding_tail_he": 126
+            },
+            {
+              "step": "harvest_loss",
+              "before_total_he": 63000,
+              "factor_bp": 5000,
+              "ideal_after_total_he": 31500,
+              "actual_per_mu_after_he": -1,
+              "actual_after_total_he": 31500,
+              "factor_loss_he": 31500,
+              "rounding_tail_he": 0
+            }
+          ],
+          "factor_loss_total_he": 192209,
+          "rounding_tail_total_he": 291,
+          "audited_gap_he": 0,
+          "potential_after_management": 718,
+          "potential_output_per_mu": 450,
+          "net_output_per_mu": 225,
+          "gross_candidate_units": 63000,
+          "field_harvest_loss_units": 31500,
+          "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+          "fodder_units": 107940
+        },
+        "fertility_breakdown": {
+          "before": 72,
+          "soil_cost_points": 4,
+          "cont_penalty_points": 1,
+          "legume_gain_points": 0,
+          "raw_after": 67,
+          "clamp_adjustment_points": 0,
+          "after": 67
+        },
+        "inventory_posting_status": "POSTED_W3_04_GRANARY",
+        "same_crop_streak_before": 1,
+        "same_crop_streak_after": 2,
+        "granary_id": "granary_qin_qixi",
+        "seed_reserved_he": 1890,
+        "general_stored_he": 29610,
+        "stored_he": 31500,
+        "overflow_loss_he": 0,
+        "stored_lots": [
+          {
+            "account": "seed",
+            "lot_id": 19,
+            "quantity_he": 1890
+          },
+          {
+            "account": "general",
+            "lot_id": 20,
+            "quantity_he": 29610
+          }
+        ],
+        "granary_total_before_he": 65435,
+        "granary_total_after_he": 96935,
+        "capacity_he": 120000
+      }
+    ],
+    "spoilage_fact_count": 13,
+    "spoilage_total_he": 328,
+    "last_month_spoilage": {
+      "fact_id": 1355,
+      "kind": "spoilage_loss",
+      "date": {
+        "year": -769,
+        "month": 1,
+        "day": 30
+      },
+      "region_id": "qin_qixi",
+      "granary_id": "granary_qin_qixi",
+      "month_key": "-769-01",
+      "settled_abs_day": -276811,
+      "reason": "month_end_spoilage",
+      "misc_roll": 3750,
+      "misc_loss_event_chance_bp": 600,
+      "misc_loss_max_bp": 30,
+      "misc_loss_bp_sampled": 0,
+      "entries": [
+        {
+          "lot_id": 1,
+          "crop_id": "millet",
+          "account": "general",
+          "quantity_before_he": 5288,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 26,
+          "quantity_after_he": 5262,
+          "carry_after_bp": 8559
+        },
+        {
+          "lot_id": 2,
+          "crop_id": "millet",
+          "account": "relief",
+          "quantity_before_he": 590,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 3,
+          "quantity_after_he": 587,
+          "carry_after_bp": 1972
+        },
+        {
+          "lot_id": 3,
+          "crop_id": "millet",
+          "account": "military",
+          "quantity_before_he": 295,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 1,
+          "quantity_after_he": 294,
+          "carry_after_bp": 6042
+        },
+        {
+          "lot_id": 4,
+          "crop_id": "broomcorn",
+          "account": "seed",
+          "quantity_before_he": 11796,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 59,
+          "quantity_after_he": 11737,
+          "carry_after_bp": 8050
+        },
+        {
+          "lot_id": 5,
+          "crop_id": "hemp",
+          "account": "seed",
+          "quantity_before_he": 11796,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 59,
+          "quantity_after_he": 11737,
+          "carry_after_bp": 8050
+        },
+        {
+          "lot_id": 6,
+          "crop_id": "millet",
+          "account": "seed",
+          "quantity_before_he": 11796,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 59,
+          "quantity_after_he": 11737,
+          "carry_after_bp": 8050
+        },
+        {
+          "lot_id": 7,
+          "crop_id": "soybean",
+          "account": "seed",
+          "quantity_before_he": 11796,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 59,
+          "quantity_after_he": 11737,
+          "carry_after_bp": 8050
+        },
+        {
+          "lot_id": 8,
+          "crop_id": "wheat",
+          "account": "seed",
+          "quantity_before_he": 11796,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 59,
+          "quantity_after_he": 11737,
+          "carry_after_bp": 8050
+        },
+        {
+          "lot_id": 17,
+          "crop_id": "millet",
+          "account": "relief",
+          "quantity_before_he": 610,
+          "natural_loss_bp": 50,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 50,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season",
+            "aged_grain"
+          ],
+          "age_days_before": 360,
+          "age_days_after": 390,
+          "loss_he": 3,
+          "quantity_after_he": 607,
+          "carry_after_bp": 500
+        }
+      ],
+      "total_loss_he": 328,
+      "total_after_he": 65435
+    },
+    "relief_refill": [
+      {
+        "fact_id": 66,
+        "kind": "relief_refill",
+        "date": {
+          "year": -770,
+          "month": 12,
+          "day": 30
+        },
+        "region_id": "qin_qixi",
+        "granary_id": "granary_qin_qixi",
+        "year": -770,
+        "from_account": "general",
+        "to_account": "relief",
+        "refill_bp": 2500,
+        "general_before_he": 5898,
+        "general_after_he": 5288,
+        "relief_before_he": 590,
+        "relief_after_he": 1200,
+        "target_he": 1200,
+        "qty_he": 610,
+        "refill_lots": [
+          {
+            "lot_id": 17,
+            "crop_id": "millet",
+            "quantity_he": 610
+          }
+        ],
+        "reason": "relief_refill"
+      },
+      {
+        "fact_id": 67,
+        "kind": "relief_refill",
+        "date": {
+          "year": -770,
+          "month": 12,
+          "day": 30
+        },
+        "region_id": "qin_weibei",
+        "granary_id": "granary_qin_weibei",
+        "year": -770,
+        "from_account": "general",
+        "to_account": "relief",
+        "refill_bp": 2500,
+        "general_before_he": 5407,
+        "general_after_he": 4797,
+        "relief_before_he": 590,
+        "relief_after_he": 1200,
+        "target_he": 1200,
+        "qty_he": 610,
+        "refill_lots": [
+          {
+            "lot_id": 18,
+            "crop_id": "millet",
+            "quantity_he": 610
+          }
+        ],
+        "reason": "relief_refill"
+      }
+    ],
+    "roundtrip_ok": true,
+    "final_granary": {
+      "granary_id": "granary_qin_qixi",
+      "granary_type": "standard",
+      "capacity_he": 120000,
+      "accounts": {
+        "general": {
+          "quantity_he": 34872
+        },
+        "seed": {
+          "quantity_he": 60575
+        },
+        "relief": {
+          "quantity_he": 1194
+        },
+        "military": {
+          "quantity_he": 294
+        }
+      },
+      "lots": [
+        {
+          "lot_id": 1,
+          "crop_id": "millet",
+          "account": "general",
+          "quantity_he": 5262,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 2,
+          "crop_id": "millet",
+          "account": "relief",
+          "quantity_he": 587,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 3,
+          "crop_id": "millet",
+          "account": "military",
+          "quantity_he": 294,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 4,
+          "crop_id": "broomcorn",
+          "account": "seed",
+          "quantity_he": 11737,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 5,
+          "crop_id": "hemp",
+          "account": "seed",
+          "quantity_he": 11737,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 6,
+          "crop_id": "millet",
+          "account": "seed",
+          "quantity_he": 11737,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 7,
+          "crop_id": "soybean",
+          "account": "seed",
+          "quantity_he": 11737,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 8,
+          "crop_id": "wheat",
+          "account": "seed",
+          "quantity_he": 11737,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 17,
+          "crop_id": "millet",
+          "account": "relief",
+          "quantity_he": 607,
+          "stored_day": -277200,
+          "source_fact_id": 0,
+          "age_days": 390
+        },
+        {
+          "lot_id": 19,
+          "crop_id": "wheat",
+          "account": "seed",
+          "quantity_he": 1890,
+          "stored_day": -276810,
+          "source_fact_id": 1358,
+          "age_days": 0
+        },
+        {
+          "lot_id": 20,
+          "crop_id": "wheat",
+          "account": "general",
+          "quantity_he": 29610,
+          "stored_day": -276810,
+          "source_fact_id": 1358,
+          "age_days": 0
+        }
+      ],
+      "spoilage_carries": {
+        "2": 1972,
+        "3": 6042,
+        "1": 8559,
+        "4": 8050,
+        "5": 8050,
+        "6": 8050,
+        "7": 8050,
+        "8": 8050,
+        "17": 500
+      },
+      "settled_months": {
+        "-770-01": true,
+        "-770-02": true,
+        "-770-03": true,
+        "-770-04": true,
+        "-770-05": true,
+        "-770-06": true,
+        "-770-07": true,
+        "-770-08": true,
+        "-770-09": true,
+        "-770-10": true,
+        "-770-11": true,
+        "-770-12": true,
+        "-769-01": true
+      },
+      "last_settled_ym": -9227,
+      "relief_years": {
+        "-770": true
+      }
+    }
+  },
+  "overflow_case": {
+    "fill_store_ok": true,
+    "fill_qty_he": 53099,
+    "run_ok": true,
+    "harvest_ok": true,
+    "overflow_facts": [
+      {
+        "fact_id": 1360,
+        "kind": "overflow_loss",
+        "date": {
+          "year": -769,
+          "month": 2,
+          "day": 1
+        },
+        "region_id": "qin_qixi",
+        "granary_id": "granary_qin_qixi",
+        "crop_id": "wheat",
+        "quantity_he": 28867,
+        "net_harvest_he": 31500,
+        "stored_he": 2633,
+        "capacity_before_he": 117367,
+        "capacity_he": 120000,
+        "total_before_he": 117367,
+        "source_fact_id": 1359,
+        "reason": "harvest_over_capacity"
+      }
+    ],
+    "posted_harvest": [
+      {
+        "fact_id": 1359,
+        "kind": "harvest_yield",
+        "yield_basis": "W3-03_yield_breakdown_v1",
+        "date": {
+          "year": -769,
+          "month": 2,
+          "day": 1
+        },
+        "region_id": "qin_qixi",
+        "plot_id": "qin_qixi_p02",
+        "crop_id": "wheat",
+        "timely": false,
+        "sown_abs_day": -277311,
+        "expected_harvest_abs_day": -277071,
+        "harvest_abs_day": -276810,
+        "sown_area_mu": 140,
+        "plot_area_mu": 140,
+        "output_kind": "grain",
+        "output_units": 31500,
+        "output_breakdown": {
+          "basis": "W3-03_yield_breakdown_v1",
+          "plot_id": "qin_qixi_p02",
+          "crop_id": "wheat",
+          "date": {
+            "year": -769,
+            "month": 2,
+            "day": 1
+          },
+          "base_yield_he_per_mu": 1600,
+          "base_value_per_mu": 1600,
+          "output_kind": "grain",
+          "suitability_bp": 8000,
+          "fertility_before": 72,
+          "fertility_factor_bp": 8040,
+          "water_bp": 7834,
+          "management_bp": 8920,
+          "disaster_bp_remain": 6280,
+          "potential_after_suitability": 1280,
+          "potential_after_fertility": 1029,
+          "potential_after_water": 806,
+          "potential_he_per_mu": 450,
+          "sown_area_mu": 140,
+          "gross_candidate_he": 63000,
+          "harvest_loss_bp": 5000,
+          "field_harvest_loss_he": 31500,
+          "net_harvest_he": 31500,
+          "late_sow_days": 9,
+          "late_sow_penalty_bp": 1080,
+          "missed_plough_penalty_bp": 0,
+          "missed_hoe_weed_penalty_bp": 0,
+          "harvest_overdue_days": 261,
+          "late_harvest_loss_bp": 2500,
+          "harvest_labor_ready": false,
+          "missed_harvest_labor_penalty_bp": 2200,
+          "water_stress_sum": 23835,
+          "water_months": 11,
+          "injury_bp_by_disaster": {
+            "drought": 0,
+            "waterlog": 2250,
+            "pest": 1470,
+            "frost": 0
+          },
+          "injury_bp_total": 3720,
+          "theoretical_max_he": 224000,
+          "loss_audit_steps": [
+            {
+              "step": "suitability",
+              "before_total_he": 224000,
+              "factor_bp": 8000,
+              "ideal_after_total_he": 179200,
+              "actual_per_mu_after_he": 1280,
+              "actual_after_total_he": 179200,
+              "factor_loss_he": 44800,
+              "rounding_tail_he": 0
+            },
+            {
+              "step": "fertility",
+              "before_total_he": 179200,
+              "factor_bp": 8040,
+              "ideal_after_total_he": 144076,
+              "actual_per_mu_after_he": 1029,
+              "actual_after_total_he": 144060,
+              "factor_loss_he": 35124,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "water",
+              "before_total_he": 144060,
+              "factor_bp": 7834,
+              "ideal_after_total_he": 112856,
+              "actual_per_mu_after_he": 806,
+              "actual_after_total_he": 112840,
+              "factor_loss_he": 31204,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "management",
+              "before_total_he": 112840,
+              "factor_bp": 8920,
+              "ideal_after_total_he": 100653,
+              "actual_per_mu_after_he": 718,
+              "actual_after_total_he": 100520,
+              "factor_loss_he": 12187,
+              "rounding_tail_he": 133
+            },
+            {
+              "step": "disaster_acute",
+              "before_total_he": 100520,
+              "factor_bp": 6280,
+              "ideal_after_total_he": 63126,
+              "actual_per_mu_after_he": 450,
+              "actual_after_total_he": 63000,
+              "factor_loss_he": 37394,
+              "rounding_tail_he": 126
+            },
+            {
+              "step": "harvest_loss",
+              "before_total_he": 63000,
+              "factor_bp": 5000,
+              "ideal_after_total_he": 31500,
+              "actual_per_mu_after_he": -1,
+              "actual_after_total_he": 31500,
+              "factor_loss_he": 31500,
+              "rounding_tail_he": 0
+            }
+          ],
+          "factor_loss_total_he": 192209,
+          "rounding_tail_total_he": 291,
+          "audited_gap_he": 0,
+          "potential_after_management": 718,
+          "potential_output_per_mu": 450,
+          "net_output_per_mu": 225,
+          "gross_candidate_units": 63000,
+          "field_harvest_loss_units": 31500,
+          "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+          "fodder_units": 107940
+        },
+        "yield_breakdown": {
+          "basis": "W3-03_yield_breakdown_v1",
+          "plot_id": "qin_qixi_p02",
+          "crop_id": "wheat",
+          "date": {
+            "year": -769,
+            "month": 2,
+            "day": 1
+          },
+          "base_yield_he_per_mu": 1600,
+          "base_value_per_mu": 1600,
+          "output_kind": "grain",
+          "suitability_bp": 8000,
+          "fertility_before": 72,
+          "fertility_factor_bp": 8040,
+          "water_bp": 7834,
+          "management_bp": 8920,
+          "disaster_bp_remain": 6280,
+          "potential_after_suitability": 1280,
+          "potential_after_fertility": 1029,
+          "potential_after_water": 806,
+          "potential_he_per_mu": 450,
+          "sown_area_mu": 140,
+          "gross_candidate_he": 63000,
+          "harvest_loss_bp": 5000,
+          "field_harvest_loss_he": 31500,
+          "net_harvest_he": 31500,
+          "late_sow_days": 9,
+          "late_sow_penalty_bp": 1080,
+          "missed_plough_penalty_bp": 0,
+          "missed_hoe_weed_penalty_bp": 0,
+          "harvest_overdue_days": 261,
+          "late_harvest_loss_bp": 2500,
+          "harvest_labor_ready": false,
+          "missed_harvest_labor_penalty_bp": 2200,
+          "water_stress_sum": 23835,
+          "water_months": 11,
+          "injury_bp_by_disaster": {
+            "drought": 0,
+            "waterlog": 2250,
+            "pest": 1470,
+            "frost": 0
+          },
+          "injury_bp_total": 3720,
+          "theoretical_max_he": 224000,
+          "loss_audit_steps": [
+            {
+              "step": "suitability",
+              "before_total_he": 224000,
+              "factor_bp": 8000,
+              "ideal_after_total_he": 179200,
+              "actual_per_mu_after_he": 1280,
+              "actual_after_total_he": 179200,
+              "factor_loss_he": 44800,
+              "rounding_tail_he": 0
+            },
+            {
+              "step": "fertility",
+              "before_total_he": 179200,
+              "factor_bp": 8040,
+              "ideal_after_total_he": 144076,
+              "actual_per_mu_after_he": 1029,
+              "actual_after_total_he": 144060,
+              "factor_loss_he": 35124,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "water",
+              "before_total_he": 144060,
+              "factor_bp": 7834,
+              "ideal_after_total_he": 112856,
+              "actual_per_mu_after_he": 806,
+              "actual_after_total_he": 112840,
+              "factor_loss_he": 31204,
+              "rounding_tail_he": 16
+            },
+            {
+              "step": "management",
+              "before_total_he": 112840,
+              "factor_bp": 8920,
+              "ideal_after_total_he": 100653,
+              "actual_per_mu_after_he": 718,
+              "actual_after_total_he": 100520,
+              "factor_loss_he": 12187,
+              "rounding_tail_he": 133
+            },
+            {
+              "step": "disaster_acute",
+              "before_total_he": 100520,
+              "factor_bp": 6280,
+              "ideal_after_total_he": 63126,
+              "actual_per_mu_after_he": 450,
+              "actual_after_total_he": 63000,
+              "factor_loss_he": 37394,
+              "rounding_tail_he": 126
+            },
+            {
+              "step": "harvest_loss",
+              "before_total_he": 63000,
+              "factor_bp": 5000,
+              "ideal_after_total_he": 31500,
+              "actual_per_mu_after_he": -1,
+              "actual_after_total_he": 31500,
+              "factor_loss_he": 31500,
+              "rounding_tail_he": 0
+            }
+          ],
+          "factor_loss_total_he": 192209,
+          "rounding_tail_total_he": 291,
+          "audited_gap_he": 0,
+          "potential_after_management": 718,
+          "potential_output_per_mu": 450,
+          "net_output_per_mu": 225,
+          "gross_candidate_units": 63000,
+          "field_harvest_loss_units": 31500,
+          "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+          "fodder_units": 107940
+        },
+        "fertility_breakdown": {
+          "before": 72,
+          "soil_cost_points": 4,
+          "cont_penalty_points": 1,
+          "legume_gain_points": 0,
+          "raw_after": 67,
+          "clamp_adjustment_points": 0,
+          "after": 67
+        },
+        "inventory_posting_status": "POSTED_W3_04_GRANARY",
+        "same_crop_streak_before": 1,
+        "same_crop_streak_after": 2,
+        "granary_id": "granary_qin_qixi",
+        "seed_reserved_he": 1890,
+        "general_stored_he": 743,
+        "stored_he": 2633,
+        "overflow_loss_he": 28867,
+        "stored_lots": [
+          {
+            "account": "seed",
+            "lot_id": 20,
+            "quantity_he": 1890
+          },
+          {
+            "account": "general",
+            "lot_id": 21,
+            "quantity_he": 743
+          }
+        ],
+        "granary_total_before_he": 117367,
+        "granary_total_after_he": 120000,
+        "capacity_he": 120000
+      }
+    ],
+    "final_total_he": 120000,
+    "capacity_he": 120000
+  },
+  "sow_case": {
+    "run30_ok": true,
+    "millet_seed_before": 11737,
+    "sow_response": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "facts": [
+        {
+          "fact_id": 11,
+          "kind": "sow",
+          "date": {
+            "year": -770,
+            "month": 3,
+            "day": 1
+          },
+          "region_id": "qin_qixi",
+          "plot_id": "qin_qixi_p01",
+          "crop_id": "millet",
+          "requested_area_mu": 10,
+          "sown_area_mu": 10,
+          "seed_rate_he_per_mu": 6,
+          "seed_used_he": 60,
+          "seed_shortfall_mu": 0,
+          "seed_shortfall_he": 0,
+          "seed_balance_before_he": 11967,
+          "seed_balance_after_he": 11907,
+          "strict_requested": true,
+          "sown_abs_day": -277140,
+          "expected_harvest_abs_day": -276990
+        }
+      ]
+    },
+    "millet_seed_after": 11907
+  },
+  "capacity_boundary_cases": {
+    "pre_run_ok": true,
+    "probe_ok": true,
+    "free0_he": 54565,
+    "cases": [
+      {
+        "gap_target_he": 0,
+        "empty_space_before_harvest_he": 0,
+        "fill_qty_he": 54565,
+        "fill_ok": true,
+        "harvest_ok": true,
+        "output_units": 31500,
+        "seed_reserve_bp": 600,
+        "plan_he": 1890,
+        "seed_reserved_he": 0,
+        "general_stored_he": 0,
+        "stored_he": 0,
+        "overflow_loss_he": 31500,
+        "capacity_he": 120000,
+        "roundtrip_ok": true,
+        "roundtrip_equal": true,
+        "roundtrip_error": ""
+      },
+      {
+        "gap_target_he": 1,
+        "empty_space_before_harvest_he": 1,
+        "fill_qty_he": 54564,
+        "fill_ok": true,
+        "harvest_ok": true,
+        "output_units": 31500,
+        "seed_reserve_bp": 600,
+        "plan_he": 1890,
+        "seed_reserved_he": 1,
+        "general_stored_he": 0,
+        "stored_he": 1,
+        "overflow_loss_he": 31499,
+        "capacity_he": 120000,
+        "roundtrip_ok": true,
+        "roundtrip_equal": true,
+        "roundtrip_error": ""
+      },
+      {
+        "gap_target_he": 1889,
+        "empty_space_before_harvest_he": 1889,
+        "fill_qty_he": 52676,
+        "fill_ok": true,
+        "harvest_ok": true,
+        "output_units": 31500,
+        "seed_reserve_bp": 600,
+        "plan_he": 1890,
+        "seed_reserved_he": 1889,
+        "general_stored_he": 0,
+        "stored_he": 1889,
+        "overflow_loss_he": 29611,
+        "capacity_he": 120000,
+        "roundtrip_ok": true,
+        "roundtrip_equal": true,
+        "roundtrip_error": ""
+      },
+      {
+        "gap_target_he": 1890,
+        "empty_space_before_harvest_he": 1890,
+        "fill_qty_he": 52675,
+        "fill_ok": true,
+        "harvest_ok": true,
+        "output_units": 31500,
+        "seed_reserve_bp": 600,
+        "plan_he": 1890,
+        "seed_reserved_he": 1890,
+        "general_stored_he": 0,
+        "stored_he": 1890,
+        "overflow_loss_he": 29610,
+        "capacity_he": 120000,
+        "roundtrip_ok": true,
+        "roundtrip_equal": true,
+        "roundtrip_error": ""
+      },
+      {
+        "gap_target_he": 54565,
+        "empty_space_before_harvest_he": 54565,
+        "fill_qty_he": 0,
+        "fill_ok": true,
+        "harvest_ok": true,
+        "output_units": 31500,
+        "seed_reserve_bp": 600,
+        "plan_he": 1890,
+        "seed_reserved_he": 1890,
+        "general_stored_he": 29610,
+        "stored_he": 31500,
+        "overflow_loss_he": 0,
+        "capacity_he": 120000,
+        "roundtrip_ok": true,
+        "roundtrip_equal": true,
+        "roundtrip_error": ""
+      }
+    ]
+  },
+  "misc_observation": {
+    "region_id": "qin_qixi",
+    "months": 13,
+    "first_month": {
+      "fact_id": 3,
+      "kind": "spoilage_loss",
+      "date": {
+        "year": -770,
+        "month": 1,
+        "day": 30
+      },
+      "region_id": "qin_qixi",
+      "granary_id": "granary_qin_qixi",
+      "month_key": "-770-01",
+      "settled_abs_day": -277171,
+      "reason": "month_end_spoilage",
+      "misc_roll": 6713,
+      "misc_loss_event_chance_bp": 600,
+      "misc_loss_max_bp": 30,
+      "misc_loss_bp_sampled": 0,
+      "entries": [
+        {
+          "lot_id": 1,
+          "crop_id": "millet",
+          "account": "general",
+          "quantity_before_he": 6000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 12,
+          "quantity_after_he": 5988,
+          "carry_after_bp": 0
+        },
+        {
+          "lot_id": 2,
+          "crop_id": "millet",
+          "account": "relief",
+          "quantity_before_he": 600,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 1,
+          "quantity_after_he": 599,
+          "carry_after_bp": 2000
+        },
+        {
+          "lot_id": 3,
+          "crop_id": "millet",
+          "account": "military",
+          "quantity_before_he": 300,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 0,
+          "quantity_after_he": 300,
+          "carry_after_bp": 6000
+        },
+        {
+          "lot_id": 4,
+          "crop_id": "broomcorn",
+          "account": "seed",
+          "quantity_before_he": 12000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 24,
+          "quantity_after_he": 11976,
+          "carry_after_bp": 0
+        },
+        {
+          "lot_id": 5,
+          "crop_id": "hemp",
+          "account": "seed",
+          "quantity_before_he": 12000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 24,
+          "quantity_after_he": 11976,
+          "carry_after_bp": 0
+        },
+        {
+          "lot_id": 6,
+          "crop_id": "millet",
+          "account": "seed",
+          "quantity_before_he": 12000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 24,
+          "quantity_after_he": 11976,
+          "carry_after_bp": 0
+        },
+        {
+          "lot_id": 7,
+          "crop_id": "soybean",
+          "account": "seed",
+          "quantity_before_he": 12000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 24,
+          "quantity_after_he": 11976,
+          "carry_after_bp": 0
+        },
+        {
+          "lot_id": 8,
+          "crop_id": "wheat",
+          "account": "seed",
+          "quantity_before_he": 12000,
+          "natural_loss_bp": 20,
+          "misc_loss_bp_applied": 0,
+          "loss_bp": 20,
+          "loss_rate_reasons": [
+            "month_end_spoilage",
+            "season_base",
+            "rodent_season"
+          ],
+          "age_days_before": 0,
+          "age_days_after": 30,
+          "loss_he": 24,
+          "quantity_after_he": 11976,
+          "carry_after_bp": 0
+        }
+      ],
+      "total_loss_he": 133,
+      "total_after_he": 66767
+    },
+    "hits": 0,
+    "positive_entry_count": 0,
+    "authority": "全部为公开 run_days 月结真实事实；seed42 当前样本未必命中，边界/命中另由自动测试与真实空仓补证"
+  },
+  "post_repair_scope": {
+    "replay_authority": "from_snapshot_v4 重演 v4 粮仓全部动作/月结/岁末并复核 v3 派生农艺",
+    "misc": "仓型 chance/max bp 表驱动，每仓每结月消耗一次既有 misc 域，仅并入 spoilage_loss",
+    "stocktake_seed": "seed 含 hemp 全批全局 FIFO 盘亏",
+    "relief": "岁末未保护补粮：只从 general 可用余量×bp 补至 relief 目标上限，不足记 shortfall；非已保护目标，需求保护待 W3-05/06/07 接入后验证",
+    "round2": "day30 当月可尚未月结/已手工结清；账本事实必须被重演一一消费，幂等空产出与不可生成 kind 一律拒；公开 settle_month 只允许按 region_id 升序结算第一个未结区"
+  },
+  "round2_review_fixes": {
+    "day30_unsettled": {
+      "run_days": 29,
+      "run_ok": true,
+      "clock": {
+        "start_year": -770,
+        "end_year": -768,
+        "year": -770,
+        "month": 1,
+        "day": 30,
+        "days_elapsed": 29,
+        "finished": false
+      },
+      "settled_months_qixi": [],
+      "from_snapshot_ok": true,
+      "clone_ok": true,
+      "roundtrip_equal": true,
+      "error": ""
+    },
+    "reverse_order_public_call": {
+      "ok": false,
+      "code": "SETTLEMENT_ORDER_VIOLATION",
+      "message": "月结必须按 region_id 升序：qin_qixi 尚未结算 -770-01，不能先结算 qin_weibei",
+      "facts": 0,
+      "snapshot_unchanged": true
+    },
+    "day30_manual_settled_forward_order": {
+      "qixi_ok": true,
+      "qixi_repeat_already_applied": true,
+      "qixi_repeat_facts": 0,
+      "weibei_ok": true,
+      "misc_rolls": {
+        "qin_qixi": 6713,
+        "qin_weibei": 1804
+      },
+      "from_snapshot_ok": true,
+      "clone_ok": true,
+      "roundtrip_equal": true,
+      "error": ""
+    },
+    "auto_month_end": {
+      "clock_after_30_days": {
+        "start_year": -770,
+        "end_year": -768,
+        "year": -770,
+        "month": 2,
+        "day": 1,
+        "days_elapsed": 30,
+        "finished": false
+      },
+      "misc_rolls": {
+        "qin_qixi": 6713,
+        "qin_weibei": 1804
+      }
+    },
+    "duplicate_relief_refill_tail": {
+      "ok": false,
+      "error": "W3 economy v4 快照无效：GRANARY_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT：fact_id=1353 kind=relief_refill 重演未产出一条新事实（重复/幂等空转或非规范事实）"
+    },
+    "duplicate_spoilage_loss_insert": {
+      "ok": false,
+      "error": "W3 economy v4 快照无效：GRANARY_REPLAY_DUPLICATE_OR_UNEXPECTED_FACT：fact_id=4 kind=spoilage_loss 重演未产出一条新事实（重复/幂等空转或非规范事实）",
+      "first_draw": 6713,
+      "next_draw": 1804
+    }
+  },
+  "round3_review_fixes": {
+    "grain_harvest_positive": {
+      "run_ok": true,
+      "harvest_ok": true,
+      "fact_id": 1358,
+      "crop_id": "wheat",
+      "output_kind": "grain",
+      "inventory_posting_status": "POSTED_W3_04_GRANARY",
+      "stored_lots": 2,
+      "seed_reserved_he": 1890,
+      "general_stored_he": 29610,
+      "stored_he": 31500,
+      "overflow_loss_he": 0,
+      "original_from_snapshot_ok": true,
+      "original_roundtrip_equal": true
+    },
+    "grain_harvest_pending_rollback_rejected": {
+      "candidate_built": true,
+      "harvest_fact_kept_with_status": "PENDING_W3_04_NOT_POSTED",
+      "hook_fields_removed": [
+        "granary_id",
+        "seed_reserved_he",
+        "general_stored_he",
+        "stored_he",
+        "overflow_loss_he",
+        "stored_lots",
+        "granary_total_before_he",
+        "granary_total_after_he",
+        "capacity_he"
+      ],
+      "removed_facts": 0,
+      "inventory_lost_if_accepted_he": 31500,
+      "from_snapshot_ok": false,
+      "from_snapshot_error": "W3 economy v4 快照无效：ledger[1358] GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST：v4 籽粒收获必须为 POSTED_W3_04_GRANARY 且过账字段完整，拒绝 PENDING/未过账形态"
+    },
+    "posted_fields_kept_status_flipped_pending": {
+      "from_snapshot_ok": false,
+      "error": "W3 economy v4 快照无效：ledger[1358] GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST：v4 籽粒收获必须为 POSTED_W3_04_GRANARY 且过账字段完整，拒绝 PENDING/未过账形态"
+    },
+    "overflow_harvest_pending_rollback_rejected": {
+      "candidate_built": true,
+      "harvest_fact_kept_with_status": "PENDING_W3_04_NOT_POSTED",
+      "hook_fields_removed": 9,
+      "overflow_loss_facts_left": 0,
+      "stored_he_lost_if_accepted": 2633,
+      "overflow_loss_he": 28867,
+      "from_snapshot_ok": false,
+      "from_snapshot_error": "W3 economy v4 快照无效：ledger[1359] GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST：v4 籽粒收获必须为 POSTED_W3_04_GRANARY 且过账字段完整，拒绝 PENDING/未过账形态"
+    },
+    "overflow_case_positive": {
+      "from_snapshot_ok": true,
+      "original_roundtrip_equal": true,
+      "status_flipped_only_rejected": true,
+      "status_flipped_only_error": "W3 economy v4 快照无效：ledger[1359] GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST：v4 籽粒收获必须为 POSTED_W3_04_GRANARY 且过账字段完整，拒绝 PENDING/未过账形态"
+    },
+    "v4_hemp_fiber_positive": {
+      "requests_ok": true,
+      "harvest_ok": true,
+      "output_kind": "fiber",
+      "inventory_posting_status": "POSTED_W3_02_BYPRODUCTS",
+      "has_granary_id": false,
+      "from_snapshot_ok": true,
+      "roundtrip_equal": true
+    },
+    "legacy_v3_grain_pending_still_compatible": {
+      "run_ok": true,
+      "harvest_ok": true,
+      "core_schema_version": 3,
+      "inventory_posting_status": "PENDING_W3_04_NOT_POSTED",
+      "from_snapshot_ok": true,
+      "error": ""
+    },
+    "sow_narrative_boundary": {
+      "fact_id": 6,
+      "certified_fields_original": {
+        "sown_area_mu": 10,
+        "seed_rate_he_per_mu": 6,
+        "seed_used_he": 60
+      },
+      "narrative_fields_original": {
+        "strict_requested": true,
+        "requested_area_mu": 10,
+        "seed_shortfall_mu": 0,
+        "seed_shortfall_he": 0
+      },
+      "self_consistent_rewrite": {
+        "strict_requested": false,
+        "requested_area_mu": 20,
+        "seed_shortfall_mu": 10,
+        "seed_shortfall_he": 60
+      },
+      "self_consistent_rewrite_accepted": true,
+      "single_strict_flip_accepted": true,
+      "certified_seed_used_plus_one_rejected": true,
+      "certified_seed_used_plus_one_error": "W3 economy v4 快照无效：ledger[6] sow 用种不闭合",
+      "honesty_note": "sow 叙事/缺口字段(strict_requested/requested_area_mu/seed_shortfall_mu/he)仅闭合校验，不作为快照认证的历史真值；W3-04 自身认证限于 sown_area_mu×seed_rate_he_per_mu==seed_used_he、seed 余额扣减、地块/规范闭合。方案b诚实收窄，不宣称漏洞修复。"
+    },
+    "post_repair_scope": {
+      "defect_A": "schema>=4 籽粒 harvest_yield 必须 POSTED_W3_04_GRANARY 且过账字段完整；PENDING/去字段/伪作物一律 GRANARY_REPLAY_UNPOSTED_GRAIN_HARVEST；仅 hemp/fiber 与旧 schema<4 保留 legacy",
+      "defect_H": "sow 请求/缺口叙事字段不认证，仅闭合；文档与测试明示，不宣称逐条重演 sow 全部字段",
+      "observation_I": "reason=test_injection 仅测试注入口、非生产粮源；当前无运行门禁，未来接入外部输入须加 test_mode 门禁/发布剔除，不宣称安全隔离"
+    }
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "n1/w3/regions.schema.json",
+  "title": "N1 W3-01 八地区人口占位夹具",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "nations",
+    "regions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_regions"
+    },
+    "nations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "QIN",
+        "JIN",
+        "QI",
+        "CHU"
+      ],
+      "properties": {
+        "QIN": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "region_ids"
+          ],
+          "properties": {
+            "region_ids": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            }
+          }
+        },
+        "JIN": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "region_ids"
+          ],
+          "properties": {
+            "region_ids": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            }
+          }
+        },
+        "QI": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "region_ids"
+          ],
+          "properties": {
+            "region_ids": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            }
+          }
+        },
+        "CHU": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "region_ids"
+          ],
+          "properties": {
+            "region_ids": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "nation_id",
+          "plot_ids",
+          "pasture_ids",
+          "granary_ids",
+          "water_asset_ids",
+          "cohorts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "nation_id": {
+            "type": "string",
+            "enum": [
+              "QIN",
+              "JIN",
+              "QI",
+              "CHU"
+            ]
+          },
+          "plot_ids": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "pasture_ids": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "granary_ids": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "water_asset_ids": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "cohorts": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 21,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "class_id",
+                "status",
+                "households",
+                "male_age_counts",
+                "female_age_counts"
+              ],
+              "properties": {
+                "class_id": {
+                  "type": "string",
+                  "enum": [
+                    "farmers",
+                    "crafts",
+                    "shi",
+                    "merchants",
+                    "officials",
+                    "bonded",
+                    "refugees"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "regular",
+                    "hidden",
+                    "refugee"
+                  ]
+                },
+                "households": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "male_age_counts": {
+                  "type": "array",
+                  "minItems": 61,
+                  "maxItems": 61,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "female_age_counts": {
+                  "type": "array",
+                  "minItems": 61,
+                  "maxItems": 61,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

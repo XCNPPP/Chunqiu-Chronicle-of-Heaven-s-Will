@@ -1,0 +1,131 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "region_ids",
+    "animal_ids",
+    "city_caps",
+    "labor_days_per_100_head_month",
+    "meat_he_per_head_month",
+    "cattle_hide_units_per_head_month",
+    "arrow_feather_units_per_chicken_month",
+    "wool_units_per_sheep_month",
+    "manure_units_per_100_head_month",
+    "dog_governance_points_per_dog",
+    "dog_governance_cap_points",
+    "cattle_harvest_bonus_bp_per_head",
+    "cattle_harvest_bonus_cap_bp",
+    "hunt_meat_he_per_dog_max",
+    "hunt_roll_max",
+    "hunt_rng_stream",
+    "hunt_rng_salt",
+    "meat_storage_cap_he",
+    "winter_months",
+    "winter_wool_units_per_person_month",
+    "initial_wool_units_by_region"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_livestock_params"
+    },
+    "region_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "animal_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "city_caps": {
+      "type": "object"
+    },
+    "labor_days_per_100_head_month": {
+      "type": "object"
+    },
+    "meat_he_per_head_month": {
+      "type": "object"
+    },
+    "cattle_hide_units_per_head_month": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "arrow_feather_units_per_chicken_month": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wool_units_per_sheep_month": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "manure_units_per_100_head_month": {
+      "type": "object"
+    },
+    "dog_governance_points_per_dog": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dog_governance_cap_points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cattle_harvest_bonus_bp_per_head": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cattle_harvest_bonus_cap_bp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hunt_meat_he_per_dog_max": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hunt_roll_max": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "hunt_rng_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hunt_rng_salt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "meat_storage_cap_he": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "winter_months": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+      }
+    },
+    "winter_wool_units_per_person_month": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "initial_wool_units_by_region": {
+      "type": "object"
+    }
+  }
+}

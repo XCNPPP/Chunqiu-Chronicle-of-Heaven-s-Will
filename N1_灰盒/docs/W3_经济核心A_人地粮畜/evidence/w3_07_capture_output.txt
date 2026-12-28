@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS  loader v7 装载成功且三哈希确定
+  PASS  两哈希独立复算一致
+  PASS  基线受益（有渠）可用：qixi_p01 irrigation_points=18
+  PASS  无工程覆盖的非耕/无受益地块 p03 返回零受益
+  PASS  公开 waterworks_request 新建 well 成功
+  PASS  新建 well 产旧工日/工程粮配对本且预算消耗
+  PASS  同 key 同 payload 幂等回旧结果、异 payload 冲突、快照不变
+  PASS  水建后 from_snapshot_waterworks 与 clone 均成功且规范文本逐字相等
+  PASS  预算余量不足：strict=true 拒 WATERWORKS_BUILD_INSUFFICIENT 且快照不变
+  PASS  strict=false 合法 shortfall 成功、不建资产、不写旧账，预算余400
+  PASS  shortfall 同 key 同 payload 幂等回旧 shortfall、异 payload 冲突、clone 成功且逐字相等
+  PASS  公开消耗当月工日后 strict=false 水建为合法缺工 shortfall（不建资产/不写旧账）
+  PASS  公开 run_days(30) 到 -770-02-01 自动岁修两地区各1条，qixi condition_after=98/silt_bp_after=0
+  PASS  岁修后受益只读查询可用，快照可恢复
+  PASS  公开保留 demander（w3_07_waterworks/water_corvee）被拒 V7_RESERVED_DEMANDER_FORBIDDEN 且 facts 为空/快照逐字不变
+  PASS  受控决口夹具：岁修后 cond28<30 触发 breach，dyke 受益归零
+W3-07 CAPTURE result failed=0 table_hash=7134788bdb7c4c805a1b8b025c7eb7d7b7fba389580742da01cd46bb22eb0d84 waterworks_hash=9b86678c8d3e4a668de943f74a890d9fb816a5d2816ad2973e49cc0dd6c78488

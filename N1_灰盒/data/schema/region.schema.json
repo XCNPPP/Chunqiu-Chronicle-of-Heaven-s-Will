@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/region.schema.json",
+  "title": "区域静态定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "nation_id", "terrain", "arable_mu", "pasture_mu", "forest_mu", "water_access", "mineral_tags", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 32},
+    "nation_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$"},
+    "terrain": {"type": "string", "enum": ["plain", "river_valley", "hills", "marsh", "coast", "mountain"]},
+    "arable_mu": {"type": "number", "minimum": 0},
+    "pasture_mu": {"type": "number", "minimum": 0},
+    "forest_mu": {"type": "number", "minimum": 0},
+    "water_access": {"type": "integer", "minimum": 0, "maximum": 100},
+    "mineral_tags": {"type": "array", "items": {"type": "string", "enum": ["bronze", "tin", "iron", "wood", "stone", "salt", "clay", "none"]}},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "description": {"type": "string", "maxLength": 500}
+  }
+}

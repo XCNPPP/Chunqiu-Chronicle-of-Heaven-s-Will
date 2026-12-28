@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-08 可解释报表 v1 证据采集 ==
+  PASS  三版本表哈希/两哈希独立重算
+  PASS  v4 R1/R2/R3/R8 ok，R4-R7 not_applicable；R2 含 engineering 与岁末未保护补粮标签
+  PASS  v4 R3 使用旧 harvest 真实字段 output_units/seed_reserved_he/yield_breakdown
+  PASS  v6 R1-R6/R8 ok、R7 not_applicable；低分不推导死亡
+  PASS  v6 R4/R5 行均 22，R4/R5 肉池闭合，R6 期初与牛粮配对存在
+  PASS  v7 合法快照被接受：旧域 R1-R6/R8 ok，R7=not_available 冻结原因，无假 0/假 rows
+  PASS  篡改负例：v7 v6 子集 hash 精确 field_path；v6 diet 字段重算不闭合报 RECONCILE
+  PASS  第二轮负例：opening 缺锚点 SNAPSHOT_MALFORMED、旧 initial store 拒 UNSUPPORTED_FACT_KIND、羊毛需求篡改拒 RECONCILE、Runner 净零往返拒 NO_EFFECT
+  PASS  Runner B set_fallow 成功，原快照规范文本不变，控制≠实验
+  PASS  Runner C set_livestock 成功，原快照规范文本不变，控制≠实验
+  PASS  Runner D sow 成功，原快照规范文本不变，控制≠实验
+== W3-08 CAPTURE failed=0 ==
+WARNING: 26 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 9 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

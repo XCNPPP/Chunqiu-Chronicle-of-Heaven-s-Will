@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "region_ids", "rain_levels", "season_by_month", "rain_base_points_by_region", "rain_probabilities_bp_by_region_season", "evapotranspiration_points_by_region", "irrigation_points_by_region", "reserved_drainage_points_by_region", "initial_moisture_points_by_kind", "stage_crop_need_points", "optimal_moisture_points", "stage_sensitivity_bp_per_point", "min_water_bp"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "table_id": {"type": "string", "const": "w3_weather_params"},
+    "region_ids": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "string"}},
+    "rain_levels": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object", "additionalProperties": false, "required": ["id", "rank", "rain_bp"], "properties": {"id": {"type": "string"}, "rank": {"type": "integer"}, "rain_bp": {"type": "integer", "minimum": 0, "maximum": 100000}}}},
+    "season_by_month": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"type": "integer"}},
+    "rain_base_points_by_region": {"type": "object"},
+    "rain_probabilities_bp_by_region_season": {"type": "object"},
+    "evapotranspiration_points_by_region": {"type": "object"},
+    "irrigation_points_by_region": {"type": "object"},
+    "reserved_drainage_points_by_region": {"type": "object"},
+    "initial_moisture_points_by_kind": {"type": "object"},
+    "stage_crop_need_points": {"type": "object"},
+    "optimal_moisture_points": {"type": "object"},
+    "stage_sensitivity_bp_per_point": {"type": "object"},
+    "min_water_bp": {"type": "integer", "minimum": 0, "maximum": 10000}
+  }
+}

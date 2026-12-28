@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_livestock_params",
+  "region_ids": [
+    "qin_qixi",
+    "qin_weibei",
+    "jin_fenghui",
+    "jin_jinbeiyuan",
+    "qi_linzi",
+    "qi_haibin",
+    "chu_jianghan",
+    "chu_yunmeng"
+  ],
+  "animal_ids": [
+    "pig",
+    "cattle",
+    "chicken",
+    "horse",
+    "dog",
+    "sheep"
+  ],
+  "city_caps": {
+    "pig": 60,
+    "cattle": 20,
+    "chicken": 200,
+    "dog": 40,
+    "sheep": 160
+  },
+  "labor_days_per_100_head_month": {
+    "pig": 300,
+    "cattle": 900,
+    "chicken": 40,
+    "horse": 1200,
+    "dog": 60,
+    "sheep": 200
+  },
+  "meat_he_per_head_month": {
+    "pig": 18,
+    "chicken": 1,
+    "sheep": 1
+  },
+  "cattle_hide_units_per_head_month": 1,
+  "arrow_feather_units_per_chicken_month": 1,
+  "wool_units_per_sheep_month": 30,
+  "manure_units_per_100_head_month": {
+    "pig": 5,
+    "cattle": 50,
+    "chicken": 2,
+    "horse": 35,
+    "dog": 2,
+    "sheep": 6
+  },
+  "dog_governance_points_per_dog": 1,
+  "dog_governance_cap_points": 20,
+  "cattle_harvest_bonus_bp_per_head": 25,
+  "cattle_harvest_bonus_cap_bp": 300,
+  "hunt_meat_he_per_dog_max": 5,
+  "hunt_roll_max": 9999,
+  "hunt_rng_stream": "w3_extra/v6.rng",
+  "hunt_rng_salt": "W3_06_HUNT",
+  "meat_storage_cap_he": 2400,
+  "winter_months": [
+    11,
+    12,
+    1
+  ],
+  "winter_wool_units_per_person_month": 1,
+  "initial_wool_units_by_region": {
+    "qin_qixi": 5403,
+    "qin_weibei": 4245,
+    "jin_fenghui": 5775,
+    "jin_jinbeiyuan": 4556,
+    "qi_linzi": 5338,
+    "qi_haibin": 4093,
+    "chu_jianghan": 5310,
+    "chu_yunmeng": 3766
+  }
+}

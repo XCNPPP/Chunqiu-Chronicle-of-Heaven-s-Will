@@ -1,0 +1,435 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "maintenance_window_month",
+    "engineering_budget_he_by_region",
+    "max_assets_per_region",
+    "initial_new_condition",
+    "dyke_breach_condition_points",
+    "breach_repair_condition_floor",
+    "effective_caps",
+    "kind_templates"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w3_waterworks_params"
+    },
+    "maintenance_window_month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "engineering_budget_he_by_region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qin_weibei",
+        "qin_qixi",
+        "jin_jinbeiyuan",
+        "jin_fenghui",
+        "qi_linzi",
+        "qi_haibin",
+        "chu_jianghan",
+        "chu_yunmeng"
+      ],
+      "properties": {
+        "qin_weibei": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qin_qixi": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jin_jinbeiyuan": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jin_fenghui": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qi_linzi": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qi_haibin": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chu_jianghan": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chu_yunmeng": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "max_assets_per_region": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "initial_new_condition": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "dyke_breach_condition_points": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "breach_repair_condition_floor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "effective_caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "irrigation_points",
+        "drainage_points",
+        "drought_buffer_bp",
+        "waterlog_drain_bp",
+        "dyke_protection_bp"
+      ],
+      "properties": {
+        "irrigation_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drainage_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drought_buffer_bp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waterlog_drain_bp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dyke_protection_bp": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "kind_templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canal",
+        "pond",
+        "dyke",
+        "well"
+      ],
+      "properties": {
+        "canal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design_irrigation_points",
+            "design_drainage_points",
+            "design_drought_buffer_bp",
+            "design_waterlog_drain_bp",
+            "design_dyke_protection_bp",
+            "service_labor_days",
+            "service_grain_he",
+            "service_recovery_points",
+            "service_desilt_bp",
+            "neglect_decay_points",
+            "neglect_silt_add_bp",
+            "build_labor_days",
+            "build_grain_he"
+          ],
+          "properties": {
+            "design_irrigation_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drainage_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drought_buffer_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_waterlog_drain_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_dyke_protection_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_recovery_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_desilt_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_decay_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_silt_add_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "pond": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design_irrigation_points",
+            "design_drainage_points",
+            "design_drought_buffer_bp",
+            "design_waterlog_drain_bp",
+            "design_dyke_protection_bp",
+            "service_labor_days",
+            "service_grain_he",
+            "service_recovery_points",
+            "service_desilt_bp",
+            "neglect_decay_points",
+            "neglect_silt_add_bp",
+            "build_labor_days",
+            "build_grain_he"
+          ],
+          "properties": {
+            "design_irrigation_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drainage_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drought_buffer_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_waterlog_drain_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_dyke_protection_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_recovery_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_desilt_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_decay_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_silt_add_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "dyke": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design_irrigation_points",
+            "design_drainage_points",
+            "design_drought_buffer_bp",
+            "design_waterlog_drain_bp",
+            "design_dyke_protection_bp",
+            "service_labor_days",
+            "service_grain_he",
+            "service_recovery_points",
+            "service_desilt_bp",
+            "neglect_decay_points",
+            "neglect_silt_add_bp",
+            "build_labor_days",
+            "build_grain_he"
+          ],
+          "properties": {
+            "design_irrigation_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drainage_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drought_buffer_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_waterlog_drain_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_dyke_protection_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_recovery_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_desilt_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_decay_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_silt_add_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "well": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design_irrigation_points",
+            "design_drainage_points",
+            "design_drought_buffer_bp",
+            "design_waterlog_drain_bp",
+            "design_dyke_protection_bp",
+            "service_labor_days",
+            "service_grain_he",
+            "service_recovery_points",
+            "service_desilt_bp",
+            "neglect_decay_points",
+            "neglect_silt_add_bp",
+            "build_labor_days",
+            "build_grain_he"
+          ],
+          "properties": {
+            "design_irrigation_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drainage_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_drought_buffer_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_waterlog_drain_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design_dyke_protection_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_recovery_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "service_desilt_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_decay_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neglect_silt_add_bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_labor_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "build_grain_he": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

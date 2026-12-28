@@ -1,0 +1,4121 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "read_only": true,
+  "generated_note": "W2-02 确定性占位夹具：由 tests/tools/generate_w2_fixtures.py 生成；非正式数据、非规则来源，仅用于只读图层与界面验证。",
+  "label": "W2 占位数据（normal）· 非正式规则/地图/数字",
+  "notice": "手写界面占位夹具，不是正式规则、存档或历史地理；所有数值、名称与进度仅供 W2 只读界面开发与验收。",
+  "map": {
+    "id": "qin_valley_placeholder",
+    "title": "秦地河谷 · 占位沙盘（normal）",
+    "cols": 56,
+    "rows": 32,
+    "tile_px": 32,
+    "season": "spring",
+    "default_view": {
+      "center_x": 896,
+      "center_y": 512,
+      "zoom_level": 1
+    },
+    "terrain_palette": {
+      "m": {
+        "id": "mountain",
+        "name": "山地",
+        "color": "#5d5951"
+      },
+      "h": {
+        "id": "hills",
+        "name": "丘陵",
+        "color": "#6a634f"
+      },
+      "p": {
+        "id": "plain",
+        "name": "原野",
+        "color": "#4b634b"
+      },
+      "f": {
+        "id": "forest",
+        "name": "林地",
+        "color": "#2f4d3c"
+      },
+      "g": {
+        "id": "grass",
+        "name": "草泽",
+        "color": "#456148"
+      }
+    },
+    "water_palette": {
+      "r": {
+        "id": "river",
+        "name": "河流",
+        "color": "#2f637e",
+        "bank_color": "#9db6b3"
+      },
+      "l": {
+        "id": "lake",
+        "name": "湖沼",
+        "color": "#2b5871",
+        "bank_color": "#8daaa9"
+      }
+    },
+    "road_palette": {
+      "d": {
+        "id": "road",
+        "name": "道路",
+        "color": "#a38a5f",
+        "width_px": 3.2
+      },
+      "b": {
+        "id": "bridge",
+        "name": "桥梁",
+        "color": "#cfb07a",
+        "width_px": 4.5
+      }
+    },
+    "factions": [
+      {
+        "id": "Q",
+        "name": "秦（占位）",
+        "color": "#c25a4a"
+      },
+      {
+        "id": "J",
+        "name": "晋（占位）",
+        "color": "#d2a35b"
+      },
+      {
+        "id": "G",
+        "name": "齐（占位）",
+        "color": "#4f9a95"
+      },
+      {
+        "id": "C",
+        "name": "楚（占位）",
+        "color": "#8c78c4"
+      }
+    ],
+    "seasons": {
+      "spring": {
+        "label": "春",
+        "name": "春耕",
+        "weather": "微雨",
+        "weather_symbol": "雨",
+        "overlay_color": "#7fc8a9",
+        "overlay_alpha": 0.07
+      },
+      "summer": {
+        "label": "夏",
+        "name": "盛夏",
+        "weather": "燥热",
+        "weather_symbol": "暑",
+        "overlay_color": "#4fa36b",
+        "overlay_alpha": 0.08
+      },
+      "autumn": {
+        "label": "秋",
+        "name": "秋收",
+        "weather": "清霜",
+        "weather_symbol": "霜",
+        "overlay_color": "#d9a25b",
+        "overlay_alpha": 0.09
+      },
+      "winter": {
+        "label": "冬",
+        "name": "冬藏",
+        "weather": "细雪",
+        "weather_symbol": "雪",
+        "overlay_color": "#b9d4e6",
+        "overlay_alpha": 0.13
+      }
+    },
+    "ferries": [
+      {
+        "id": "ferry_west",
+        "name": "西渡（占位）",
+        "grid_x": 28,
+        "grid_y": 10
+      },
+      {
+        "id": "ferry_mid",
+        "name": "中渡（占位）",
+        "grid_x": 33,
+        "grid_y": 18
+      },
+      {
+        "id": "ferry_south",
+        "name": "南渡（占位）",
+        "grid_x": 32,
+        "grid_y": 26
+      }
+    ],
+    "terrain_rows": [
+      "hpghpphpphpphpphgphppppgpgppppppgppppppgpffpfffpffppffpf",
+      "pphgphpphpphgphpphpgppppppgpgppppppgppppfpffppffpfffpffp",
+      "phpphhhhmmmhhhhghpphppgppppppgpgppppppgpffpfffpffppffpff",
+      "hphhmmmmmmmmmmmhhphpphpppgppppppgpgppppppffppffpfffpffpg",
+      "phmmmmmmmmmmmmmmmhpphgppppppgppppppgpgppfpfffpffppffpfff",
+      "hhmmmmmmmmmmmmmmmhhhpphpgppppppgppppppgpffppffpfffpffpgf",
+      "hmmmmmmmmmmmmmmmmmhpghpppppgppppppgppppppfffpffppffpfffp",
+      "hhmmmmmmmmmmmmmmmhhphgpgppppppgppppppgppfppffpfffpffpgff",
+      "phmmmmmmmmmmmmmmmhphpphpgpgppppppgppppppfffpffpgffpfffpf",
+      "hphhmmmmmmmmmmmhhphpghpppppgpgppppppgpppppffpfffpffpgffp",
+      "gphphhhhmmmhhhhpghpphppgppppppgpgppppppgffpffpgffpfffgff",
+      "phpghpphpphpghpphpphppppppgppppppgpgpppppffpfffpffppffpf",
+      "hpphpphpphpphgphpphpppgppppppgppppppgpgpfpffpgffpfffgffp",
+      "ppgpphpphgphpphpgpgppppppgppppppgppppppgpgppppppgppppppg",
+      "pppppgppppppgppppppgpgppppppgfpppfpgfpppppgpgppppppgpppp",
+      "pgppppppgppppppgppppppgpgppppfpgfpppppgfpppppgpgppppppgp",
+      "ppgpgppppppgppppppgppppppgpgfpppppgfppfppgppppppgpgppppp",
+      "pppppgpgppppppgppppppgppppppgpgfppfppgfpppppgppppppgpgpp",
+      "pgppppppgpgppppppgppppppgpppppfgpgfppfppgppppppgppppppgp",
+      "ppppgppppppgpgppppppgppppppgppfppfgpgppppppgppppppgppppp",
+      "gppppppgppppppgpgppppppgpppppfgpppppfgpfppppppgppppppgpp",
+      "pppgppppppgppppfpgpgppppppgppppppgppppppgpgppppppgpppppp",
+      "ppppppgppfpppgpppfppgpgppppppgppppppgppppppgpgppppppgppp",
+      "gpgpppppfgpfppppgppppppgpgppppppgppppppgppppppgpgppppppg",
+      "pppgpgppppfpgfpppppgppppppgpgppppppgppppppgppppppgpgpppp",
+      "ppppppgpgpppfppfppppppgppppppgpgppppppgppppppgppppppgpgp",
+      "ppgppppppgpgppfppfgppppppgppppppgpgppppppgppppppgppppppg",
+      "pppppgppfpppgpgpfppppgppppppgppppppgpgppppppgppppppgpppp",
+      "pgppppppgpfppppgpgppppppgppppppgppppppgpgppppppgppppppgp",
+      "ppppgppppppgppppppgpgppppppgppppppgppppppgpgppppppgppppp",
+      "gppppppgppppppgppppppgpgppppppgppppppgppppppgpgppppppgpp",
+      "pgpgppppppgppppppgppppppgpgppppppgppppppgppppppgpgpppppp"
+    ],
+    "water_rows": [
+      "............................rrr.........................",
+      ".............................rrr........................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "..............................rrr...........lllll.......",
+      ".............................rrr..........lllllllll.....",
+      ".............................rrr.........lllllllllll....",
+      "............................rrr..........lllllllllll....",
+      "...........................rrr...........lllllllllll....",
+      "...........................rrr............lllllllll.....",
+      "...........................rrr..............lllll.......",
+      "............................rrr.........................",
+      "............................rrr.........................",
+      ".............................rrrr.......................",
+      "..............................rrrr......................",
+      "...............................rrrr.....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrrr....................",
+      "................................rrr.....................",
+      "...............................rrr......................",
+      "...............................rrr......................",
+      "..............................rrr.......................",
+      "..............................rrr.......................",
+      "...............................rrr......................",
+      "................................rrr.....................",
+      ".................................rrr....................",
+      "..................................rrr...................",
+      "...................................rrr..................",
+      ".....................................rrr................"
+    ],
+    "road_rows": [
+      "........................................................",
+      "........................................................",
+      ".....................d..................................",
+      ".....................d..................................",
+      "....................dd..................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "...................dd...................................",
+      "...................d....................................",
+      "...................d....................................",
+      "..................dd....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      ".................dd.....................................",
+      ".............ddddddddddd..............ddddddddddd.......",
+      "..........dddd...d.....ddd.........bddd.........dddd....",
+      "...dddddddd......dd......dddddddbbbb...............dd...",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................d.....................................",
+      "..................dd....................................",
+      "...................d....................................",
+      "...................d....................................",
+      "...................dd...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................d...................................",
+      "....................dd..................................",
+      ".....................d..................................",
+      "........................................................"
+    ],
+    "territory_rows": [
+      "QQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQJJJJJJJJJJJJJJJJJJJJJJJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCJJJJJJJJJJJJJJJJCCCCCJJJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCJJJJJJJJJJJJCCCCCCCCCJGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCJJJJJJJJJCCCCCCCCCCCCJGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCJJJJJCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG",
+      "QQQQQQQQQQQQQQQQQCCCCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGG"
+    ]
+  },
+  "status_strip": {
+    "nation": "秦（占位）",
+    "year_label": "公元前 770 年 · 春（占位）",
+    "season_label": "春 · 微雨（占位）",
+    "summary": "占位读数：仓廪、口户、田亩、工坊均未接入真实规则；仅演示只读状态带。",
+    "metrics": [
+      {
+        "label": "仓廪",
+        "value": "46",
+        "unit": "石（占位）",
+        "trend": "持平"
+      },
+      {
+        "label": "田亩",
+        "value": "72",
+        "unit": "块（占位）",
+        "trend": "上升"
+      },
+      {
+        "label": "工坊",
+        "value": "5",
+        "unit": "处（占位）",
+        "trend": "持平"
+      },
+      {
+        "label": "戍卒",
+        "value": "2",
+        "unit": "支（占位）",
+        "trend": "下降"
+      }
+    ]
+  },
+  "pages": {
+    "default": "overview",
+    "items": [
+      {
+        "id": "overview",
+        "title": "国势总览",
+        "status": "W2 占位",
+        "summary": "占位总览：跨页读数与正式骨架留 W2-04；本页不自称真实规则。"
+      },
+      {
+        "id": "map",
+        "title": "地图",
+        "status": "W2 占位",
+        "summary": "占位地图：W2-02 的图层与图例；真实数据适配尚未接入。"
+      },
+      {
+        "id": "granary",
+        "title": "粮仓 / 田亩",
+        "status": "W2 占位",
+        "summary": "占位页：粮仓/田亩数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "finance",
+        "title": "财政",
+        "status": "W2 占位",
+        "summary": "占位页：财政数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "officials",
+        "title": "官员",
+        "status": "W2 占位",
+        "summary": "占位页：官员数据未接入，不展示真实数值。"
+      },
+      {
+        "id": "council",
+        "title": "国策与议政",
+        "status": "W2 占位",
+        "summary": "占位页：国策与议政纪要未接入，不展示真实数值。"
+      },
+      {
+        "id": "history",
+        "title": "国史 / 秘录",
+        "status": "W2 占位",
+        "summary": "占位页：国史/秘录未接入，不展示真实内容。"
+      },
+      {
+        "id": "settings",
+        "title": "设置",
+        "status": "W2 占位",
+        "summary": "占位设置入口：模型/API Key 等配置不在 W2-02 范围。"
+      }
+    ]
+  },
+  "legend": {
+    "title": "图例与图层（占位）",
+    "note": "标记用形状 + 颜色双编码；图层开关只改本地显示。底图/标记均非正式数据。",
+    "layers": [
+      {
+        "id": "terrain",
+        "label": "地形"
+      },
+      {
+        "id": "water",
+        "label": "水系"
+      },
+      {
+        "id": "roads",
+        "label": "道路"
+      },
+      {
+        "id": "factions",
+        "label": "势力"
+      },
+      {
+        "id": "economy",
+        "label": "经济"
+      },
+      {
+        "id": "settlements",
+        "label": "聚落"
+      },
+      {
+        "id": "projects",
+        "label": "工程"
+      },
+      {
+        "id": "flows",
+        "label": "流动"
+      },
+      {
+        "id": "military",
+        "label": "军务"
+      },
+      {
+        "id": "season",
+        "label": "季候"
+      },
+      {
+        "id": "labels",
+        "label": "标注"
+      }
+    ],
+    "kinds": [
+      {
+        "kind": "region",
+        "label": "疆域",
+        "symbol": "域",
+        "color": "#d8b36a"
+      },
+      {
+        "kind": "town",
+        "label": "城邑",
+        "symbol": "邑",
+        "color": "#e9c37a"
+      },
+      {
+        "kind": "village",
+        "label": "聚落",
+        "symbol": "村",
+        "color": "#d7d2c2"
+      },
+      {
+        "kind": "field",
+        "label": "田地",
+        "symbol": "田",
+        "color": "#c9c45e"
+      },
+      {
+        "kind": "project",
+        "label": "工程",
+        "symbol": "工",
+        "color": "#f0944f"
+      },
+      {
+        "kind": "mine",
+        "label": "矿点",
+        "symbol": "矿",
+        "color": "#aebcc8"
+      },
+      {
+        "kind": "workshop",
+        "label": "作坊",
+        "symbol": "坊",
+        "color": "#db917c"
+      },
+      {
+        "kind": "pasture",
+        "label": "牧苑",
+        "symbol": "牧",
+        "color": "#8bc17a"
+      },
+      {
+        "kind": "convoy",
+        "label": "粮车",
+        "symbol": "粮",
+        "color": "#e8d18a"
+      },
+      {
+        "kind": "caravan",
+        "label": "商旅",
+        "symbol": "商",
+        "color": "#72b7b3"
+      },
+      {
+        "kind": "army",
+        "label": "军务",
+        "symbol": "军",
+        "color": "#e06a5a"
+      },
+      {
+        "kind": "official",
+        "label": "官吏",
+        "symbol": "吏",
+        "color": "#9eb9d8"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "region_jin",
+      "kind": "region",
+      "layer": "factions",
+      "name": "晋北原（占位）",
+      "grid_x": 24,
+      "grid_y": 5,
+      "detail": {
+        "title": "晋北原（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北原（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "晋·北原",
+      "owner_id": "J"
+    },
+    {
+      "id": "region_qin",
+      "kind": "region",
+      "layer": "factions",
+      "name": "秦西隅（占位）",
+      "grid_x": 9,
+      "grid_y": 16,
+      "detail": {
+        "title": "秦西隅（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西隅（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "秦·西隅",
+      "owner_id": "Q"
+    },
+    {
+      "id": "region_qi",
+      "kind": "region",
+      "layer": "factions",
+      "name": "齐海岱（占位）",
+      "grid_x": 49,
+      "grid_y": 17,
+      "detail": {
+        "title": "齐海岱（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：齐海岱（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "齐·海岱",
+      "owner_id": "G"
+    },
+    {
+      "id": "region_chu",
+      "kind": "region",
+      "layer": "factions",
+      "name": "楚南泽（占位）",
+      "grid_x": 32,
+      "grid_y": 28,
+      "detail": {
+        "title": "楚南泽（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "辖区",
+            "value": "—",
+            "unit": "邑（占位）"
+          },
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南泽（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "楚·南泽",
+      "owner_id": "C"
+    },
+    {
+      "id": "town_jin",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "绛邑（占位）",
+      "grid_x": 30,
+      "grid_y": 10,
+      "detail": {
+        "title": "绛邑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：绛邑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "绛邑",
+      "owner_id": "J",
+      "anchor_id": "region_jin"
+    },
+    {
+      "id": "town_qi",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "临淄（占位）",
+      "grid_x": 46,
+      "grid_y": 12,
+      "detail": {
+        "title": "临淄（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：临淄（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "临淄",
+      "owner_id": "G",
+      "anchor_id": "region_qi"
+    },
+    {
+      "id": "town_qin",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "雍邑（占位）",
+      "grid_x": 13,
+      "grid_y": 14,
+      "detail": {
+        "title": "雍邑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：雍邑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "雍邑",
+      "owner_id": "Q",
+      "anchor_id": "region_qin"
+    },
+    {
+      "id": "town_chu",
+      "kind": "town",
+      "layer": "settlements",
+      "name": "郢都（占位）",
+      "grid_x": 34,
+      "grid_y": 23,
+      "detail": {
+        "title": "郢都（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户口",
+            "value": "—",
+            "unit": "口（占位）"
+          },
+          {
+            "label": "仓廪",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "民情",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：郢都（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "郢都",
+      "owner_id": "C",
+      "anchor_id": "region_chu"
+    },
+    {
+      "id": "village_qi_e",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "东盐里（占位）",
+      "grid_x": 49,
+      "grid_y": 5,
+      "detail": {
+        "title": "东盐里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：东盐里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "village_jin_e",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "岭下里（占位）",
+      "grid_x": 35,
+      "grid_y": 8,
+      "detail": {
+        "title": "岭下里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：岭下里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "village_jin_s",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "原上里（占位）",
+      "grid_x": 23,
+      "grid_y": 9,
+      "detail": {
+        "title": "原上里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：原上里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "village_qi_w",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "海曲里（占位）",
+      "grid_x": 42,
+      "grid_y": 16,
+      "detail": {
+        "title": "海曲里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：海曲里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "village_chu_n",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "泽畔里（占位）",
+      "grid_x": 24,
+      "grid_y": 21,
+      "detail": {
+        "title": "泽畔里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：泽畔里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "village_chu_e",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "郢东里（占位）",
+      "grid_x": 38,
+      "grid_y": 21,
+      "detail": {
+        "title": "郢东里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：郢东里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "village_qin_w",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "西畴里（占位）",
+      "grid_x": 8,
+      "grid_y": 22,
+      "detail": {
+        "title": "西畴里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：西畴里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "village_qin_c",
+      "kind": "village",
+      "layer": "settlements",
+      "name": "渭上里（占位）",
+      "grid_x": 15,
+      "grid_y": 22,
+      "detail": {
+        "title": "渭上里（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "户数",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "劳力",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：渭上里（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_jin_01",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 01（占位）",
+      "grid_x": 26,
+      "grid_y": 3,
+      "detail": {
+        "title": "晋北畴田 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_02",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 02（占位）",
+      "grid_x": 29,
+      "grid_y": 3,
+      "detail": {
+        "title": "晋北畴田 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_03",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 03（占位）",
+      "grid_x": 25,
+      "grid_y": 4,
+      "detail": {
+        "title": "晋北畴田 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_04",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 04（占位）",
+      "grid_x": 22,
+      "grid_y": 5,
+      "detail": {
+        "title": "晋北畴田 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_05",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 05（占位）",
+      "grid_x": 28,
+      "grid_y": 5,
+      "detail": {
+        "title": "晋北畴田 05（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 05（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_06",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 06（占位）",
+      "grid_x": 35,
+      "grid_y": 5,
+      "detail": {
+        "title": "晋北畴田 06（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 06（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_07",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 07（占位）",
+      "grid_x": 21,
+      "grid_y": 6,
+      "detail": {
+        "title": "晋北畴田 07（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 07（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_08",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 08（占位）",
+      "grid_x": 24,
+      "grid_y": 7,
+      "detail": {
+        "title": "晋北畴田 08（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 08（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_09",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 09（占位）",
+      "grid_x": 32,
+      "grid_y": 7,
+      "detail": {
+        "title": "晋北畴田 09（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 09（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_10",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 10（占位）",
+      "grid_x": 22,
+      "grid_y": 8,
+      "detail": {
+        "title": "晋北畴田 10（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 10（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_11",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 11（占位）",
+      "grid_x": 27,
+      "grid_y": 8,
+      "detail": {
+        "title": "晋北畴田 11（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 11（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_12",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 12（占位）",
+      "grid_x": 21,
+      "grid_y": 9,
+      "detail": {
+        "title": "晋北畴田 12（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 12（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_13",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 13（占位）",
+      "grid_x": 30,
+      "grid_y": 9,
+      "detail": {
+        "title": "晋北畴田 13（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 13（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_14",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 14（占位）",
+      "grid_x": 33,
+      "grid_y": 9,
+      "detail": {
+        "title": "晋北畴田 14（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 14（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_15",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 15（占位）",
+      "grid_x": 34,
+      "grid_y": 9,
+      "detail": {
+        "title": "晋北畴田 15（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 15（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_16",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 16（占位）",
+      "grid_x": 21,
+      "grid_y": 10,
+      "detail": {
+        "title": "晋北畴田 16（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 16（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_17",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 17（占位）",
+      "grid_x": 32,
+      "grid_y": 10,
+      "detail": {
+        "title": "晋北畴田 17（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 17（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_jin_18",
+      "kind": "field",
+      "layer": "economy",
+      "name": "晋北畴田 18（占位）",
+      "grid_x": 33,
+      "grid_y": 10,
+      "detail": {
+        "title": "晋北畴田 18（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：晋北畴田 18（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "field_qi_01",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 01（占位）",
+      "grid_x": 42,
+      "grid_y": 15,
+      "detail": {
+        "title": "齐东畴田 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_02",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 02（占位）",
+      "grid_x": 50,
+      "grid_y": 16,
+      "detail": {
+        "title": "齐东畴田 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_03",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 03（占位）",
+      "grid_x": 52,
+      "grid_y": 16,
+      "detail": {
+        "title": "齐东畴田 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_04",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 04（占位）",
+      "grid_x": 42,
+      "grid_y": 17,
+      "detail": {
+        "title": "齐东畴田 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_05",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 05（占位）",
+      "grid_x": 52,
+      "grid_y": 17,
+      "detail": {
+        "title": "齐东畴田 05（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 05（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_06",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 06（占位）",
+      "grid_x": 43,
+      "grid_y": 18,
+      "detail": {
+        "title": "齐东畴田 06（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 06（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_01",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 01（占位）",
+      "grid_x": 4,
+      "grid_y": 19,
+      "detail": {
+        "title": "秦西畴田 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qi_07",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 07（占位）",
+      "grid_x": 42,
+      "grid_y": 19,
+      "detail": {
+        "title": "齐东畴田 07（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 07（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_08",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 08（占位）",
+      "grid_x": 50,
+      "grid_y": 19,
+      "detail": {
+        "title": "齐东畴田 08（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 08（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_02",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 02（占位）",
+      "grid_x": 15,
+      "grid_y": 20,
+      "detail": {
+        "title": "秦西畴田 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qi_09",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 09（占位）",
+      "grid_x": 42,
+      "grid_y": 20,
+      "detail": {
+        "title": "齐东畴田 09（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 09（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_10",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 10（占位）",
+      "grid_x": 45,
+      "grid_y": 20,
+      "detail": {
+        "title": "齐东畴田 10（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 10（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_11",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 11（占位）",
+      "grid_x": 50,
+      "grid_y": 20,
+      "detail": {
+        "title": "齐东畴田 11（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 11（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_03",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 03（占位）",
+      "grid_x": 7,
+      "grid_y": 21,
+      "detail": {
+        "title": "秦西畴田 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_04",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 04（占位）",
+      "grid_x": 11,
+      "grid_y": 21,
+      "detail": {
+        "title": "秦西畴田 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_05",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 05（占位）",
+      "grid_x": 13,
+      "grid_y": 21,
+      "detail": {
+        "title": "秦西畴田 05（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 05（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_06",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 06（占位）",
+      "grid_x": 16,
+      "grid_y": 21,
+      "detail": {
+        "title": "秦西畴田 06（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 06（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qi_12",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 12（占位）",
+      "grid_x": 44,
+      "grid_y": 21,
+      "detail": {
+        "title": "齐东畴田 12（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 12（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_13",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 13（占位）",
+      "grid_x": 49,
+      "grid_y": 21,
+      "detail": {
+        "title": "齐东畴田 13（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 13（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_07",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 07（占位）",
+      "grid_x": 11,
+      "grid_y": 22,
+      "detail": {
+        "title": "秦西畴田 07（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 07（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_08",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 08（占位）",
+      "grid_x": 16,
+      "grid_y": 22,
+      "detail": {
+        "title": "秦西畴田 08（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 08（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_09",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 09（占位）",
+      "grid_x": 17,
+      "grid_y": 22,
+      "detail": {
+        "title": "秦西畴田 09（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 09（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_01",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 01（占位）",
+      "grid_x": 24,
+      "grid_y": 22,
+      "detail": {
+        "title": "楚南畴田 01（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 01（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_02",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 02（占位）",
+      "grid_x": 28,
+      "grid_y": 22,
+      "detail": {
+        "title": "楚南畴田 02（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 02（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_qi_14",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 14（占位）",
+      "grid_x": 52,
+      "grid_y": 22,
+      "detail": {
+        "title": "齐东畴田 14（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 14（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_10",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 10（占位）",
+      "grid_x": 4,
+      "grid_y": 23,
+      "detail": {
+        "title": "秦西畴田 10（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 10（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_11",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 11（占位）",
+      "grid_x": 16,
+      "grid_y": 23,
+      "detail": {
+        "title": "秦西畴田 11（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 11（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_03",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 03（占位）",
+      "grid_x": 25,
+      "grid_y": 23,
+      "detail": {
+        "title": "楚南畴田 03（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 03（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_04",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 04（占位）",
+      "grid_x": 26,
+      "grid_y": 23,
+      "detail": {
+        "title": "楚南畴田 04（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 04（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_05",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 05（占位）",
+      "grid_x": 30,
+      "grid_y": 23,
+      "detail": {
+        "title": "楚南畴田 05（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 05（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_qi_15",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 15（占位）",
+      "grid_x": 43,
+      "grid_y": 23,
+      "detail": {
+        "title": "齐东畴田 15（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 15（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_16",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 16（占位）",
+      "grid_x": 47,
+      "grid_y": 23,
+      "detail": {
+        "title": "齐东畴田 16（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 16（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qi_17",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 17（占位）",
+      "grid_x": 52,
+      "grid_y": 23,
+      "detail": {
+        "title": "齐东畴田 17（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 17（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_12",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 12（占位）",
+      "grid_x": 5,
+      "grid_y": 24,
+      "detail": {
+        "title": "秦西畴田 12（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 12（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_13",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 13（占位）",
+      "grid_x": 8,
+      "grid_y": 24,
+      "detail": {
+        "title": "秦西畴田 13（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 13（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_06",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 06（占位）",
+      "grid_x": 25,
+      "grid_y": 24,
+      "detail": {
+        "title": "楚南畴田 06（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 06（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_07",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 07（占位）",
+      "grid_x": 26,
+      "grid_y": 24,
+      "detail": {
+        "title": "楚南畴田 07（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 07（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_08",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 08（占位）",
+      "grid_x": 28,
+      "grid_y": 24,
+      "detail": {
+        "title": "楚南畴田 08（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 08（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_09",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 09（占位）",
+      "grid_x": 34,
+      "grid_y": 24,
+      "detail": {
+        "title": "楚南畴田 09（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 09（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_qi_18",
+      "kind": "field",
+      "layer": "economy",
+      "name": "齐东畴田 18（占位）",
+      "grid_x": 47,
+      "grid_y": 24,
+      "detail": {
+        "title": "齐东畴田 18（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：齐东畴田 18（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "field_qin_14",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 14（占位）",
+      "grid_x": 5,
+      "grid_y": 25,
+      "detail": {
+        "title": "秦西畴田 14（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 14（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_10",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 10（占位）",
+      "grid_x": 23,
+      "grid_y": 25,
+      "detail": {
+        "title": "楚南畴田 10（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 10（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_11",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 11（占位）",
+      "grid_x": 29,
+      "grid_y": 25,
+      "detail": {
+        "title": "楚南畴田 11（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 11（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_12",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 12（占位）",
+      "grid_x": 33,
+      "grid_y": 25,
+      "detail": {
+        "title": "楚南畴田 12（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 12（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_qin_15",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 15（占位）",
+      "grid_x": 12,
+      "grid_y": 27,
+      "detail": {
+        "title": "秦西畴田 15（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 15（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_13",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 13（占位）",
+      "grid_x": 28,
+      "grid_y": 27,
+      "detail": {
+        "title": "楚南畴田 13（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 13（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_14",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 14（占位）",
+      "grid_x": 35,
+      "grid_y": 27,
+      "detail": {
+        "title": "楚南畴田 14（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 14（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_qin_16",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 16（占位）",
+      "grid_x": 10,
+      "grid_y": 28,
+      "detail": {
+        "title": "秦西畴田 16（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 16（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_17",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 17（占位）",
+      "grid_x": 16,
+      "grid_y": 28,
+      "detail": {
+        "title": "秦西畴田 17（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 17（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_qin_18",
+      "kind": "field",
+      "layer": "economy",
+      "name": "秦西畴田 18（占位）",
+      "grid_x": 17,
+      "grid_y": 28,
+      "detail": {
+        "title": "秦西畴田 18（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：秦西畴田 18（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "field_chu_15",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 15（占位）",
+      "grid_x": 23,
+      "grid_y": 29,
+      "detail": {
+        "title": "楚南畴田 15（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 15（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_16",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 16（占位）",
+      "grid_x": 25,
+      "grid_y": 29,
+      "detail": {
+        "title": "楚南畴田 16（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 16（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_17",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 17（占位）",
+      "grid_x": 27,
+      "grid_y": 29,
+      "detail": {
+        "title": "楚南畴田 17（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 17（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "field_chu_18",
+      "kind": "field",
+      "layer": "economy",
+      "name": "楚南畴田 18（占位）",
+      "grid_x": 28,
+      "grid_y": 29,
+      "detail": {
+        "title": "楚南畴田 18（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "田亩",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "地力",
+            "value": "—",
+            "unit": "等（占位）"
+          },
+          {
+            "label": "茬口",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：楚南畴田 18（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "project_north_road",
+      "kind": "project",
+      "layer": "projects",
+      "name": "北道修治（占位）",
+      "grid_x": 28,
+      "grid_y": 7,
+      "detail": {
+        "title": "北道修治（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "80",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：北道修治（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "北道",
+      "owner_id": "J",
+      "progress": 80.0
+    },
+    {
+      "id": "project_mine_smelt",
+      "kind": "project",
+      "layer": "projects",
+      "name": "铜冶扩炉（占位）",
+      "grid_x": 43,
+      "grid_y": 11,
+      "detail": {
+        "title": "铜冶扩炉（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "50",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：铜冶扩炉（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "铜冶",
+      "owner_id": "G",
+      "progress": 50.0
+    },
+    {
+      "id": "project_academy",
+      "kind": "project",
+      "layer": "projects",
+      "name": "学宫营造（占位）",
+      "grid_x": 24,
+      "grid_y": 12,
+      "detail": {
+        "title": "学宫营造（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "25",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：学宫营造（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "学宫",
+      "owner_id": "Q",
+      "progress": 25.0
+    },
+    {
+      "id": "project_east_granary",
+      "kind": "project",
+      "layer": "projects",
+      "name": "东仓扩建（占位）",
+      "grid_x": 26,
+      "grid_y": 16,
+      "detail": {
+        "title": "东仓扩建（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "35",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：东仓扩建（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "东仓",
+      "owner_id": "J",
+      "progress": 35.0
+    },
+    {
+      "id": "project_west_canal",
+      "kind": "project",
+      "layer": "projects",
+      "name": "西渠岁修（占位）",
+      "grid_x": 15,
+      "grid_y": 19,
+      "detail": {
+        "title": "西渠岁修（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "65",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：西渠岁修（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "西渠",
+      "owner_id": "Q",
+      "progress": 65.0
+    },
+    {
+      "id": "project_south_dike",
+      "kind": "project",
+      "layer": "projects",
+      "name": "南堤筑防（占位）",
+      "grid_x": 37,
+      "grid_y": 21,
+      "detail": {
+        "title": "南堤筑防（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "进度",
+            "value": "15",
+            "unit": "%（占位）"
+          },
+          {
+            "label": "工料",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "工期",
+            "value": "—",
+            "unit": "月（占位）"
+          }
+        ],
+        "recent": "占位记录：南堤筑防（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "label": "南堤",
+      "owner_id": "C",
+      "progress": 15.0
+    },
+    {
+      "id": "mine_stone",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "石场（占位）",
+      "grid_x": 16,
+      "grid_y": 5,
+      "detail": {
+        "title": "石场（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：石场（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "mine_bronze",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "铜山（占位）",
+      "grid_x": 8,
+      "grid_y": 6,
+      "detail": {
+        "title": "铜山（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：铜山（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "mine_salt",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "盐泽（占位）",
+      "grid_x": 41,
+      "grid_y": 6,
+      "detail": {
+        "title": "盐泽（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：盐泽（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "mine_tin",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "锡谷（占位）",
+      "grid_x": 12,
+      "grid_y": 10,
+      "detail": {
+        "title": "锡谷（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：锡谷（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "mine_iron",
+      "kind": "mine",
+      "layer": "economy",
+      "name": "铁岭（占位）",
+      "grid_x": 23,
+      "grid_y": 18,
+      "detail": {
+        "title": "铁岭（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "矿种",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "斤（占位）"
+          },
+          {
+            "label": "匠人",
+            "value": "—",
+            "unit": "人（占位）"
+          }
+        ],
+        "recent": "占位记录：铁岭（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "workshop_bronze",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "西冶铜坊（占位）",
+      "grid_x": 13,
+      "grid_y": 12,
+      "detail": {
+        "title": "西冶铜坊（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：西冶铜坊（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "workshop_fish",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "东海渔坊（占位）",
+      "grid_x": 49,
+      "grid_y": 13,
+      "detail": {
+        "title": "东海渔坊（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：东海渔坊（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "workshop_pottery",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "公室陶坊（占位）",
+      "grid_x": 10,
+      "grid_y": 16,
+      "detail": {
+        "title": "公室陶坊（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：公室陶坊（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "workshop_weave",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "南织坊（占位）",
+      "grid_x": 22,
+      "grid_y": 18,
+      "detail": {
+        "title": "南织坊（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：南织坊（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "workshop_lacquer",
+      "kind": "workshop",
+      "layer": "economy",
+      "name": "郢都漆坊（占位）",
+      "grid_x": 34,
+      "grid_y": 22,
+      "detail": {
+        "title": "郢都漆坊（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行当",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "匠户",
+            "value": "—",
+            "unit": "户（占位）"
+          },
+          {
+            "label": "月产",
+            "value": "—",
+            "unit": "件（占位）"
+          }
+        ],
+        "recent": "占位记录：郢都漆坊（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "C"
+    },
+    {
+      "id": "pasture_north",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "北牧苑（占位）",
+      "grid_x": 22,
+      "grid_y": 4,
+      "detail": {
+        "title": "北牧苑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：北牧苑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "pasture_mid",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "中牧苑（占位）",
+      "grid_x": 18,
+      "grid_y": 21,
+      "detail": {
+        "title": "中牧苑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：中牧苑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "pasture_east",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "东牧苑（占位）",
+      "grid_x": 50,
+      "grid_y": 21,
+      "detail": {
+        "title": "东牧苑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：东牧苑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "pasture_west",
+      "kind": "pasture",
+      "layer": "economy",
+      "name": "西牧苑（占位）",
+      "grid_x": 6,
+      "grid_y": 26,
+      "detail": {
+        "title": "西牧苑（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "畜群",
+            "value": "—",
+            "unit": "头（占位）"
+          },
+          {
+            "label": "草场",
+            "value": "—",
+            "unit": "亩（占位）"
+          },
+          {
+            "label": "刍秣",
+            "value": "—",
+            "unit": "石（占位）"
+          }
+        ],
+        "recent": "占位记录：西牧苑（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "convoy_wei",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "渭上粮车（占位）",
+      "grid_x": 17,
+      "grid_y": 17,
+      "detail": {
+        "title": "渭上粮车（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：渭上粮车（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "convoy_north",
+      "kind": "convoy",
+      "layer": "flows",
+      "name": "北道粮车（占位）",
+      "grid_x": 20,
+      "grid_y": 20,
+      "detail": {
+        "title": "北道粮车（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "去向",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "粮载",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "脚程",
+            "value": "—",
+            "unit": "日（占位）"
+          }
+        ],
+        "recent": "占位记录：北道粮车（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J"
+    },
+    {
+      "id": "caravan_east",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "东海商旅（占位）",
+      "grid_x": 39,
+      "grid_y": 12,
+      "detail": {
+        "title": "东海商旅（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：东海商旅（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "G"
+    },
+    {
+      "id": "caravan_west",
+      "kind": "caravan",
+      "layer": "flows",
+      "name": "西市商旅（占位）",
+      "grid_x": 20,
+      "grid_y": 19,
+      "detail": {
+        "title": "西市商旅（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "行商",
+            "value": "—",
+            "unit": "支（占位）"
+          },
+          {
+            "label": "货物",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "关税",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：西市商旅（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q"
+    },
+    {
+      "id": "army_north",
+      "kind": "army",
+      "layer": "military",
+      "name": "北境斥候（占位）",
+      "grid_x": 33,
+      "grid_y": 11,
+      "detail": {
+        "title": "北境斥候（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：北境斥候（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "J",
+      "alert": true
+    },
+    {
+      "id": "army_west",
+      "kind": "army",
+      "layer": "military",
+      "name": "西境戍卒（占位）",
+      "grid_x": 16,
+      "grid_y": 13,
+      "detail": {
+        "title": "西境戍卒（占位） · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "卒员",
+            "value": "—",
+            "unit": "人（占位）"
+          },
+          {
+            "label": "军粮",
+            "value": "—",
+            "unit": "石（占位）"
+          },
+          {
+            "label": "警讯",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：西境戍卒（占位） 的近期变化尚未接入规则。[占位]"
+      },
+      "owner_id": "Q",
+      "alert": false
+    },
+    {
+      "id": "official_situ",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "司徒 · 占位乙",
+      "grid_x": 30,
+      "grid_y": 11,
+      "detail": {
+        "title": "司徒 · 占位乙 · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：司徒 · 占位乙 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_jin"
+    },
+    {
+      "id": "official_ambassador",
+      "kind": "official",
+      "layer": "settlements",
+      "name": "行人 · 占位甲",
+      "grid_x": 15,
+      "grid_y": 15,
+      "detail": {
+        "title": "行人 · 占位甲 · 详情（占位）",
+        "subtitle": "以下为界面占位字段，不是实际规则结算数据。",
+        "rows": [
+          {
+            "label": "官职",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "考绩",
+            "value": "—",
+            "unit": "（占位）"
+          },
+          {
+            "label": "属署",
+            "value": "—",
+            "unit": "（占位）"
+          }
+        ],
+        "recent": "占位记录：行人 · 占位甲 的近期变化尚未接入规则。[占位]"
+      },
+      "anchor_id": "town_qin"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_waterworks_params",
+  "maintenance_window_month": 2,
+  "engineering_budget_he_by_region": {
+    "qin_weibei": 6000,
+    "qin_qixi": 6000,
+    "jin_jinbeiyuan": 6000,
+    "jin_fenghui": 6000,
+    "qi_linzi": 6000,
+    "qi_haibin": 6000,
+    "chu_jianghan": 6000,
+    "chu_yunmeng": 6000
+  },
+  "max_assets_per_region": 6,
+  "initial_new_condition": 80,
+  "dyke_breach_condition_points": 30,
+  "breach_repair_condition_floor": 60,
+  "effective_caps": {
+    "irrigation_points": 60,
+    "drainage_points": 40,
+    "drought_buffer_bp": 10000,
+    "waterlog_drain_bp": 10000,
+    "dyke_protection_bp": 10000
+  },
+  "kind_templates": {
+    "canal": {
+      "design_irrigation_points": 24,
+      "design_drainage_points": 6,
+      "design_drought_buffer_bp": 200,
+      "design_waterlog_drain_bp": 0,
+      "design_dyke_protection_bp": 0,
+      "service_labor_days": 280,
+      "service_grain_he": 260,
+      "service_recovery_points": 12,
+      "service_desilt_bp": 1200,
+      "neglect_decay_points": 8,
+      "neglect_silt_add_bp": 900,
+      "build_labor_days": 1600,
+      "build_grain_he": 1400
+    },
+    "pond": {
+      "design_irrigation_points": 10,
+      "design_drainage_points": 0,
+      "design_drought_buffer_bp": 500,
+      "design_waterlog_drain_bp": 0,
+      "design_dyke_protection_bp": 0,
+      "service_labor_days": 160,
+      "service_grain_he": 120,
+      "service_recovery_points": 12,
+      "service_desilt_bp": 1600,
+      "neglect_decay_points": 8,
+      "neglect_silt_add_bp": 1200,
+      "build_labor_days": 1100,
+      "build_grain_he": 1000
+    },
+    "dyke": {
+      "design_irrigation_points": 0,
+      "design_drainage_points": 18,
+      "design_drought_buffer_bp": 0,
+      "design_waterlog_drain_bp": 650,
+      "design_dyke_protection_bp": 800,
+      "service_labor_days": 340,
+      "service_grain_he": 320,
+      "service_recovery_points": 12,
+      "service_desilt_bp": 1400,
+      "neglect_decay_points": 10,
+      "neglect_silt_add_bp": 1000,
+      "build_labor_days": 1800,
+      "build_grain_he": 1700
+    },
+    "well": {
+      "design_irrigation_points": 12,
+      "design_drainage_points": 0,
+      "design_drought_buffer_bp": 300,
+      "design_waterlog_drain_bp": 0,
+      "design_dyke_protection_bp": 0,
+      "service_labor_days": 110,
+      "service_grain_he": 80,
+      "service_recovery_points": 10,
+      "service_desilt_bp": 1800,
+      "neglect_decay_points": 8,
+      "neglect_silt_add_bp": 900,
+      "build_labor_days": 600,
+      "build_grain_he": 500
+    }
+  }
+}

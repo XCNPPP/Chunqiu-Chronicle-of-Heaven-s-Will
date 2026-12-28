@@ -1,0 +1,494 @@
+{
+  "generated_on": "2026-12-27",
+  "suite": "W3-07 水利工程 v1",
+  "authority": "实测 EconomySession.create_v7 / waterworks_request / run_days / from_snapshot_waterworks；本文件由脚本写入，不改既有原始日志",
+  "table_hash": "7134788bdb7c4c805a1b8b025c7eb7d7b7fba389580742da01cd46bb22eb0d84",
+  "waterworks_hash": "9b86678c8d3e4a668de943f74a890d9fb816a5d2816ad2973e49cc0dd6c78488",
+  "v6_subset_hash": "01230fd9fcd3624affeed62d3b7f4157556ccd76df8db0268cbff21946580c5c",
+  "baseline": {
+    "clock": {
+      "start_year": -770,
+      "end_year": -768,
+      "year": -770,
+      "month": 1,
+      "day": 1,
+      "days_elapsed": 0,
+      "finished": false
+    },
+    "qixi_asset_ids": [
+      "ww_qin_weibei_well",
+      "ww_qin_qixi_canal"
+    ],
+    "qin_qixi_p01_benefit": {
+      "irrigation_points": 18,
+      "drainage_points": 4,
+      "drought_buffer_bp": 156,
+      "waterlog_drain_bp": 0,
+      "dyke_protection_bp": 0,
+      "source_asset_ids": [
+        "ww_qin_qixi_canal"
+      ],
+      "plot_id": "qin_qixi_p01",
+      "year": -770,
+      "month": 1,
+      "ok": true,
+      "code": "OK",
+      "error": ""
+    },
+    "qin_weibei_p01_benefit": {
+      "irrigation_points": 8,
+      "drainage_points": 0,
+      "drought_buffer_bp": 224,
+      "waterlog_drain_bp": 0,
+      "dyke_protection_bp": 0,
+      "source_asset_ids": [
+        "ww_qin_weibei_well"
+      ],
+      "plot_id": "qin_weibei_p01",
+      "year": -770,
+      "month": 1,
+      "ok": true,
+      "code": "OK",
+      "error": ""
+    },
+    "qixi_initial_asset_count": 1,
+    "qin_qixi_p03_benefit": {
+      "irrigation_points": 0,
+      "drainage_points": 0,
+      "drought_buffer_bp": 0,
+      "waterlog_drain_bp": 0,
+      "dyke_protection_bp": 0,
+      "source_asset_ids": [],
+      "plot_id": "qin_qixi_p03",
+      "year": -770,
+      "month": 1,
+      "ok": true,
+      "code": "OK",
+      "error": ""
+    }
+  },
+  "build_case": {
+    "request": {
+      "kind": "waterwork_build",
+      "region_id": "qin_qixi",
+      "waterwork_kind": "well",
+      "plot_ids": [
+        "qin_qixi_p02",
+        "qin_qixi_p01"
+      ],
+      "strict": true,
+      "client_key": "evidence_well_1"
+    },
+    "ok": true,
+    "kind": "waterwork_build",
+    "idempotent": false,
+    "fact_id": 1,
+    "result_digest": "1475db0feeac5c37d183552a2e2e0df5d2dc560b69eaf24561fdf51284666e06",
+    "fact": {
+      "fact_id": 1,
+      "kind": "waterwork_build",
+      "after_old_fact_id": 4,
+      "asset_id": "ww_qin_qixi_well_0001",
+      "benefit_plot_ids": [
+        "qin_qixi_p01",
+        "qin_qixi_p02"
+      ],
+      "budget_after_he": 5500,
+      "budget_before_he": 6000,
+      "client_key": "evidence_well_1",
+      "condition_after": 80,
+      "day": 1,
+      "grain_he_spent": 500,
+      "grain_withdraw_fact_id": 4,
+      "kind_of_asset": "well",
+      "labor_days_spent": 600,
+      "labor_fact_id": 3,
+      "labor_request_id": 1,
+      "month": 1,
+      "payload_hash": "c476a677f97cb0c84349f82cb58eb3d7a53f662cffd075ffa5e1bba958611070",
+      "region_id": "qin_qixi",
+      "silt_bp_after": 0,
+      "year": -770
+    },
+    "old_labor_fact": {
+      "fact_id": 3,
+      "kind": "labor_allocation",
+      "date": {
+        "year": -770,
+        "month": 1,
+        "day": 1
+      },
+      "region_id": "qin_qixi",
+      "request_id": 1,
+      "use": "water_construction",
+      "demander": "w3_07_waterworks",
+      "plot_id": "",
+      "asset_id": "",
+      "priority": 5,
+      "days_needed": 600,
+      "days_allocated": 600,
+      "shortfall": 0
+    },
+    "old_grain_fact": {
+      "fact_id": 4,
+      "kind": "withdrawal",
+      "date": {
+        "year": -770,
+        "month": 1,
+        "day": 1
+      },
+      "region_id": "qin_qixi",
+      "granary_id": "granary_qin_qixi",
+      "account": "general",
+      "reason": "engineering",
+      "crop_candidates": [
+        "broomcorn",
+        "millet",
+        "rice",
+        "soybean",
+        "wheat"
+      ],
+      "selection": "all_fifo",
+      "qty_he": 500,
+      "withdrawals": [
+        {
+          "lot_id": 1,
+          "crop_id": "millet",
+          "quantity_he": 500,
+          "stored_day": -277200,
+          "age_days": 0,
+          "source_fact_id": 0
+        }
+      ],
+      "total_before_he": 120000,
+      "total_after_he": 119500
+    },
+    "asset_after": {
+      "asset_id": "ww_qin_qixi_well_0001",
+      "region_id": "qin_qixi",
+      "kind": "well",
+      "benefit_plot_ids": [
+        "qin_qixi_p01",
+        "qin_qixi_p02"
+      ],
+      "condition": 80,
+      "silt_bp": 0,
+      "breached": false,
+      "debt_labor_days": 0,
+      "debt_grain_he": 0,
+      "built_ym": -9240,
+      "last_service_year": -771
+    },
+    "budget_spent": {
+      "qin_qixi": {
+        "-770": 5600
+      },
+      "qin_weibei": {}
+    },
+    "repeat_same_payload": {
+      "ok": true,
+      "idempotent": true,
+      "fact_id": 1,
+      "result_digest": "1475db0feeac5c37d183552a2e2e0df5d2dc560b69eaf24561fdf51284666e06",
+      "snapshot_unchanged": true
+    },
+    "repeat_diff_payload": {
+      "ok": false,
+      "code": "WATERWORKS_IDEMPOTENCY_CONFLICT",
+      "error": "WATERWORKS_IDEMPOTENCY_CONFLICT：同一 client_key 不同 payload",
+      "snapshot_unchanged": true
+    },
+    "from_snapshot_ok": true,
+    "from_snapshot_equal": true,
+    "clone_ok": true,
+    "clone_equal": true
+  },
+  "build_shortage_case": {
+    "prior_dyke_builds": {
+      "evidence_dyke_1": true,
+      "evidence_dyke_2": true,
+      "evidence_dyke_3": true
+    },
+    "budget_spent_before": 5500,
+    "old_ledger_count_before_shortfall": 10,
+    "strict_probe": {
+      "ok": false,
+      "code": "WATERWORKS_BUILD_INSUFFICIENT",
+      "error": "WATERWORKS_BUILD_INSUFFICIENT：新建资源不足（strict=true）",
+      "snapshot_unchanged": true
+    },
+    "strict_false": {
+      "ok": true,
+      "kind": "waterwork_build_shortfall",
+      "fact_id": 5,
+      "fact": {
+        "fact_id": 5,
+        "kind": "waterwork_build_shortfall",
+        "after_old_fact_id": 10,
+        "benefit_plot_ids": [
+          "qin_qixi_p01"
+        ],
+        "budget_remaining_he": 400,
+        "client_key": "evidence_short",
+        "day": 1,
+        "grain_he_available_precheck": 53500,
+        "grain_he_required": 1700,
+        "kind_of_asset": "dyke",
+        "labor_days_available_precheck": 37259,
+        "labor_days_required": 1800,
+        "month": 1,
+        "payload_hash": "aa0a477468e002a1aec629b8193ed61364a8e413f94be6609e17ea30bb09751f",
+        "reason_codes": [
+          "GRAIN_OR_BUDGET_SHORTFALL"
+        ],
+        "region_id": "qin_qixi",
+        "strict": false,
+        "year": -770
+      },
+      "old_ledger_count_after": 10,
+      "after_old_fact_id": 10
+    },
+    "repeat_same_payload": {
+      "ok": true,
+      "idempotent": true,
+      "fact_id": 5,
+      "snapshot_unchanged": true
+    },
+    "repeat_diff_payload": {
+      "ok": false,
+      "code": "WATERWORKS_IDEMPOTENCY_CONFLICT"
+    },
+    "asset_count_after": 5,
+    "clone_ok": true,
+    "clone_equal": true
+  },
+  "build_labor_shortage_case": {
+    "labor_drain": {
+      "ok": true,
+      "facts": [
+        {
+          "fact_id": 3,
+          "kind": "labor_allocation",
+          "date": {
+            "year": -770,
+            "month": 1,
+            "day": 1
+          },
+          "region_id": "qin_qixi",
+          "request_id": 1,
+          "use": "farm_core",
+          "demander": "evidence_labor_drain",
+          "plot_id": "",
+          "asset_id": "",
+          "priority": 1,
+          "days_needed": 999999,
+          "days_allocated": 43259,
+          "shortfall": 956740
+        }
+      ]
+    },
+    "request_ok": true,
+    "kind": "waterwork_build_shortfall",
+    "fact": {
+      "fact_id": 1,
+      "kind": "waterwork_build_shortfall",
+      "after_old_fact_id": 3,
+      "benefit_plot_ids": [
+        "qin_qixi_p01"
+      ],
+      "budget_remaining_he": 6000,
+      "client_key": "evidence_labor_short",
+      "day": 1,
+      "grain_he_available_precheck": 59100,
+      "grain_he_required": 1000,
+      "kind_of_asset": "pond",
+      "labor_days_available_precheck": 0,
+      "labor_days_required": 1100,
+      "month": 1,
+      "payload_hash": "0c21a82e02d2af4467151c770b67138a03dad0ce179580387ca142685df9135e",
+      "reason_codes": [
+        "LABOR_SHORTFALL"
+      ],
+      "region_id": "qin_qixi",
+      "strict": false,
+      "year": -770
+    },
+    "remaining_days_after": {}
+  },
+  "service_case": {
+    "run_ok": true,
+    "clock": {
+      "start_year": -770,
+      "end_year": -768,
+      "year": -770,
+      "month": 2,
+      "day": 1,
+      "days_elapsed": 30,
+      "finished": false
+    },
+    "service_count": 2,
+    "qin_qixi_service": {
+      "fact_id": 1,
+      "kind": "waterwork_service",
+      "after_old_fact_id": 13,
+      "asset_id": "ww_qin_qixi_canal",
+      "breach_triggered": false,
+      "breached_after": false,
+      "breached_before": false,
+      "condition_after": 98,
+      "condition_before": 86,
+      "day": 1,
+      "debt_grain_after": 0,
+      "debt_grain_before": 0,
+      "debt_labor_after": 0,
+      "debt_labor_before": 0,
+      "grain_allocated_he": 260,
+      "grain_required_he": 260,
+      "grain_shortfall_he": 0,
+      "grain_withdraw_fact_id": 13,
+      "labor_allocated_days": 280,
+      "labor_fact_id": 12,
+      "labor_request_id": 3,
+      "labor_required_days": 280,
+      "labor_shortfall_days": 0,
+      "month": 2,
+      "region_id": "qin_qixi",
+      "service_key": "svc:qin_qixi:-770",
+      "silt_bp_after": 0,
+      "silt_bp_before": 900,
+      "year": -770
+    },
+    "qin_weibei_service": {
+      "fact_id": 2,
+      "kind": "waterwork_service",
+      "after_old_fact_id": 15,
+      "asset_id": "ww_qin_weibei_well",
+      "breach_triggered": false,
+      "breached_after": false,
+      "breached_before": false,
+      "condition_after": 88,
+      "condition_before": 78,
+      "day": 1,
+      "debt_grain_after": 0,
+      "debt_grain_before": 0,
+      "debt_labor_after": 0,
+      "debt_labor_before": 0,
+      "grain_allocated_he": 80,
+      "grain_required_he": 80,
+      "grain_shortfall_he": 0,
+      "grain_withdraw_fact_id": 15,
+      "labor_allocated_days": 110,
+      "labor_fact_id": 14,
+      "labor_request_id": 4,
+      "labor_required_days": 110,
+      "labor_shortfall_days": 0,
+      "month": 2,
+      "region_id": "qin_weibei",
+      "service_key": "svc:qin_weibei:-770",
+      "silt_bp_after": 0,
+      "silt_bp_before": 400,
+      "year": -770
+    },
+    "service_done": {
+      "qin_qixi": {
+        "-770": true
+      },
+      "qin_weibei": {
+        "-770": true
+      }
+    },
+    "benefit_after_service_qin_qixi_p01": {
+      "irrigation_points": 23,
+      "drainage_points": 5,
+      "drought_buffer_bp": 196,
+      "waterlog_drain_bp": 0,
+      "dyke_protection_bp": 0,
+      "source_asset_ids": [
+        "ww_qin_qixi_canal"
+      ],
+      "plot_id": "qin_qixi_p01",
+      "year": -770,
+      "month": 2,
+      "ok": true,
+      "code": "OK",
+      "error": ""
+    },
+    "from_snapshot_ok": true,
+    "from_snapshot_equal": true
+  },
+  "reserved_demander_case": {
+    "fixture": "fresh create_v7 then public run_days(1)",
+    "request": {
+      "kind": "labor_allocate",
+      "region_id": "qin_qixi",
+      "demands": [
+        {
+          "demander": "w3_07_waterworks",
+          "use": "water_corvee",
+          "priority": 2,
+          "days_needed": 10
+        }
+      ]
+    },
+    "run_ok": true,
+    "ok": false,
+    "code": "V7_RESERVED_DEMANDER_FORBIDDEN",
+    "error": "V7_RESERVED_DEMANDER_FORBIDDEN：公开入口禁止传入内部保留 demander/use：w3_07_waterworks/water_corvee；仅内部受控上下文可生成",
+    "facts": [],
+    "snapshot_unchanged": true
+  },
+  "breach_case": {
+    "fixture": "controlled: public build dyke then set condition=18/debt_labor_days=50000/debt_grain_he=0 before public run_days(30)",
+    "build_ok": true,
+    "asset_id": "ww_qin_qixi_dyke_0001",
+    "run_ok": true,
+    "service_fact": {
+      "fact_id": 3,
+      "kind": "waterwork_service",
+      "after_old_fact_id": 16,
+      "asset_id": "ww_qin_qixi_dyke_0001",
+      "breach_triggered": true,
+      "breached_after": true,
+      "breached_before": false,
+      "condition_after": 28,
+      "condition_before": 18,
+      "day": 1,
+      "debt_grain_after": 0,
+      "debt_grain_before": 0,
+      "debt_labor_after": 4958,
+      "debt_labor_before": 50000,
+      "grain_allocated_he": 320,
+      "grain_required_he": 320,
+      "grain_shortfall_he": 0,
+      "grain_withdraw_fact_id": 16,
+      "labor_allocated_days": 45382,
+      "labor_fact_id": 14,
+      "labor_request_id": 4,
+      "labor_required_days": 50340,
+      "labor_shortfall_days": 4958,
+      "month": 2,
+      "region_id": "qin_qixi",
+      "service_key": "svc:qin_qixi:-770",
+      "silt_bp_after": 98,
+      "silt_bp_before": 0,
+      "year": -770
+    },
+    "benefit_after_breach_qin_qixi_p01": {
+      "irrigation_points": 23,
+      "drainage_points": 5,
+      "drought_buffer_bp": 196,
+      "waterlog_drain_bp": 0,
+      "dyke_protection_bp": 0,
+      "source_asset_ids": [
+        "ww_qin_qixi_canal",
+        "ww_qin_qixi_dyke_0001"
+      ],
+      "plot_id": "qin_qixi_p01",
+      "year": -770,
+      "month": 2,
+      "ok": true,
+      "code": "OK",
+      "error": ""
+    }
+  }
+}

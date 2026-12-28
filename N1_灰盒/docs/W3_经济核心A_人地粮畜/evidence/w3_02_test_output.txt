@@ -1,0 +1,618 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== W3-02 tests ==
+  PASS  DataCatalog 读取时钟/registry
+  PASS  W3-02 五表加载通过
+  PASS  v1 旧表加载仍可用
+  PASS  v1 只哈希两表（旧哈希不变）
+  PASS  v1 校验通过
+  PASS  v2 校验通过
+  PASS  v2 哈希五表并区别于 v1
+  PASS  v2 顶层五键
+  PASS  缺表被拒
+  PASS  旧两表缺关键参数后旧校验失败
+  PASS  少一种作物被拒
+  PASS  初始种子偏离期望被拒
+  PASS  初始地力越界被拒
+  PASS  作物生育期非法被拒
+  PASS  播期非法被拒
+  PASS  v2 加载不改文件：两次加载哈希一致
+  PASS  历法：-770-01-01 绝对日为 -277200
+  PASS  历法：-770-12-30 绝对日 -276841
+  PASS  历法：反算 -770-01-01
+  PASS  历法：跨年反算 -770-12-30
+  PASS  历法：-770-05-10
+  PASS  定点：floor_div 对负数向下
+  PASS  定点：ceil_div 对正数向上
+  PASS  定点：mul_bp 向下取整
+  PASS  纯工具：非负值无精度损失
+  PASS  六作物表可读且每作物生育期/窗口合法
+  PASS  粟播期 201..330
+  PASS  水稻播期 301..430
+  PASS  冬麦播期 901..1030
+  PASS  冬麦跨年收获窗在成熟年 5/1..7/30
+  PASS  粟生长阶段：0 天为出苗
+  PASS  粟生长阶段：15 天为营养生长
+  PASS  粟生长阶段：75 天为生殖生长
+  PASS  粟生长阶段：115 天为灌浆
+  PASS  粟生长阶段：150 天成熟；前一天仍灌浆
+  PASS  成熟判断 is_mature
+  PASS  连作 streak：异作/断档归 1，同作递增
+  PASS  产量三因子整数向下：粟/岐西/地力84/160亩
+  PASS  草料副产物另算但同样向下
+  PASS  纤维作物产量走 base_fiber_units 而不是谷物
+  PASS  地力结算：首年粟 80→75（无连作）
+  PASS  地力结算：连作第二年粟 75→68
+  PASS  地力结算：连作第三年粟 68→59
+  PASS  连作惩罚受 cont_cap_points=6 封顶
+  PASS  地力结算：菽养地 +4、耗地 1，净 +3
+  PASS  部分播种按亩比例取整：耗地 ceil=3、连作 ceil=2
+  PASS  地力不低于 0 并记录夹取
+  PASS  地力不高于 100 并记录夹取
+  PASS  休耕恢复带宽边界：0/29→3、30/59→2、60/79→1、80/100→0
+  PASS  休耕带宽无覆盖返回 -1
+  PASS  地力因子表 101 项且 3000+70f 夹到 10000
+  PASS  CHU 水稻初态留种 16000，其余 12000
+  PASS  QIN 非水稻国：水稻留种 0，其余五种各 12000
+  PASS  TR-04 millet 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 millet 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 millet 五阶段逐边界（0/15/75/115/150-1/150/150+1）
+  PASS  TR-04 millet 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 millet 收获窗=-770 701..910：首末及时、前后一日不及时
+  PASS  TR-04 broomcorn 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 broomcorn 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 broomcorn 五阶段逐边界（0/15/60/95/120-1/120/120+1）
+  PASS  TR-04 broomcorn 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 broomcorn 收获窗=-770 601..830：首末及时、前后一日不及时
+  PASS  TR-04 soybean 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 soybean 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 soybean 五阶段逐边界（0/15/60/95/120-1/120/120+1）
+  PASS  TR-04 soybean 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 soybean 收获窗=-770 801..1030：首末及时、前后一日不及时
+  PASS  TR-04 wheat 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 wheat 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 wheat 五阶段逐边界（0/20/120/180/240-1/240/240+1）
+  PASS  TR-04 wheat 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 wheat 收获窗=-769 501..730：首末及时、前后一日不及时
+  PASS  TR-04 rice 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 rice 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 rice 五阶段逐边界（0/15/75/115/150-1/150/150+1）
+  PASS  TR-04 rice 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 rice 收获窗=-770 801..1030：首末及时、前后一日不及时
+  PASS  TR-04 hemp 日历黄金参数（播期/生育期/阶段阈值/收获窗）与确认表一致
+  PASS  TR-04 hemp 播期首末日允许、首前/末后一日拒绝
+  PASS  TR-04 hemp 五阶段逐边界（0/10/45/75/100-1/100/100+1）
+  PASS  TR-04 hemp 成熟前后：expected-1 false / expected true / expected+1 true
+  PASS  TR-04 hemp 收获窗=-770 610..910：首末及时、前后一日不及时
+  PASS  TR-04 集成 millet 播期first日 推进到 -770-02-01
+  PASS  TR-04 集成 millet 播期first日 播种成功
+  PASS  TR-04 集成 millet 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 millet 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 millet 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 millet 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 millet 播期first日 推进到成熟日
+  PASS  TR-04 集成 millet 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 millet 播期first日 成熟日收获成功
+  PASS  TR-04 集成 millet 播期first日 收获事实：expected=-277020、timely=true、output>0
+  PASS  TR-04 集成 millet 播期last日 推进到 -770-03-30
+  PASS  TR-04 集成 millet 播期last日 播种成功
+  PASS  TR-04 集成 millet 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 millet 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 millet 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 millet 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 millet 播期last日 推进到成熟日
+  PASS  TR-04 集成 millet 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 millet 播期last日 成熟日收获成功
+  PASS  TR-04 集成 millet 播期last日 收获事实：expected=-276961、timely=true、output>0
+  PASS  TR-04 集成 broomcorn 播期first日 推进到 -770-02-01
+  PASS  TR-04 集成 broomcorn 播期first日 播种成功
+  PASS  TR-04 集成 broomcorn 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 broomcorn 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 broomcorn 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 broomcorn 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 broomcorn 播期first日 推进到成熟日
+  PASS  TR-04 集成 broomcorn 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 broomcorn 播期first日 成熟日收获成功
+  PASS  TR-04 集成 broomcorn 播期first日 收获事实：expected=-277050、timely=true、output>0
+  PASS  TR-04 集成 broomcorn 播期last日 推进到 -770-03-30
+  PASS  TR-04 集成 broomcorn 播期last日 播种成功
+  PASS  TR-04 集成 broomcorn 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 broomcorn 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 broomcorn 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 broomcorn 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 broomcorn 播期last日 推进到成熟日
+  PASS  TR-04 集成 broomcorn 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 broomcorn 播期last日 成熟日收获成功
+  PASS  TR-04 集成 broomcorn 播期last日 收获事实：expected=-276991、timely=true、output>0
+  PASS  TR-04 集成 soybean 播期first日 推进到 -770-04-01
+  PASS  TR-04 集成 soybean 播期first日 播种成功
+  PASS  TR-04 集成 soybean 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 soybean 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 soybean 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 soybean 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 soybean 播期first日 推进到成熟日
+  PASS  TR-04 集成 soybean 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 soybean 播期first日 成熟日收获成功
+  PASS  TR-04 集成 soybean 播期first日 收获事实：expected=-276990、timely=true、output>0
+  PASS  TR-04 集成 soybean 播期last日 推进到 -770-05-30
+  PASS  TR-04 集成 soybean 播期last日 播种成功
+  PASS  TR-04 集成 soybean 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 soybean 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 soybean 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 soybean 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 soybean 播期last日 推进到成熟日
+  PASS  TR-04 集成 soybean 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 soybean 播期last日 成熟日收获成功
+  PASS  TR-04 集成 soybean 播期last日 收获事实：expected=-276931、timely=true、output>0
+  PASS  TR-04 集成 wheat 播期first日 推进到 -770-09-01
+  PASS  TR-04 集成 wheat 播期first日 播种成功
+  PASS  TR-04 集成 wheat 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 wheat 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 wheat 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 wheat 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 wheat 播期first日 推进到成熟日
+  PASS  TR-04 集成 wheat 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 wheat 播期first日 成熟日收获成功
+  PASS  TR-04 集成 wheat 播期first日 收获事实：expected=-276720、timely=true、output>0
+  PASS  TR-04 集成 wheat 播期last日 推进到 -770-10-30
+  PASS  TR-04 集成 wheat 播期last日 播种成功
+  PASS  TR-04 集成 wheat 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 wheat 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 wheat 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 wheat 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 wheat 播期last日 推进到成熟日
+  PASS  TR-04 集成 wheat 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 wheat 播期last日 成熟日收获成功
+  PASS  TR-04 集成 wheat 播期last日 收获事实：expected=-276661、timely=true、output>0
+  PASS  TR-04 集成 hemp 播期first日 推进到 -770-03-01
+  PASS  TR-04 集成 hemp 播期first日 播种成功
+  PASS  TR-04 集成 hemp 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 hemp 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 hemp 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 hemp 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 hemp 播期first日 推进到成熟日
+  PASS  TR-04 集成 hemp 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 hemp 播期first日 成熟日收获成功
+  PASS  TR-04 集成 hemp 播期first日 收获事实：expected=-277040、timely=true、output>0
+  PASS  TR-04 集成 hemp 播期last日 推进到 -770-04-30
+  PASS  TR-04 集成 hemp 播期last日 播种成功
+  PASS  TR-04 集成 hemp 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 hemp 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 hemp 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 hemp 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 hemp 播期last日 推进到成熟日
+  PASS  TR-04 集成 hemp 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 hemp 播期last日 成熟日收获成功
+  PASS  TR-04 集成 hemp 播期last日 收获事实：expected=-276981、timely=true、output>0
+  PASS  TR-04 集成 rice 播期first日 推进到 -770-03-01
+  PASS  TR-04 集成 rice 播期first日 播种成功
+  PASS  TR-04 集成 rice 播期first日 推进到成熟前一天
+  PASS  TR-04 集成 rice 播期first日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 rice 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 rice 播期first日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 rice 播期first日 推进到成熟日
+  PASS  TR-04 集成 rice 播期first日 成熟日：mature/true/0
+  PASS  TR-04 集成 rice 播期first日 成熟日收获成功
+  PASS  TR-04 集成 rice 播期first日 收获事实：expected=-276990、timely=true、output>0
+  PASS  TR-04 集成 rice 播期last日 推进到 -770-04-30
+  PASS  TR-04 集成 rice 播期last日 播种成功
+  PASS  TR-04 集成 rice 播期last日 推进到成熟前一天
+  PASS  TR-04 集成 rice 播期last日 成熟前一天：filling/未熟/剩1天
+  PASS  TR-04 集成 rice 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE
+  PASS  TR-04 集成 rice 播期last日 成熟前一天收获被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  TR-04 集成 rice 播期last日 推进到成熟日
+  PASS  TR-04 集成 rice 播期last日 成熟日：mature/true/0
+  PASS  TR-04 集成 rice 播期last日 成熟日收获成功
+  PASS  TR-04 集成 rice 播期last日 收获事实：expected=-276931、timely=true、output>0
+  PASS  TR-04 集成 millet 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 millet 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 millet 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 millet 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 millet 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 millet 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 broomcorn 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 broomcorn 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 broomcorn 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 broomcorn 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 broomcorn 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 broomcorn 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 soybean 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 soybean 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 soybean 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 soybean 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 soybean 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 soybean 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 wheat 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 wheat 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 wheat 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 wheat 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 wheat 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 wheat 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 hemp 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 hemp 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 hemp 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 hemp 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 hemp 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 hemp 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 rice 播期前一日拒绝推进时钟
+  PASS  TR-04 集成 rice 播期前一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 rice 播期前一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 集成 rice 播期后一日拒绝推进时钟
+  PASS  TR-04 集成 rice 播期后一日拒绝 OUT_OF_PLANTING_WINDOW
+  PASS  TR-04 集成 rice 播期后一日拒绝 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  TR-04 双熟A：-770-09-01 播冬麦
+  PASS  TR-04 双熟A：冬麦播种成功
+  PASS  TR-04 双熟A：-769-05-01 收冬麦
+  PASS  TR-04 双熟A：冬麦成熟日收获成功
+  PASS  TR-04 双熟A：冬麦收后地力 72→67（耗4+连作1）；茬口当日空闲
+  PASS  TR-04 双熟A：冬麦收后当日（-769-05-01）可接播菽
+  PASS  TR-04 双熟A：-769-09-01 收菽
+  PASS  TR-04 双熟A：菽成熟日收获成功
+  PASS  TR-04 双熟A：菽养地后地力67→70（-1+4），last=soybean/streak=1
+  PASS  TR-04 对照B：-769-02-01 播粟
+  PASS  TR-04 对照B：单季粟播种成功
+  PASS  TR-04 对照B：-769-07-01 收粟
+  PASS  TR-04 对照B：单季粟收获成功
+  PASS  TR-04 对照C：-769-04-01 播菽
+  PASS  TR-04 对照C：单季菽播种成功
+  PASS  TR-04 对照C：-769-08-01 收菽
+  PASS  TR-04 对照C：单季菽收获成功
+  PASS  TR-04 双熟：冬麦→菽 两季谷物净产 > 单季粟与单季菽
+DOUBLECROP grain_wheat=164640 grain_soy_after_wheat=119040 double_total=283680 single_millet=226880 single_soy=124480
+  PASS  v2 快照外层版本=2、经济版本=2
+  PASS  单国只持有两个地区状态
+  PASS  初态读取：岐西 p01 空闲旱地 160 亩，地力 84，前作菽、连作 0
+  PASS  初态读取：空闲地派生字段为空/未成熟
+  PASS  初态读取：岐西 p02 在生冬麦 140 亩，sown -277311，expected -277071
+  PASS  初态在生冬麦：1/1 已出苗111日、距成熟 129 天，营养生长期
+  PASS  初态在生冬麦：5/10 成熟且恰在收获窗内
+  PASS  初态读取：岐西 p03 山坡非耕地 150 亩
+  PASS  初态读取：渭北 p01 空闲地力80、粟连作2
+  PASS  初态读取：渭北 p02 休耕中，since -277200，粟连作0、地力52
+  PASS  初态种子库六键齐全：QIN 水稻0，其余五种12000
+  PASS  初态副产品仅 fiber_units=0
+  PASS  list_region_plots 返回本地区 3 块
+  PASS  岐西：2 可耕 + 1 非耕，共 6 块/国
+  PASS  get_crop_calendar 返回日历与适宜度（岐西水稻适宜0）
+  PASS  get_crop_calendar 未知作物
+  PASS  get_crop_calendar 外国地区拒查
+  PASS  get_region_seed_balance 返回六键
+  PASS  get_region_byproducts 返回纤维 0
+  PASS  外国 plot 查询 CROSS_NATION_FORBIDDEN
+  PASS  外国地区列表查询 CROSS_NATION_FORBIDDEN
+  PASS  未知 plot 查询 UNKNOWN_PLOT
+  PASS  空 plot_id 查询 UNKNOWN_PLOT
+  PASS  CHU 初态水稻留种16000（get_region_seed_balance）
+  PASS  四国 v2 会话可创建：每国2地区×3地块，均不超过1块冬麦在生
+  PASS  sow 未知字段被拒
+  PASS  sow 未知字段被拒（无状态变化）
+  PASS  sow 缺 region_id 被拒
+  PASS  sow 缺 region_id 被拒（无状态变化）
+  PASS  sow 缺 crop_id 被拒
+  PASS  sow 缺 crop_id 被拒（无状态变化）
+  PASS  sow strict 必须布尔
+  PASS  sow strict 必须布尔（无状态变化）
+  PASS  sow area_mu 必须整数
+  PASS  sow area_mu 必须整数（无状态变化）
+  PASS  sow 未知作物被拒
+  PASS  sow 未知作物被拒（无状态变化）
+  PASS  sow 非耕地被拒
+  PASS  sow 非耕地被拒（无状态变化）
+  PASS  sow 已在生地块被拒
+  PASS  sow 已在生地块被拒（无状态变化）
+  PASS  sow 水稻不适用旱地 PLOT_KIND_MISMATCH
+  PASS  sow 水稻不适用旱地 PLOT_KIND_MISMATCH（无状态变化）
+  PASS  sow 别地区 plot 被拒
+  PASS  sow 别地区 plot 被拒（无状态变化）
+  PASS  sow 外国 plot 被拒
+  PASS  sow 外国 plot 被拒（无状态变化）
+  PASS  sow 外国 region 被拒
+  PASS  sow 外国 region 被拒（无状态变化）
+  PASS  sow 非播期被拒 OUT_OF_PLANTING_WINDOW
+  PASS  sow 非播期被拒 OUT_OF_PLANTING_WINDOW（无状态变化）
+  PASS  sow 非播期有错误信息说明月份窗口
+  PASS  推进到 2/1（允许粟播期开始）
+  PASS  sow 面积 0 被拒
+  PASS  sow 面积 0 被拒（无状态变化）
+  PASS  sow 面积超过地块 161 亩被拒
+  PASS  sow 面积超过地块 161 亩被拒（无状态变化）
+  PASS  sow 面积为负被拒 INVALID_AREA
+  PASS  sow 面积为负被拒 INVALID_AREA（无状态变化）
+  PASS  sow 岐西 p01 粟80亩成功
+  PASS  播种事实字段：请求/实播/用种/剩余/绝对日
+  PASS  播种后地块：growing 粟80亩，sown=-277170，expected=-277020，fallow_since=-1
+  PASS  播种后派生：2/1 出苗期 emergence，未成熟，剩余150天，期限9/10
+  PASS  播种只扣 seed_store 对应粟种（12000→11520），其它种子不动
+  PASS  渭北种子未受影响
+  PASS  已出苗地块再次播种被拒 PLOT_BUSY
+  PASS  已出苗地块再次播种被拒 PLOT_BUSY（无状态变化）
+  PASS  岐西 p02 仍在生冬麦未被误改
+  PASS  渭北 p02 仍为休耕（1/30 结算后52→54）、未因岐西播种改变
+  PASS  strict=true 种子不足整笔拒 INSUFFICIENT_SEED
+  PASS  strict=true 种子不足整笔拒 INSUFFICIENT_SEED（无状态变化）
+  PASS  strict 拒后未写任何 sow 事实
+  PASS  strict=false 种子不足自动缩播成功
+  PASS  缩播到 floor(800/6)=133 亩，短播27亩=162合，余种2合
+  PASS  缩播后状态：sown_area_mu=133，seed_store=2，其它粮种/别地区不变
+  PASS  strict=true 但种子足额（100亩需600合≤800）成功
+  PASS  strict 足额不缩播、shortfall=0、strict_requested=true
+  PASS  非 strict 但种子不足一亩（5<6）拒 NO_AFFORDABLE_AREA
+  PASS  非 strict 但种子不足一亩（5<6）拒 NO_AFFORDABLE_AREA（无状态变化）
+  PASS  strict 且种子不足一亩→INSUFFICIENT_SEED
+  PASS  strict 且种子不足一亩→INSUFFICIENT_SEED（无状态变化）
+  PASS  缩播/拒播均不触碰常规粮仓与军粮：种子账仍为5
+  PASS  粟种0不能拿其它种子替代（NO_AFFORDABLE_AREA）
+  PASS  粟种0不能拿其它种子替代（NO_AFFORDABLE_AREA）（无状态变化）
+  PASS  内存副本：p01 起点 80/无前作/streak0 可初始化
+  PASS  粟连作：-770-02-01 到达
+  PASS  粟连作：-770 播种成功（整块160亩）
+  PASS  粟连作：-770-07-01 到达成熟日
+  PASS  粟连作：-770 收获成功
+  PASS  粟连作：-770 收获事实纯基准、及时、grain
+  PASS  粟连作：-769-02-01 到达
+  PASS  粟连作：-769 播种成功（整块160亩）
+  PASS  粟连作：-769-07-01 到达成熟日
+  PASS  粟连作：-769 收获成功
+  PASS  粟连作：-769 收获事实纯基准、及时、grain
+  PASS  粟连作：-768-02-01 到达
+  PASS  粟连作：-768 播种成功（整块160亩）
+  PASS  粟连作：-768-07-01 到达成熟日
+  PASS  粟连作：-768 收获成功
+  PASS  粟连作：-768 收获事实纯基准、及时、grain
+  PASS  粟连作三年地力 80→75→68→59（耗地5+连作0/2/4）
+  PASS  三年后田块状态：idle/粟/streak3/地力59，sown/expected/sown_area清零
+  PASS  轮作：-770 播粟
+  PASS  轮作：-770 收粟→75
+  PASS  轮作：-770 收粟后地力75/streak1
+  PASS  轮作：-769-04-01 播菽（整块160亩）
+  PASS  轮作：播菽扣菽种 8×160=1280，不扣粟种
+  PASS  轮作：-769-08-01 收菽成功
+  PASS  菽养地：整块前75 耗1 豆固氮+4→78，连作0，新 streak1
+  PASS  轮作：-768-02-01 再播粟
+  PASS  轮作：-768-07-01 收粟成功
+  PASS  轮作：粟后菽再粟不连作，前78 耗5→73，streak归1
+  PASS  轮作三年地力 80→75→78→73
+  PASS  部分播种：第一年80亩
+  PASS  部分播种：第一年收
+  PASS  部分播种第一年：耗地 ceil(5×80/160)=3，地力80→77，streak1
+  PASS  部分播种：第二年80亩
+  PASS  部分播种第二年：耗地3、连作 ceil(2×80/160)=1，77→73
+  PASS  部分播种第二年后 streak=2
+  PASS  地力2：播粟成功
+  PASS  地力2：收粟成功并夹到0
+  PASS  地力夹取下限：raw -3→0，clamp_adjustment=+3
+  PASS  地力98：播菽成功
+  PASS  地力98：收菽成功并夹到100
+  PASS  地力夹取上限：98-1+4=101→100，clamp=-1
+  PASS  冬麦跨年：推进到 -770-05-10（岐西 p02 成熟日）
+  PASS  未播种的空闲地不能收获 PLOT_HAS_NO_CROP
+  PASS  未播种的空闲地不能收获 PLOT_HAS_NO_CROP（无状态变化）
+  PASS  冬麦：-770-05-10 跨年收获成功
+  PASS  冬麦收获事实：成熟日=5/10、收获日=5/10、timely=true、grain
+  PASS  冬麦地力：前72，耗地4，连作 streak1→2 扣1，后67
+  PASS  冬麦收获不改种子账（种子与收获物分账）；收获事实直达 buffer 口径
+  PASS  冬麦收获后：p02 idle、crop=''、last=wheat、streak2、fert67、sown/expected/sown_area归零
+  PASS  已收地块不能重复收获 PLOT_HAS_NO_CROP
+  PASS  已收地块不能重复收获 PLOT_HAS_NO_CROP（无状态变化）
+  PASS  晚收：楚·云梦 p02 初始冬麦 expected -277036（-770-06-15）
+  PASS  晚收：推进到成熟日 -770-06-15
+  PASS  楚冬麦成熟日6/15：mature，timely deadline=7/30
+  PASS  楚冬麦成熟日当天收获成功
+  PASS  楚冬麦当天 timely=true
+  PASS  超过窗口（8/1）仍可收（仅不 timely，产量不扣在 W3-02 基准）
+  PASS  晚收：8/1 收冬麦成功
+  PASS  晚收事实：timely=false，其他仍按无天气基准，地力74-4=70、streak1
+  PASS  在生冬麦地块不能套种麻（PLOT_BUSY）
+  PASS  麻：4/1 播种全部160亩
+  PASS  麻播种：耗种7×160=1120，剩余10880
+  PASS  麻：expected=sown(4/1)+100 天、阶段随 elapsed
+  PASS  麻：成熟日到达
+  PASS  麻：成熟日收获成功
+  PASS  纤维产物 output_kind=fiber；base_output_per_mu=900；产出按地力84因子计算
+  PASS  麻：byproducts.fiber_units 增加 output_units；种子账不变
+  PASS  麻收获地力：84-4=80、streak1、last_crop=hemp
+  PASS  麻：不产生任何 grain/seed_store 入账
+  PASS  早收测试：4/1 播麻
+  PASS  麻未成熟提前收割被拒 CROP_NOT_MATURE
+  PASS  麻未成熟提前收割被拒 CROP_NOT_MATURE（无状态变化）
+  PASS  早收拒后地块仍在生、未成熟、时钟未异常
+  PASS  set_fallow 非耕地被拒 PLOT_NOT_CULTIVABLE
+  PASS  set_fallow 非耕地被拒 PLOT_NOT_CULTIVABLE（无状态变化）
+  PASS  set_fallow 已休耕地被拒 PLOT_ALREADY_FALLOW
+  PASS  set_fallow 已休耕地被拒 PLOT_ALREADY_FALLOW（无状态变化）
+  PASS  set_fallow 在生冬麦被拒 PLOT_BUSY
+  PASS  set_fallow 在生冬麦被拒 PLOT_BUSY（无状态变化）
+  PASS  set_fallow 外国 plot 被拒 CROSS_NATION_FORBIDDEN
+  PASS  set_fallow 外国 plot 被拒 CROSS_NATION_FORBIDDEN（无状态变化）
+  PASS  set_fallow 外国 region 被拒 CROSS_NATION_FORBIDDEN
+  PASS  set_fallow 外国 region 被拒 CROSS_NATION_FORBIDDEN（无状态变化）
+  PASS  set_fallow 合法：江汉 p01 设为休耕
+  PASS  fallow_start 事实：fertility_at_start=72、streak_at_start=1、date=3/1
+  PASS  set_fallow 后状态：fallow、fallow_since=3/1，fertility/streak/last保持
+  PASS  休耕地同日可播水稻10亩
+  PASS  播种后 fallow_since 清 -1，幼龄/3/1播种
+  PASS  同日休耕未清连作：8/1 收稻成功
+  PASS  反例A：新 streak=2，小亩连作扣1，地力72-1-1=70（连作未清）
+  PASS  正例B：3/1 set_fallow
+  PASS  正例B：3/30休耕恢复此前为稻 streak1→0，地力72→73（+1）
+  PASS  正例B：fallow_recovery 事实日期3/30及幂等键 fallow_recovery|CHU|-770|3
+  PASS  正例B：4/1 播水稻10亩
+  PASS  正例B：收稻成功
+  PASS  正例B：streak=1、连作扣0，地力73-1=72，优于反例A的70
+  PASS  月中休耕：3/2 set_fallow
+  PASS  月中休耕（3/2开始）：3/30不恢复，地力仍72、streak仍1、仍fallow
+  PASS  月中休耕：3月无该地块 fallow_recovery 事实
+  PASS  月中休耕：4/30整月后恢复，72→73、streak1→0并写事实
+  PASS  休耕结算 day=29 被拒 NOT_MONTH_END
+  PASS  day=29 拒写后状态/游标/账本不变
+  PASS  休耕结算非法 day=0/31/-1/32 被拒 INVALID_DATE
+  PASS  休耕结算非当前账期（当前1月，传2/30）拒 STALE_LABOR_MONTH
+  PASS  休耕结算未来年份拒 STALE_LABOR_MONTH
+  PASS  所有非法休耕结算拒写后快照逐字节不变
+  PASS  fallow_recovery 不能作为外部 economy_request kind
+  PASS  初始休耕（渭北 p02 52）：1/29尚未恢复，仍52
+  PASS  1/29→2/1 处理1/30结算触发休耕恢复成功
+  PASS  渭北 p02 1/30恢复事实：52→54(+2)，streak0→0，日期1/30
+  PASS  休耕幂等键 fallow_recovery|QIN|-770|1 落账为 true
+  PASS  同月重复调用：already_applied=true、facts=[]、不改状态
+  PASS  休耕恢复带宽：2/30结算 54→56(+2)
+  PASS  休耕恢复带宽：3/30结算 56→58(+2)
+  PASS  休耕恢复带宽：4/30结算 58→60(+2)
+  PASS  休耕恢复带宽：5/30结算 60→61(+1，进入60..79带宽)
+  PASS  渭北 p02 休耕地2/1可播粟（整块120亩）
+  PASS  播种后 p02 growing、sown120、fallow_since=-1、保留连作 streak0
+  PASS  休耕变在生后2/30结算不恢复、不写2月 fallow_recovery，地力保持54
+  PASS  2月末无该地块恢复事实，仍写月度幂等键（后续重放一致）
+  PASS  高肥休耕测试：9/1 播冬麦160亩
+  PASS  高肥休耕测试：-769-05-01 收冬麦成功
+  PASS  收冬麦后：fertility=80、last=wheat、streak=1（84-4）
+  PASS  高肥休耕测试：-769-05-01 收后即设休耕
+  PASS  地力80带宽恢复0但 streak1→0：fertility_before=80 recovery0 after80，streak 1→0，仍写事实
+  PASS  地力80且 streak0：6月p01不再写恢复事实，fertility保持80；月幂等键仍置true
+  PASS  初始在生冬麦（云梦 p02）1/30不参与休耕恢复、不写事实
+  PASS  整年推进360天成功，时钟到 -769-01-01
+  PASS  岁末：12月 year_end_population 与 fallow_recovery 幂等键存在、出生死亡事实已落账
+  PASS  含岁末人口/分月休耕恢复事实的 v2 快照可重载且字节一致
+  PASS  快照测试流程推进
+  PASS  快照场景末年状态：岐西 p01 fallow 地力80 streak0；p02 冬麦成熟未收
+  PASS  丰富快照含 sow/harvest/fallow_start/fallow_recovery
+  PASS  v2 快照重载成功
+  PASS  v2 快照重载后 canonical 逐字节一致，外层/经济版本均2
+  PASS  from_snapshot_v2 显式入口同样成功且一致
+  PASS  clone() 成功
+  PASS  clone 初始快照与原会话一致
+  PASS  clone 独立推进到翌年2/1、休耕地播粟50亩成功，且无在生作物的 harvest 被拒
+  PASS  clone 变更后：p01 growing 粟50亩；原会话仍 fallow 且快照字节不变
+  PASS  clone 的时钟/状态不泄漏回原会话
+  PASS  create_v2 非标准开局年 -769 被拒
+  PASS  create_v2 非正月开局 start_month=2 被拒
+  PASS  create_v2 用 v1 旧表被拒
+  PASS  v1 EconomySession.create 仍成功
+  PASS  v1 快照外层版本=1、经济版本=1、无 plots
+  PASS  v1 快照可恢复且字节一致（旧行为不回归）
+  PASS  v1 快照不能拿 v2 新表恢复（版本不匹配）
+  PASS  v2 快照不能拿 v1 缺表恢复
+  PASS  快照篡改拒绝：外层版本3
+  PASS  快照篡改拒绝：经济版本改成1
+  PASS  快照篡改拒绝：表哈希改0
+  PASS  快照篡改拒绝：active_nation改为JIN（与W1不符）
+  PASS  快照篡改拒绝：少一个地区
+  PASS  快照篡改拒绝：少一块地
+  PASS  快照篡改拒绝：plots 顺序颠倒
+  PASS  快照篡改拒绝：plot id 被改名
+  PASS  快照篡改拒绝：plot 面积被改
+  PASS  快照篡改拒绝：plot cultivable 被改
+  PASS  快照篡改拒绝：plot kind 被改
+  PASS  快照篡改拒绝：已休耕地被改 idle（重放不符）
+  PASS  快照篡改拒绝：地力被改高1（重放不符）
+  PASS  快照篡改拒绝：休耕地 streak 被改
+  PASS  快照篡改拒绝：fallow_since 被挪后一天
+  PASS  快照篡改拒绝：plot 含派生字段 growth_stage
+  PASS  快照篡改拒绝：种子库被加1
+  PASS  快照篡改拒绝：种子库少 hemp
+  PASS  快照篡改拒绝：种子库负值
+  PASS  快照篡改拒绝：byproducts 负值
+  PASS  快照篡改拒绝：byproducts 多出 grain_units
+  PASS  快照篡改拒绝：next_fact_id 与账本不符
+  PASS  快照篡改拒绝：幂等键值改 false
+  PASS  快照篡改拒绝：未知幂等键格式
+  PASS  快照篡改拒绝：尚未结算的当月8月休耕幂等键
+  PASS  快照篡改拒绝：删除已有休耕幂等键
+  PASS  快照篡改拒绝：异国休耕幂等键
+  PASS  快照篡改拒绝：幂等键月份带前导零（非规范键）
+  PASS  快照篡改拒绝：幂等键月份带正号（非规范键）
+  PASS  快照篡改拒绝：harvest 事实 output_units 被改+1
+  PASS  快照篡改拒绝：harvest 事实地力结果被联动改低（重放不符）
+  PASS  快照篡改拒绝：账本删最后一条（重放/游标不符）
+  PASS  快照篡改拒绝：账本重复末条
+  PASS  快照篡改拒绝：next_request_id 被改为 0（非正整数）
+  PASS  TR-01：5/9 无参 get_plot 冬麦未熟（提前1日，stage filling，days_to=1）
+  PASS  TR-01：5/10 到成熟日
+  PASS  TR-01：成熟日无参 get_plot 返回 mature/true/0
+  PASS  TR-01：成熟日无参 list_region_plots 同报 mature/true/0
+  PASS  TR-01：5/12 到达成熟后第2日
+  PASS  TR-01：5/12 无参查询保持 mature/true/0（不因月初占位回退）
+  PASS  TR-01：5/12 无参 list_region_plots 同样按真实日
+  PASS  TR-01：显式 today_abs_value 仍可覆写查询日期（5/9→未熟1天）
+  PASS  TR-02 前置：QIN 推进30天到 -770-02-01
+  PASS  TR-02 前置：1月结算仅1条 fallow_recovery（渭北 p02 52→54）
+  PASS  TR-02 前置：合法快照可从 v2 恢复
+  PASS  TR-02 篡改夹具：键仍为 true、事实删空、肥力回退52、游标1
+  PASS  TR-02：删事实+回退状态但保留闭账键被拒
+  PASS  TR-02：只删恢复事实被拒
+  PASS  TR-03：同月同地块重复恢复并同步加肥到56被拒（重复）
+  PASS  TR-03：重复恢复事实但状态只加一次也被拒
+  PASS  TR-05 肥力0 连作麦整块：耗4+连作1、raw=-5→after0、夹取+5
+  PASS  TR-05 肥力1 连作麦整块：耗4+连作1、raw=-4→after0、夹取+4
+  PASS  TR-05 肥力99 整块菽：raw=102→after100、夹取-2
+  PASS  TR-05 肥力100 整块菽：raw=103→after100、夹取-3
+  PASS  TR-05 肥力0 收获推进到2/1
+  PASS  TR-05 肥力0 播粟成功（不因低肥力被拒）
+  PASS  TR-05 肥力0 推进到7/1
+  PASS  TR-05 肥力0 收获成功
+  PASS  TR-05 肥力0 实收事实：raw=-5→after0、夹取+5、地块肥力0
+  PASS  TR-05 肥力1 收获推进到2/1
+  PASS  TR-05 肥力1 播粟成功（不因低肥力被拒）
+  PASS  TR-05 肥力1 推进到7/1
+  PASS  TR-05 肥力1 收获成功
+  PASS  TR-05 肥力1 实收事实：raw=-4→after0、夹取+4、地块肥力0
+  PASS  TR-05 肥力99 收获推进到4/1
+  PASS  TR-05 肥力99 播菽成功
+  PASS  TR-05 肥力99 推进到8/1
+  PASS  TR-05 肥力99 收获成功
+  PASS  TR-05 肥力99 实收事实：raw=102→after100、夹取-2、地块肥力100
+  PASS  TR-05 肥力100 收获推进到4/1
+  PASS  TR-05 肥力100 播菽成功
+  PASS  TR-05 肥力100 推进到8/1
+  PASS  TR-05 肥力100 收获成功
+  PASS  TR-05 肥力100 实收事实：raw=103→after100、夹取-3、地块肥力100
+  PASS  TR-05 部分亩推进到2/1
+  PASS  TR-05 部分亩播粟80亩成功
+  PASS  TR-05 部分亩推进到7/1
+  PASS  TR-05 部分亩收获成功
+  PASS  TR-05 部分亩实收：肥力84-3=81（耗地ceil3、无连作）、单产×80亩
+  PASS  TR-05 注入失败：推进到 -770-12-30
+  PASS  TR-05 岁末注入失败：ok=false、w3_rolled_back=true、错误形态为注入失败
+  PASS  TR-05 岁末失败后：规范化快照逐字相等、时钟停 12/30、无12月恢复事实、账本/next_fact_id/幂等键全恢复
+  PASS  TR-05 岁末注入只触发一次：重试 run_day 成功
+  PASS  TR-05 重试成功仅一次：进入 -769-01-01，12月恢复仅1条事实，两条幂等键各=true，快照可恢复
+  PASS  TR-07 推进到冬麦成熟 5/10
+  PASS  TR-07 收初始冬麦（streak2）
+  PASS  TR-07 麦收后 p02 idle/last=wheat/streak2
+  PASS  TR-07 收麦当日接播菽（换茬）
+  PASS  TR-07 推进到菽成熟 9/7
+  PASS  TR-07 收换茬菽
+  PASS  TR-07 麦→菽后 p02 last=soybean/streak1（不是3）
+  PASS  TR-07 换茬收获后 v2 快照重放恢复成功
+  PASS  TR-07 恢复后规范化快照逐字一致、last=soybean/streak1
+  PASS  v2 工日申请绑定真实旱地 plot_id 成功
+  PASS  v2 工日 allocation 写入 farm_core=100
+  PASS  v2 工日 farm_core 不能绑定牧场（ASSET_TYPE_MISMATCH）
+  PASS  v2 工日 farm_core 不能绑定牧场（ASSET_TYPE_MISMATCH）（无状态变化）
+  PASS  v2 工日 farm_core 不能绑定外国地块（CROSS_NATION_FORBIDDEN）
+  PASS  v2 工日 farm_core 不能绑定外国地块（CROSS_NATION_FORBIDDEN）（无状态变化）
+  PASS  v2 工日 farm_core 同国不同地区地块被拒 CROSS_NATION_FORBIDDEN
+  PASS  v2 工日 farm_core 同国不同地区地块被拒 CROSS_NATION_FORBIDDEN（无状态变化）
+  PASS  v2 工日 farm_core 不能绑定非耕地（ASSET_TYPE_MISMATCH）
+  PASS  v2 工日 farm_core 不能绑定非耕地（ASSET_TYPE_MISMATCH）（无状态变化）
+  PASS  v2 工日 pasture_herding 可绑定本地区牧场 plot_id
+  PASS  v2 工日 pasture_herding=50 写入
+  PASS  v2 工日 pasture_herding 绑定旱地被拒 ASSET_TYPE_MISMATCH
+  PASS  v2 工日 farm_core 不带 plot_id 仍成功（旧 W3-01 申请不回归）
+  PASS  v2 混合工日申请前合法后非法整笔回滚
+  PASS  v2 混合工日申请前合法后非法整笔回滚（无状态变化）
+  PASS  失败播种后经济快照/时钟/种子逐字节不变
+  PASS  失败播种后经济快照/时钟/种子逐字节不变（无状态变化）
+  PASS  失败播种后紧接着合法播种成功
+  PASS  失败回滚不污染 next_request_id：仅写入一次合法 sow
+  PASS  确定性：两独立会话初始快照一致，同 table_hash
+  PASS  确定性：goto 后两同种子会话快照逐字节一致
+  PASS  确定性：sow 后两同种子会话快照逐字节一致
+  PASS  确定性：advance 后两同种子会话快照逐字节一致
+  PASS  确定性：harvest 后两同种子会话快照逐字节一致
+  PASS  确定性：不同种子只影响 W1 随机流，不影响 W3 农艺初态与播种/收获结果
+  PASS  纤维上限守卫：4/1 播麻
+  PASS  麻收获后纤维超 MAX_FACT_VALUE 被拒 BYPRODUCT_LIMIT_EXCEEDED
+  PASS  麻收获后纤维超 MAX_FACT_VALUE 被拒 BYPRODUCT_LIMIT_EXCEEDED（无状态变化）
+  PASS  全部测试期间数据表未被改写
+W3-02 TESTS passed=613 failed=0

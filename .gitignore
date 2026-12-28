@@ -2,6 +2,8 @@
 .godot/
 N1_灰盒/godot/.godot/
 *.translation
+# 文档/证据图片不是游戏资源，禁止 Godot 为其生成 .import
+N1_灰盒/docs/**/*.import
 
 # ---- 本地预览、测试临时文件与备份 ----
 .preview/

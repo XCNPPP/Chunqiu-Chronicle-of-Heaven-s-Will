@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n1.local/schema/plot.schema.json",
+  "title": "地块定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "region_id", "area_mu", "soil_grade", "initial_fertility", "irrigation_source", "status", "tags"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "region_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,63}$"},
+    "area_mu": {"type": "number", "minimum": 0},
+    "soil_grade": {"type": "integer", "minimum": 1, "maximum": 5},
+    "initial_fertility": {"type": "integer", "minimum": 0, "maximum": 100},
+    "irrigation_source": {"type": "string", "enum": ["none", "rainfed", "river", "well", "pond", "embankment"]},
+    "status": {"type": "string", "enum": ["arable", "fallow", "woodland", "pasture", "homestead", "mining", "marsh"]},
+    "tags": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+    "description": {"type": "string", "maxLength": 500}
+  }
+}

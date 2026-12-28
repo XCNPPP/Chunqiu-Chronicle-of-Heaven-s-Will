@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_diet_params",
+  "adult_male_monthly_ration_he": 4,
+  "ration_coeff_bp": {
+    "child_0_11": {
+      "male": 4500,
+      "female": 4500
+    },
+    "teen_12_15": {
+      "male": 7500,
+      "female": 7000
+    },
+    "adult_16_59": {
+      "male": 10000,
+      "female": 8500
+    },
+    "elder_60_plus": {
+      "male": 7500,
+      "female": 7000
+    }
+  },
+  "opening_food_months": 5,
+  "opening_food_crop": "millet",
+  "edible_crops": [
+    "millet",
+    "broomcorn",
+    "soybean",
+    "wheat",
+    "rice"
+  ],
+  "diversity_points_per_crop": 8,
+  "max_edible_crop_kinds": 5,
+  "stale_after_days": 180,
+  "freshness_points_max": 30,
+  "meat_target_bp": 500,
+  "meat_points_max": 30,
+  "satiety_loss_full_gap_points": 60,
+  "satiety_recovery_points": 10,
+  "initial_satiety": 100,
+  "initial_diet_health": 100
+}

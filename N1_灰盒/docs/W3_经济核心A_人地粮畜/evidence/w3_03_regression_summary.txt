@@ -1,0 +1,20 @@
+W3-03 full regression (real headless runs, Godot console logs)
+Godot v4.7.2.stable.official.ed1daf0bf | branch n1-greybox
+日期：2026-12-27（第八轮：labor_allocation 权威元数据绑定/规范重演、公开暖冬因果与暖冬时间语义校验；旧计数为历史）
+
+w1     : exit=0 | passed=223 failed=0 | errorLines=0
+w2_01  : exit=0 | passed=60 failed=0 | errorLines=0
+w2_02  : exit=0 | passed=99 failed=0 | errorLines=0
+w2_03  : exit=0 | passed=103 failed=0 | errorLines=0
+w2_04  : exit=0 | passed=102 failed=0 | errorLines=0
+w2_05  : exit=0 | passed=150 failed=0 | errorLines=0
+w2_06  : exit=0 | passed=64 failed=0 | errorLines=0
+w3_01  : exit=0 | passed=352 failed=0 | errorLines=0
+w3_02  : exit=0 | passed=613 failed=0 | errorLines=0
+w3_03  : exit=0 | passed=449 failed=0 | errorLines=0
+
+TOTAL: passed=2215 failed=0
+
+capture_w3_03_evidence.gd: exit=0；control_net=31500 fertilized_net=32620 roundtrip=true。
+
+STATUS: ALL SUITES EXIT=0, errorLines=0

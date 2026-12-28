@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "table_id": "w3_disaster_params",
+  "region_ids": [
+    "qin_weibei",
+    "qin_qixi",
+    "jin_jinbeiyuan",
+    "jin_fenghui",
+    "qi_linzi",
+    "qi_haibin",
+    "chu_jianghan",
+    "chu_yunmeng"
+  ],
+  "drought": {
+    "moisture_max_points": 28,
+    "min_consecutive_months": 2,
+    "loss_bp_by_crop": {
+      "millet": 1400,
+      "broomcorn": 1000,
+      "soybean": 2200,
+      "wheat": 2000,
+      "rice": 3500,
+      "hemp": 1800
+    },
+    "stage_factor_bp": [
+      6000,
+      8500,
+      10000,
+      11000,
+      3000
+    ]
+  },
+  "waterlog": {
+    "moisture_min_points": 88,
+    "min_consecutive_months": 1,
+    "loss_bp_by_crop": {
+      "millet": 1200,
+      "broomcorn": 1400,
+      "soybean": 1800,
+      "wheat": 1500,
+      "rice": 2400,
+      "hemp": 1600
+    },
+    "stage_factor_bp": [
+      8000,
+      9500,
+      11000,
+      12000,
+      3000
+    ]
+  },
+  "pest": {
+    "base_trigger_bp_by_region": {
+      "qin_weibei": 900,
+      "qin_qixi": 1000,
+      "jin_jinbeiyuan": 800,
+      "jin_fenghui": 900,
+      "qi_linzi": 1100,
+      "qi_haibin": 1000,
+      "chu_jianghan": 1400,
+      "chu_yunmeng": 1500
+    },
+    "vulnerable_months_by_crop": {
+      "millet": [
+        5,
+        6,
+        7
+      ],
+      "broomcorn": [
+        5,
+        6,
+        7
+      ],
+      "soybean": [
+        5,
+        6,
+        7
+      ],
+      "wheat": [
+        3,
+        4,
+        5
+      ],
+      "rice": [
+        6,
+        7,
+        8
+      ],
+      "hemp": [
+        5,
+        6,
+        7
+      ]
+    },
+    "moisture_dry_below_points": 35,
+    "moisture_wet_above_points": 78,
+    "dry_factor_bp": 13000,
+    "moderate_factor_bp": 6000,
+    "wet_factor_bp": 8500,
+    "loss_bp_by_crop": {
+      "millet": 900,
+      "broomcorn": 800,
+      "soybean": 1000,
+      "wheat": 700,
+      "rice": 1200,
+      "hemp": 1100
+    },
+    "stage_factor_bp": [
+      6000,
+      10000,
+      12000,
+      9000,
+      3000
+    ],
+    "protection_remain_bp": 4500
+  },
+  "frost": {
+    "base_probability_bp_by_region": {
+      "qin_weibei": 1500,
+      "qin_qixi": 1400,
+      "jin_jinbeiyuan": 1600,
+      "jin_fenghui": 1500,
+      "qi_linzi": 1100,
+      "qi_haibin": 1200,
+      "chu_jianghan": 650,
+      "chu_yunmeng": 600
+    },
+    "draw_months": [
+      1,
+      2,
+      3,
+      4,
+      10,
+      11,
+      12
+    ],
+    "month_factor_bp": [
+      12000,
+      10000,
+      10000,
+      6000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4000,
+      7000,
+      11000
+    ],
+    "vulnerable_months_by_crop": {
+      "millet": [
+        3,
+        4,
+        10
+      ],
+      "broomcorn": [
+        3,
+        4
+      ],
+      "soybean": [
+        4,
+        10
+      ],
+      "wheat": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rice": [
+        4,
+        10
+      ],
+      "hemp": [
+        3,
+        4,
+        10
+      ]
+    },
+    "loss_bp_by_crop": {
+      "millet": 1300,
+      "broomcorn": 1200,
+      "soybean": 1500,
+      "wheat": 700,
+      "rice": 2200,
+      "hemp": 1200
+    },
+    "stage_factor_bp": [
+      10000,
+      8000,
+      9000,
+      11000,
+      4000
+    ],
+    "protection_remain_bp": 4000
+  },
+  "reserved_w3_07_buffers": {
+    "drought_buffer_bp_by_region": {
+      "jin_fenghui": 0,
+      "chu_yunmeng": 0,
+      "qin_qixi": 0,
+      "qin_weibei": 0,
+      "qi_haibin": 0,
+      "jin_jinbeiyuan": 0,
+      "qi_linzi": 0,
+      "chu_jianghan": 0
+    },
+    "waterlog_drain_bp_by_region": {
+      "jin_fenghui": 0,
+      "chu_yunmeng": 0,
+      "qin_qixi": 0,
+      "qin_weibei": 0,
+      "qi_haibin": 0,
+      "jin_jinbeiyuan": 0,
+      "qi_linzi": 0,
+      "chu_jianghan": 0
+    },
+    "dyke_protection_bp_by_region": {
+      "jin_fenghui": 0,
+      "chu_yunmeng": 0,
+      "qin_qixi": 0,
+      "qin_weibei": 0,
+      "qi_haibin": 0,
+      "jin_jinbeiyuan": 0,
+      "qi_linzi": 0,
+      "chu_jianghan": 0
+    }
+  }
+}

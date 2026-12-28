@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "table_id", "region_ids", "initial_amendments", "plough_valid_days", "amendment_types", "operations_by_crop", "harvest_shortfall_loss_bp_by_crop", "management"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "table_id": {"type": "string", "const": "w3_operation_params"},
+    "region_ids": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "string"}},
+    "initial_amendments": {"type": "object"},
+    "plough_valid_days": {"type": "integer", "minimum": 1, "maximum": 360},
+    "amendment_types": {"type": "object"},
+    "operations_by_crop": {"type": "object"},
+    "harvest_shortfall_loss_bp_by_crop": {"type": "object"},
+    "management": {"type": "object"}
+  }
+}
