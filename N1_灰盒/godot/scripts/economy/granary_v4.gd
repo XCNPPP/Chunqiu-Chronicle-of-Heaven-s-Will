@@ -754,7 +754,7 @@ static func check_fact(c: RefCounted, f: Dictionary, expected_id: int, rid: Stri
 
 ## v4 认证：先由冻结的 W3-03 规范重演认证农艺、天气、灾害与产量；
 ## 再从十一表可信初态独立重放粮仓，绝不信任候选快照中的库存数值或损耗结果。
-static func replay_and_verify(c: RefCounted, y: int, m: int, d: int) -> String:
+static func replay_and_verify(c: RefCounted, y: int, m: int, d: int, v6_ledger: Array = []) -> String:
 	# 1) 九表投影上的 W3-03 冻结重演。仅移除 v4 自己追加的过账元数据，不修改实际账本。
 	var v3tables: Dictionary = {}
 	for key in EconomyLoader.V3_TABLE_KEYS:
@@ -772,7 +772,7 @@ static func replay_and_verify(c: RefCounted, y: int, m: int, d: int) -> String:
 	v._setup(v3tables, EconomyLoader.hash_tables_v3(v3tables), 3)
 	v._state = c._state.duplicate(true)
 	v._state.erase("granaries")
-	var derr: String = v._replay_agronomy_v3(sanitized)
+	var derr: String = v._replay_agronomy_v3(sanitized, v6_ledger)
 	if derr != "":
 		return derr
 

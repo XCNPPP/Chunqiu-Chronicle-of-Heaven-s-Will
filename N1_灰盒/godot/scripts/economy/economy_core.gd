@@ -4253,7 +4253,7 @@ func _validate_yield_breakdown_v3(b: Dictionary, f: Dictionary, rid: String) -> 
 
 ## v3 快照语义复核：从可信标准初态独立重演全部天气/灾害/田管/播种/休耕/收获事实，再比对最终 agronomy。
 ## 不复用被检对象的 state 或游标；事实本身仍先通过逐条规范校验与工日台账对账。
-func _replay_agronomy_v3(ledger: Array) -> String:
+func _replay_agronomy_v3(ledger: Array, v6_ledger: Array = []) -> String:
 	var created: Dictionary = create_v3(_tables, str(_state["active_nation_id"]), -770, 1)
 	if not bool(created.get("ok", false)):
 		return "agronomy 重演初态创建失败"
@@ -4266,12 +4266,61 @@ func _replay_agronomy_v3(ledger: Array) -> String:
 	# operation/area_mu/crop_id。持久化 demands/archive 已与账本绑定，仅作对账副本；
 	# 这里的动作必须从账本事实重建，并在规范初态上重新检查原始申请条件。
 	var harvest_derived_kinds: Array = ["weather_month", "disaster", "management_operation", "management_shortfall", "harvest_yield", "fallow_recovery"]
+	# v6 月结粪肥事实（livestock_month）由 v6 独立账本承载、不在 core 台账里：先校验成链，
+	# 再与 core 事实按日期交错应用。tick 的阶段先看推进前时钟、八阶段成功后才推日：
+	# 玩家在时钟日 30 发起的 core 请求先入账，随后 run_day 才在日 30 的 settlement 阶段
+	# 执行 v6 月结并补记 livestock_month（日期同为 30 日）。因此同一天的顺序是
+	# 该日 core 事实在前、livestock_month 在后：只有 abs < 当前 core 事实日期时才提前应用。
+	var live_entries: Array = []
+	var last_live_abs: int = -9007199254740992
+	var seen_live_ym: Dictionary = {}
+	for v6v in v6_ledger:
+		if typeof(v6v) != TYPE_DICTIONARY:
+			continue
+		var v6f: Dictionary = v6v
+		if str(v6f.get("kind", "")) != "livestock_month":
+			continue
+		var lfid: int = int(v6f.get("fact_id", 0)) if _is_int_in(v6f.get("fact_id", null), 0, 9007199254740992) else 0
+		var lrid: String = str(v6f.get("region_id", ""))
+		if not rids.has(lrid):
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s 不属于重演地区" % [lfid, lrid]
+		var ly_v: Variant = v6f.get("year", null)
+		var lm_v: Variant = v6f.get("month", null)
+		var ld_v: Variant = v6f.get("day", null)
+		if not _is_int_in(ly_v, -100000, 100000) or not _is_int_in(lm_v, 1, 12) or not _is_int_in(ld_v, 1, 30):
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s 日期非法" % [lfid, lrid]
+		var ly: int = int(ly_v)
+		var lm: int = int(lm_v)
+		var ld: int = int(ld_v)
+		var labs: int = Agronomy.abs_day(ly, lm, ld)
+		if labs < last_live_abs:
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s 日期逆序（%d-%02d-%02d）" % [lfid, lrid, ly, lm, ld]
+		last_live_abs = labs
+		var ym_key: String = "%s|%d|%d" % [lrid, ly, lm]
+		if seen_live_ym.has(ym_key):
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s 同月重复的 livestock_month（%d-%02d）" % [lfid, lrid, ly, lm]
+		seen_live_ym[ym_key] = true
+		var before_v: Variant = v6f.get("amendments_manure_before_units", null)
+		var added_v: Variant = v6f.get("manure_added_units", null)
+		var after_v: Variant = v6f.get("amendments_manure_after_units", null)
+		if not _is_int_in(before_v, 0, 9007199254740992) or not _is_int_in(added_v, 0, 9007199254740992) or not _is_int_in(after_v, 0, 9007199254740992):
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s 粪肥字段必须为非负整数（before=%s added=%s after=%s）" % [lfid, lrid, str(before_v), str(added_v), str(after_v)]
+		if int(after_v) != int(before_v) + int(added_v):
+			return "SNAPSHOT_LIVESTOCK_AMENDMENTS_INVALID：fact_id=%d region=%s after 必须等于 before+added（before=%d added=%d after=%d）" % [lfid, lrid, int(before_v), int(added_v), int(after_v)]
+		live_entries.append({"abs": labs, "region_id": lrid, "fact_id": lfid, "before": int(before_v), "added": int(added_v), "after": int(after_v)})
+	var live_i: int = 0
 	for fi_v in ledger:
 		var fi: Dictionary = fi_v
 		var kind: String = str(fi["kind"])
 		var y: int = int(fi["date"]["year"])
 		var m: int = int(fi["date"]["month"])
 		var d: int = int(fi["date"]["day"])
+		var fi_abs: int = Agronomy.abs_day(y, m, d)
+		while live_i < live_entries.size() and int(live_entries[live_i]["abs"]) < fi_abs:
+			var lerr: String = _replay_apply_livestock_amendments(scratch, live_entries[live_i])
+			if lerr != "":
+				return lerr
+			live_i += 1
 		if kind == "weather_month":
 			var wa: int = Agronomy.abs_day(y, m, d)
 			last_weather_abs = wa
@@ -4357,6 +4406,11 @@ func _replay_agronomy_v3(ledger: Array) -> String:
 			if not bool(fr2.get("ok", false)):
 				return "agronomy 重演休耕恢复失败：%s" % str(fr2.get("message", ""))
 			continue
+	while live_i < live_entries.size():
+		var lerr2: String = _replay_apply_livestock_amendments(scratch, live_entries[live_i])
+		if lerr2 != "":
+			return lerr2
+		live_i += 1
 	for wrp in scratch._ordered_region_ids():
 		var swp: Dictionary = scratch._state["agronomy"]["regions"][str(wrp)]["weather"]
 		var awp: Dictionary = _state["agronomy"]["regions"][str(wrp)]["weather"]
@@ -4396,6 +4450,15 @@ func _replay_agronomy_v3(ledger: Array) -> String:
 				if EconomyLoader.canonical_text(ea[dk]) != EconomyLoader.canonical_text(aa.get(dk)):
 					return "SNAPSHOT_AGRONOMY_MISMATCH：%s.%s 重演值=%s 快照值=%s" % [str(drid), str(dk), EconomyLoader.canonical_text(ea[dk]).left(420), EconomyLoader.canonical_text(aa.get(dk)).left(420)]
 		return "SNAPSHOT_AGRONOMY_MISMATCH：agronomy 无法由可信初态与台账事实确定性重放"
+	return ""
+
+func _replay_apply_livestock_amendments(scratch: RefCounted, entry: Dictionary) -> String:
+	var lrid: String = str(entry["region_id"])
+	var am: Dictionary = scratch._state["agronomy"]["regions"][lrid]["amendments"]
+	var cur: int = int(am["manure_units"])
+	if cur != int(entry["before"]):
+		return "SNAPSHOT_LIVESTOCK_AMENDMENTS_MISMATCH：fact_id=%d region=%s 粪肥链断：当前重演值=%d，事实 before=%d（added=%d after=%d）" % [int(entry["fact_id"]), lrid, cur, int(entry["before"]), int(entry["added"]), int(entry["after"])]
+	am["manure_units"] = int(entry["after"])
 	return ""
 
 static func from_snapshot_v3(snapshot: Variant, tables_input: Variant, expected_year: int, expected_month: int, expected_day: int = 1) -> Dictionary:

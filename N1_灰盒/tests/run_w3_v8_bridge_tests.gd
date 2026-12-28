@@ -172,7 +172,7 @@ func _v7_harvest_replay() -> String:
 	var h7: Dictionary = s7.economy_request({"kind": "harvest", "region_id": REG, "plot_id": "qin_qixi_p02"})
 	if not bool(h7.get("ok", false)):
 		return "ERR_V7_HARVEST:" + str(h7.get("error", ""))
-	return GranaryV4.replay_and_verify(s7._core, -770, 5, 10)
+	return GranaryV4.replay_and_verify(s7._core, -770, 5, 10, s7._v6._ledger)
 
 func _ckv(name: String, eco: Dictionary, bv: Variant, code: String, frag: String) -> bool:
 	var r: Dictionary = Bridge.validate_bridge_v1(eco, bv, {})
@@ -350,12 +350,9 @@ func _run() -> void:
 	ck("C16 res.fact canonical == ledger 桥事实 canonical", EconomyLoader.canonical_text(res1.get("fact", {})) == EconomyLoader.canonical_text(wf))
 	var vv: Dictionary = sc._bridge.validate_v8_session()
 	ck("C17 validate_v8_session() 通过（真实桥1后）", bool(vv.get("ok", false)), "code=%s err=%s" % [str(vv.get("code", "")), str(vv.get("error", ""))])
-	var gr_err: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10)
+	var gr_err: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10, sc._v6._ledger)
 	v7_replay_baseline = _v7_harvest_replay()
-	if v7_replay_baseline == "":
-		ck("C18 GranaryV4.replay_and_verify 含真实桥1事实全账本重演一致", gr_err == "", "v8='%s'" % gr_err)
-	else:
-		ck("C18 GranaryV4.replay_and_verify：v8 与 v7 对照夹具既有结论一致（前置既有差异 SNAPSHOT_AGRONOMY_MISMATCH，不由桥引入）", gr_err == v7_replay_baseline and gr_err.begins_with("SNAPSHOT_AGRONOMY_MISMATCH"), "v7='%s' v8='%s'" % [v7_replay_baseline, gr_err])
+	ck("C18 v7 对照夹具与 v8 含真实桥1事实全账本（传 v6 账本粪肥链）重演均为空串", v7_replay_baseline == "" and gr_err == "", "v7='%s' v8='%s'" % [v7_replay_baseline, gr_err])
 	# 幂等重放
 	var canon_c1: String = canon(sc)
 	var res_rep: Dictionary = sc._bridge.bridge_withdraw_general_to_treasury(REG, 100, rent_id)
@@ -1137,15 +1134,11 @@ func _run() -> void:
 	# granary replay_and_verify：非 v8 core 遇桥事实必须拒绝
 	var keep_flag: bool = bool(sc._core._v8_bridge_enabled)
 	sc._core._v8_bridge_enabled = false
-	var gr_off: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10)
+	var gr_off: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10, sc._v6._ledger)
 	sc._core._v8_bridge_enabled = keep_flag
-	var gr_on: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10)
-	if v7_replay_baseline == "":
-		ck("G06 非 v8 core 重演遇到 bridge_general_withdrawal 事实 → GRANARY_REPLAY_UNEXPECTED_FACT_KIND", gr_off.contains("GRANARY_REPLAY_UNEXPECTED_FACT_KIND"), gr_off)
-		ck("G07 恢复 _v8_bridge_enabled 后重演再次一致（空串）", bool(sc._core._v8_bridge_enabled) and gr_on == "", gr_on)
-	else:
-		ck("G06 非 v8 core 重演：v8(flag=false) 与 v7 既有基线结论一致（前置既有重演差异，不因桥开关产生新错误）", gr_off == v7_replay_baseline, "v7='%s' v8_off='%s'" % [v7_replay_baseline, gr_off])
-		ck("G07 恢复 _v8_bridge_enabled 后重演结论与非 v8 一致（桥事实不新增重演差异）", bool(sc._core._v8_bridge_enabled) and gr_on == gr_off, "v8_off='%s' v8_on='%s'" % [gr_off, gr_on])
+	var gr_on: String = GranaryV4.replay_and_verify(sc._core, -770, 5, 10, sc._v6._ledger)
+	ck("G06 非 v8 core 重演遇到 bridge_general_withdrawal 事实 → GRANARY_REPLAY_UNEXPECTED_FACT_KIND", gr_off.contains("GRANARY_REPLAY_UNEXPECTED_FACT_KIND"), gr_off)
+	ck("G07 恢复 _v8_bridge_enabled 后重演再次一致（空串）", bool(sc._core._v8_bridge_enabled) and gr_on == "", gr_on)
 
 	# ============================================================ H. core._check_fact 直接校验
 	print("-- H. core._check_fact --")
