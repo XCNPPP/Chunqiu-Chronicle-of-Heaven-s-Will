@@ -1,0 +1,1390 @@
+{
+  "step": "W4-01",
+  "name": "赋役",
+  "godot": "4.7.2-stable (official)",
+  "generated_at_utc": "2026-12-28T19:36:12",
+  "fixture": {
+    "clock_start": "-770-01-01",
+    "nation_id": "QIN",
+    "region_ids": [
+      "chu_jianghan",
+      "chu_yunmeng",
+      "jin_fenghui",
+      "jin_jinbeiyuan",
+      "qi_haibin",
+      "qi_linzi",
+      "qin_qixi",
+      "qin_weibei"
+    ],
+    "params": {
+      "schema_version": 1.0,
+      "table_id": "w4_fiscal_params",
+      "land_rent_bp": 1000.0,
+      "poll_per_adult_qian": 1.0,
+      "household_qian": 5.0,
+      "collection_cost_bp": 200.0,
+      "corvee_days_per_adult_male": 30.0,
+      "corvee_month_cap_days": 4.0,
+      "people_per_household": 5.0,
+      "busy_months": [
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0
+      ],
+      "corvee_months": [
+        1.0,
+        2.0,
+        10.0,
+        11.0,
+        12.0
+      ],
+      "collection_day": 15.0,
+      "distress_threshold_bp": 7000.0,
+      "distress_step_bp": 500.0,
+      "initial_treasury_cash_qian": 200000.0,
+      "initial_private_cash_qian_per_region": 100000.0,
+      "initial_treasury_grain_he": 0.0
+    },
+    "initial": {
+      "schema_version": 1.0,
+      "table_id": "w4_initial_treasury",
+      "initial_treasury_grain_he": 0.0,
+      "initial_treasury_cash_qian": 200000.0,
+      "initial_private_cash_qian_per_region": 100000.0
+    }
+  },
+  "conservation_samples": [
+    {
+      "point": "genesis",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "tax 1/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "tax 2/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "tax 3/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "tax 4/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "after 12/30 harvest",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "waiver/defer 1/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "waiver/defer 4/15",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "corvee scenario",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    },
+    {
+      "point": "harvest",
+      "all_cash_qian": 1000000,
+      "expected": 1000000,
+      "ok": true
+    }
+  ],
+  "genesis": {
+    "ok": true,
+    "clock": "-770-01-01",
+    "w4_schema_version": 1,
+    "w3_schema_version": 8,
+    "w4_extra_keys": [
+      "base_w3_hash",
+      "containers",
+      "day_closed",
+      "idempotency",
+      "journal",
+      "rng",
+      "tables_hash"
+    ],
+    "fiscal_keys": [
+      "cash_fee_sink_qian",
+      "corvee",
+      "defense_points_by_region",
+      "deferrals",
+      "distress",
+      "external_sector_cash_qian",
+      "ledger",
+      "monthly_poll",
+      "policy",
+      "private_cash_qian_by_region",
+      "rent_settled",
+      "seq",
+      "tax_arrears_cash",
+      "treasury_cash_qian",
+      "treasury_grain_he",
+      "waivers"
+    ],
+    "policy": {
+      "land_rent_bp": 1000.0,
+      "poll_per_adult_qian": 1.0,
+      "household_qian": 5.0,
+      "collection_cost_bp": 200.0,
+      "corvee_days_per_adult_male": 30.0,
+      "corvee_month_cap_days": 4.0,
+      "people_per_household": 5.0,
+      "busy_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "corvee_months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ]
+    },
+    "treasury_cash_qian": 200000,
+    "treasury_grain_he": 0,
+    "private_cash_total": 800000,
+    "all_cash_qian": 1000000,
+    "ledger_seq": 1,
+    "ledger0": {
+      "seq": 1,
+      "kind": "corvee_lock_year",
+      "clock": "-770-01-01",
+      "year": -770,
+      "month": 1,
+      "day": 1,
+      "locked": {
+        "chu_jianghan": 0,
+        "chu_yunmeng": 0,
+        "jin_fenghui": 0,
+        "jin_jinbeiyuan": 0,
+        "qi_haibin": 0,
+        "qi_linzi": 0,
+        "qin_qixi": 1030,
+        "qin_weibei": 804
+      }
+    },
+    "tables_hash": "22cc5b79a015a564f0403abcb04fc3fa3275aeaae562e33ed3655c094ee059f7",
+    "tables_hash_recomputed": "22cc5b79a015a564f0403abcb04fc3fa3275aeaae562e33ed3655c094ee059f7",
+    "base_w3_hash": "d832338b3185bb85f81b24c4ab3abe8d59349dcbb43f64bed6426bfd0158cb88",
+    "base_w3_hash_recomputed": "d832338b3185bb85f81b24c4ab3abe8d59349dcbb43f64bed6426bfd0158cb88",
+    "distress": {
+      "streak": 0,
+      "active": false,
+      "corvee_bp": 10000,
+      "private_vitality_bp": 10000,
+      "last_ratio_bp": 10000
+    }
+  },
+  "projections": {
+    "chu_jianghan": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "chu_yunmeng": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "jin_fenghui": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "jin_jinbeiyuan": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "qi_haibin": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "qi_linzi": {
+      "regular_total": 0,
+      "adult_count": 0,
+      "adult_males_16_59": 0
+    },
+    "qin_qixi": {
+      "regular_total": 5178,
+      "adult_count": 2017,
+      "adult_males_16_59": 1030
+    },
+    "qin_weibei": {
+      "regular_total": 4067,
+      "adult_count": 1576,
+      "adult_males_16_59": 804
+    }
+  },
+  "tax_months": [
+    {
+      "label": "1/15",
+      "clock": "-770-01-15",
+      "month": "-770/01",
+      "row_count": 8,
+      "rows_qin": {
+        "qin_qixi": {
+          "adult_count": 2017,
+          "household_count": 1036,
+          "waive_bp": 0,
+          "base_due_qian": 7197,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 7197,
+          "collectible_due_qian": 7197,
+          "gross_paid_qian": 7197,
+          "net_treasury_qian": 7053,
+          "fee_qian": 144,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-01-15"
+        },
+        "qin_weibei": {
+          "adult_count": 1576,
+          "household_count": 814,
+          "waive_bp": 0,
+          "base_due_qian": 5646,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 5646,
+          "collectible_due_qian": 5646,
+          "gross_paid_qian": 5646,
+          "net_treasury_qian": 5533,
+          "fee_qian": 113,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-01-15"
+        }
+      },
+      "totals_all_regions": {
+        "base_due_qian": 12843,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "own_due_qian": 12843,
+        "collectible_due_qian": 12843,
+        "gross_paid_qian": 12843,
+        "fee_qian": 257,
+        "net_treasury_qian": 12586,
+        "unpaid_qian": 0
+      },
+      "treasury_cash_qian": 212586,
+      "cash_fee_sink_qian": 257,
+      "private_qin_qixi": 92803,
+      "private_qin_weibei": 94354,
+      "private_sum": 787157,
+      "all_cash_qian": 1000000,
+      "conserved": true,
+      "ledger_seq": 17,
+      "run_ok": true
+    },
+    {
+      "label": "2/15",
+      "clock": "-770-02-15",
+      "month": "-770/02",
+      "row_count": 8,
+      "rows_qin": {
+        "qin_qixi": {
+          "adult_count": 2017,
+          "household_count": 1036,
+          "waive_bp": 0,
+          "base_due_qian": 7197,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 7197,
+          "collectible_due_qian": 7197,
+          "gross_paid_qian": 7197,
+          "net_treasury_qian": 7053,
+          "fee_qian": 144,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-02-15"
+        },
+        "qin_weibei": {
+          "adult_count": 1576,
+          "household_count": 814,
+          "waive_bp": 0,
+          "base_due_qian": 5646,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 5646,
+          "collectible_due_qian": 5646,
+          "gross_paid_qian": 5646,
+          "net_treasury_qian": 5533,
+          "fee_qian": 113,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-02-15"
+        }
+      },
+      "totals_all_regions": {
+        "base_due_qian": 12843,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "own_due_qian": 12843,
+        "collectible_due_qian": 12843,
+        "gross_paid_qian": 12843,
+        "fee_qian": 257,
+        "net_treasury_qian": 12586,
+        "unpaid_qian": 0
+      },
+      "treasury_cash_qian": 225172,
+      "cash_fee_sink_qian": 514,
+      "private_qin_qixi": 85606,
+      "private_qin_weibei": 88708,
+      "private_sum": 774314,
+      "all_cash_qian": 1000000,
+      "conserved": true,
+      "ledger_seq": 33,
+      "run_ok": true
+    },
+    {
+      "label": "3/15",
+      "clock": "-770-03-15",
+      "month": "-770/03",
+      "row_count": 8,
+      "rows_qin": {
+        "qin_qixi": {
+          "adult_count": 2017,
+          "household_count": 1036,
+          "waive_bp": 0,
+          "base_due_qian": 7197,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 7197,
+          "collectible_due_qian": 7197,
+          "gross_paid_qian": 7197,
+          "net_treasury_qian": 7053,
+          "fee_qian": 144,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-03-15"
+        },
+        "qin_weibei": {
+          "adult_count": 1576,
+          "household_count": 814,
+          "waive_bp": 0,
+          "base_due_qian": 5646,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 5646,
+          "collectible_due_qian": 5646,
+          "gross_paid_qian": 5646,
+          "net_treasury_qian": 5533,
+          "fee_qian": 113,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-03-15"
+        }
+      },
+      "totals_all_regions": {
+        "base_due_qian": 12843,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "own_due_qian": 12843,
+        "collectible_due_qian": 12843,
+        "gross_paid_qian": 12843,
+        "fee_qian": 257,
+        "net_treasury_qian": 12586,
+        "unpaid_qian": 0
+      },
+      "treasury_cash_qian": 237758,
+      "cash_fee_sink_qian": 771,
+      "private_qin_qixi": 78409,
+      "private_qin_weibei": 83062,
+      "private_sum": 761471,
+      "all_cash_qian": 1000000,
+      "conserved": true,
+      "ledger_seq": 49,
+      "run_ok": true
+    },
+    {
+      "label": "4/15",
+      "clock": "-770-04-15",
+      "month": "-770/04",
+      "row_count": 8,
+      "rows_qin": {
+        "qin_qixi": {
+          "adult_count": 2017,
+          "household_count": 1036,
+          "waive_bp": 0,
+          "base_due_qian": 7197,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 7197,
+          "collectible_due_qian": 7197,
+          "gross_paid_qian": 7197,
+          "net_treasury_qian": 7053,
+          "fee_qian": 144,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-04-15"
+        },
+        "qin_weibei": {
+          "adult_count": 1576,
+          "household_count": 814,
+          "waive_bp": 0,
+          "base_due_qian": 5646,
+          "waived_qian": 0,
+          "deferred_qian": 0,
+          "due_deferred_today_qian": 0,
+          "own_due_qian": 5646,
+          "collectible_due_qian": 5646,
+          "gross_paid_qian": 5646,
+          "net_treasury_qian": 5533,
+          "fee_qian": 113,
+          "unpaid_qian": 0,
+          "assessed_at_clock": "-770-04-15"
+        }
+      },
+      "totals_all_regions": {
+        "base_due_qian": 12843,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "own_due_qian": 12843,
+        "collectible_due_qian": 12843,
+        "gross_paid_qian": 12843,
+        "fee_qian": 257,
+        "net_treasury_qian": 12586,
+        "unpaid_qian": 0
+      },
+      "treasury_cash_qian": 250344,
+      "cash_fee_sink_qian": 1028,
+      "private_qin_qixi": 71212,
+      "private_qin_weibei": 77416,
+      "private_sum": 748628,
+      "all_cash_qian": 1000000,
+      "conserved": true,
+      "ledger_seq": 65,
+      "run_ok": true
+    }
+  ],
+  "day_close": {
+    "run_days_255_ok": true,
+    "clock": "-770-12-30",
+    "day_closed": true,
+    "ledger_seq": 194,
+    "w4_request_closed": {
+      "ok": false,
+      "code": "W4_DAY_CLOSED",
+      "message": "12/30 封账中，W4 写请求被拒绝"
+    },
+    "w3_request_sow_closed": {
+      "ok": false,
+      "code": "W4_DAY_CLOSED",
+      "message": "12/30 封账中，仅允许 W3 harvest 请求"
+    },
+    "journal_before_harvest": 359,
+    "harvest_at_1230": {
+      "ok": true,
+      "code": "OK",
+      "message": ""
+    },
+    "journal_after_harvest": 360,
+    "rent_settled": {
+      "103": {
+        "region_id": "qin_qixi",
+        "crop_id": "wheat",
+        "general_stored_he": 29808,
+        "rent_due_he": 2980,
+        "rent_paid_he": 2980,
+        "general_shortfall_he": 0,
+        "capacity_shortfall_he": 0,
+        "shortfall_he": 0,
+        "rent_year": -770,
+        "clock": "-770-12-30",
+        "w3_general_fact_id": 105,
+        "bridge_id": 1
+      }
+    },
+    "treasury_grain_he": 2980,
+    "day_closed_still_true": true,
+    "next_run_day": {
+      "ok": true,
+      "clock": "-769-01-01",
+      "day_closed": false,
+      "corvee_lock_entries": [
+        {
+          "seq": 1,
+          "kind": "corvee_lock_year",
+          "clock": "-770-01-01",
+          "year": -770,
+          "month": 1,
+          "day": 1,
+          "locked": {
+            "chu_jianghan": 0,
+            "chu_yunmeng": 0,
+            "jin_fenghui": 0,
+            "jin_jinbeiyuan": 0,
+            "qi_haibin": 0,
+            "qi_linzi": 0,
+            "qin_qixi": 1030,
+            "qin_weibei": 804
+          }
+        },
+        {
+          "seq": 195,
+          "kind": "corvee_lock_year",
+          "clock": "-769-01-01",
+          "year": -769,
+          "month": 1,
+          "day": 1,
+          "locked": {
+            "chu_jianghan": 0,
+            "chu_yunmeng": 0,
+            "jin_fenghui": 0,
+            "jin_jinbeiyuan": 0,
+            "qi_haibin": 0,
+            "qi_linzi": 0,
+            "qin_qixi": 1085,
+            "qin_weibei": 848
+          }
+        }
+      ],
+      "w4_request_after_rollover": {
+        "ok": true,
+        "code": "OK",
+        "message": ""
+      }
+    }
+  },
+  "waiver_deferral": {
+    "waiver_jan1000bp": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "target_month": "-770/01",
+      "waive_bp": 1000
+    },
+    "defer_jan_3m": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "due_month": "-770/04",
+      "deferral": {
+        "deferral_id": "d_0003",
+        "source_month": "-770/01",
+        "defer_months": 3,
+        "due_month": "-770/04",
+        "status": "scheduled",
+        "amount_qian": 0,
+        "paid_qian": 0,
+        "frozen_at_clock": ""
+      }
+    },
+    "deferral_id": "d_0003",
+    "at_0115": {
+      "run_ok": true,
+      "clock": "-770-01-15",
+      "row_qin_qixi": {
+        "adult_count": 2017,
+        "household_count": 1036,
+        "waive_bp": 1000,
+        "base_due_qian": 7197,
+        "waived_qian": 719,
+        "deferred_qian": 6478,
+        "due_deferred_today_qian": 0,
+        "own_due_qian": 6478,
+        "collectible_due_qian": 0,
+        "gross_paid_qian": 0,
+        "net_treasury_qian": 0,
+        "fee_qian": 0,
+        "unpaid_qian": 0,
+        "assessed_at_clock": "-770-01-15"
+      },
+      "deferrals_due_04": [
+        {
+          "deferral_id": "d_0003",
+          "source_month": "-770/01",
+          "defer_months": 3,
+          "due_month": "-770/04",
+          "status": "pending",
+          "amount_qian": 6478,
+          "paid_qian": 0,
+          "frozen_at_clock": "-770-01-15"
+        }
+      ],
+      "all_cash_qian": 1000000
+    },
+    "at_0415": {
+      "run_ok": true,
+      "clock": "-770-04-15",
+      "row_qin_qixi": {
+        "adult_count": 2017,
+        "household_count": 1036,
+        "waive_bp": 0,
+        "base_due_qian": 7197,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "due_deferred_today_qian": 6478,
+        "own_due_qian": 7197,
+        "collectible_due_qian": 13675,
+        "gross_paid_qian": 13675,
+        "net_treasury_qian": 13401,
+        "fee_qian": 274,
+        "unpaid_qian": 0,
+        "assessed_at_clock": "-770-04-15"
+      },
+      "row_qin_weibei": {
+        "adult_count": 1576,
+        "household_count": 814,
+        "waive_bp": 0,
+        "base_due_qian": 5646,
+        "waived_qian": 0,
+        "deferred_qian": 0,
+        "due_deferred_today_qian": 0,
+        "own_due_qian": 5646,
+        "collectible_due_qian": 5646,
+        "gross_paid_qian": 5646,
+        "net_treasury_qian": 5533,
+        "fee_qian": 113,
+        "unpaid_qian": 0,
+        "assessed_at_clock": "-770-04-15"
+      },
+      "deferrals_due_04": [
+        {
+          "deferral_id": "d_0003",
+          "source_month": "-770/01",
+          "defer_months": 3,
+          "due_month": "-770/04",
+          "status": "settled",
+          "amount_qian": 6478,
+          "paid_qian": 6478,
+          "frozen_at_clock": "-770-01-15"
+        }
+      ],
+      "treasury_cash_qian": 249639,
+      "cash_fee_sink_qian": 1014,
+      "private_qin_qixi": 71931,
+      "all_cash_qian": 1000000,
+      "conserved": true
+    }
+  },
+  "corvee": {
+    "default_policy_busy_months": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "default_policy_corvee_months": [
+      1,
+      2,
+      10,
+      11,
+      12
+    ],
+    "caps_at_0101": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "error": "",
+      "adult_males": 1030,
+      "annual_base": 30900,
+      "monthly_base": 4120,
+      "corvee_bp": 10000,
+      "annual_cap": 30900,
+      "monthly_cap": 4120,
+      "used_year": 0,
+      "used_month": 0,
+      "remaining_year": 30900,
+      "remaining_month": 4120
+    },
+    "consume_default_policy_3d_road": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "granted_days": 3,
+      "quota_days": 3,
+      "shortfall_days": 0
+    },
+    "set_policy_int_months": {
+      "ok": true,
+      "code": "OK",
+      "message": ""
+    },
+    "consume_int_policy_3d_road": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "error": "",
+      "granted_days": 3,
+      "shortfall_days": 0,
+      "quota_days": 3,
+      "w3_bridge_id": 2,
+      "w3_request_id": 2
+    },
+    "usage_after_3d": {
+      "used_year": 4120,
+      "used_month_by_month": {
+        "1": 4120
+      }
+    },
+    "requests_after_3d": [
+      {
+        "seq": 2,
+        "region_id": "qin_qixi",
+        "work_kind": "road",
+        "requested_days": 3,
+        "quota_days": 3,
+        "granted_days": 3,
+        "shortfall_days": 0,
+        "w3_bridge_id": 1,
+        "w3_request_id": 1,
+        "year": -770,
+        "month": 1,
+        "clock": "-770-01-01"
+      },
+      {
+        "seq": 4,
+        "region_id": "qin_qixi",
+        "work_kind": "road",
+        "requested_days": 3,
+        "quota_days": 3,
+        "granted_days": 3,
+        "shortfall_days": 0,
+        "w3_bridge_id": 2,
+        "w3_request_id": 2,
+        "year": -770,
+        "month": 1,
+        "clock": "-770-01-01"
+      },
+      {
+        "seq": 5,
+        "region_id": "qin_qixi",
+        "work_kind": "wall",
+        "requested_days": 5000,
+        "quota_days": 4114,
+        "granted_days": 4114,
+        "shortfall_days": 886,
+        "w3_bridge_id": 3,
+        "w3_request_id": 3,
+        "year": -770,
+        "month": 1,
+        "clock": "-770-01-01"
+      }
+    ],
+    "ledger_tail_after_3d": {
+      "seq": 4,
+      "kind": "corvee_consume",
+      "clock": "-770-01-01",
+      "year": -770,
+      "month": 1,
+      "day": 1,
+      "region_id": "qin_qixi",
+      "work_kind": "road",
+      "requested_days": 3,
+      "quota_days": 3,
+      "granted_days": 3,
+      "shortfall_days": 0,
+      "w3_bridge_id": 2,
+      "w3_request_id": 2
+    },
+    "caps_after_3d": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "error": "",
+      "adult_males": 1030,
+      "annual_base": 30900,
+      "monthly_base": 4120,
+      "corvee_bp": 10000,
+      "annual_cap": 30900,
+      "monthly_cap": 4120,
+      "used_year": 6,
+      "used_month": 6,
+      "remaining_year": 30894,
+      "remaining_month": 4114
+    },
+    "consume_over_cap_5000": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "error": "",
+      "granted_days": 4114,
+      "shortfall_days": 886,
+      "quota_days": 4114,
+      "w3_bridge_id": 3,
+      "w3_request_id": 3
+    },
+    "usage_after_over_cap": {
+      "used_year": 4120,
+      "used_month_by_month": {
+        "1": 4120
+      }
+    },
+    "caps_after_over_cap": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "error": "",
+      "adult_males": 1030,
+      "annual_base": 30900,
+      "monthly_base": 4120,
+      "corvee_bp": 10000,
+      "annual_cap": 30900,
+      "monthly_cap": 4120,
+      "used_year": 4120,
+      "used_month": 4120,
+      "remaining_year": 26780,
+      "remaining_month": 0
+    },
+    "clock_after_60d": "-770-03-01",
+    "consume_busy_month": {
+      "ok": false,
+      "code": "W4_WORKS_SEASON_CLOSED",
+      "message": "农忙月不可请力役"
+    },
+    "corvee_unchanged_after_busy_reject": true
+  },
+  "harvest": {
+    "clock": "-770-05-10",
+    "harvest_result": {
+      "ok": true,
+      "code": "OK",
+      "message": "",
+      "facts": [
+        {
+          "fact_id": 48,
+          "kind": "harvest_yield",
+          "yield_basis": "W3-03_yield_breakdown_v1",
+          "date": {
+            "year": -770,
+            "month": 5,
+            "day": 10
+          },
+          "region_id": "qin_qixi",
+          "plot_id": "qin_qixi_p02",
+          "crop_id": "wheat",
+          "timely": true,
+          "sown_abs_day": -277311,
+          "expected_harvest_abs_day": -277071,
+          "harvest_abs_day": -277071,
+          "sown_area_mu": 140,
+          "plot_area_mu": 140,
+          "output_kind": "grain",
+          "output_units": 49980,
+          "output_breakdown": {
+            "basis": "W3-03_yield_breakdown_v1",
+            "plot_id": "qin_qixi_p02",
+            "crop_id": "wheat",
+            "date": {
+              "year": -770,
+              "month": 5,
+              "day": 10
+            },
+            "base_yield_he_per_mu": 1600,
+            "base_value_per_mu": 1600,
+            "output_kind": "grain",
+            "suitability_bp": 8000,
+            "fertility_before": 72,
+            "fertility_factor_bp": 8040,
+            "water_bp": 7717,
+            "management_bp": 8920,
+            "disaster_bp_remain": 6730,
+            "potential_after_suitability": 1280,
+            "potential_after_fertility": 1029,
+            "potential_after_water": 794,
+            "potential_he_per_mu": 476,
+            "sown_area_mu": 140,
+            "gross_candidate_he": 66640,
+            "harvest_loss_bp": 2500,
+            "field_harvest_loss_he": 16660,
+            "net_harvest_he": 49980,
+            "late_sow_days": 9,
+            "late_sow_penalty_bp": 1080,
+            "missed_plough_penalty_bp": 0,
+            "missed_hoe_weed_penalty_bp": 0,
+            "harvest_overdue_days": 0,
+            "late_harvest_loss_bp": 0,
+            "harvest_labor_ready": false,
+            "missed_harvest_labor_penalty_bp": 2200,
+            "water_stress_sum": 9135,
+            "water_months": 4,
+            "injury_bp_by_disaster": {
+              "drought": 0,
+              "waterlog": 1800,
+              "pest": 1470,
+              "frost": 0
+            },
+            "injury_bp_total": 3270,
+            "theoretical_max_he": 224000,
+            "loss_audit_steps": [
+              {
+                "step": "suitability",
+                "before_total_he": 224000,
+                "factor_bp": 8000,
+                "ideal_after_total_he": 179200,
+                "actual_per_mu_after_he": 1280,
+                "actual_after_total_he": 179200,
+                "factor_loss_he": 44800,
+                "rounding_tail_he": 0
+              },
+              {
+                "step": "fertility",
+                "before_total_he": 179200,
+                "factor_bp": 8040,
+                "ideal_after_total_he": 144076,
+                "actual_per_mu_after_he": 1029,
+                "actual_after_total_he": 144060,
+                "factor_loss_he": 35124,
+                "rounding_tail_he": 16
+              },
+              {
+                "step": "water",
+                "before_total_he": 144060,
+                "factor_bp": 7717,
+                "ideal_after_total_he": 111171,
+                "actual_per_mu_after_he": 794,
+                "actual_after_total_he": 111160,
+                "factor_loss_he": 32889,
+                "rounding_tail_he": 11
+              },
+              {
+                "step": "management",
+                "before_total_he": 111160,
+                "factor_bp": 8920,
+                "ideal_after_total_he": 99154,
+                "actual_per_mu_after_he": 708,
+                "actual_after_total_he": 99120,
+                "factor_loss_he": 12006,
+                "rounding_tail_he": 34
+              },
+              {
+                "step": "disaster_acute",
+                "before_total_he": 99120,
+                "factor_bp": 6730,
+                "ideal_after_total_he": 66707,
+                "actual_per_mu_after_he": 476,
+                "actual_after_total_he": 66640,
+                "factor_loss_he": 32413,
+                "rounding_tail_he": 67
+              },
+              {
+                "step": "harvest_loss",
+                "before_total_he": 66640,
+                "factor_bp": 7500,
+                "ideal_after_total_he": 49980,
+                "actual_per_mu_after_he": -1,
+                "actual_after_total_he": 49980,
+                "factor_loss_he": 16660,
+                "rounding_tail_he": 0
+              }
+            ],
+            "factor_loss_total_he": 173892,
+            "rounding_tail_total_he": 128,
+            "audited_gap_he": 0,
+            "potential_after_management": 708,
+            "potential_output_per_mu": 476,
+            "net_output_per_mu": 357,
+            "gross_candidate_units": 66640,
+            "field_harvest_loss_units": 16660,
+            "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+            "fodder_units": 107940
+          },
+          "yield_breakdown": {
+            "basis": "W3-03_yield_breakdown_v1",
+            "plot_id": "qin_qixi_p02",
+            "crop_id": "wheat",
+            "date": {
+              "year": -770,
+              "month": 5,
+              "day": 10
+            },
+            "base_yield_he_per_mu": 1600,
+            "base_value_per_mu": 1600,
+            "output_kind": "grain",
+            "suitability_bp": 8000,
+            "fertility_before": 72,
+            "fertility_factor_bp": 8040,
+            "water_bp": 7717,
+            "management_bp": 8920,
+            "disaster_bp_remain": 6730,
+            "potential_after_suitability": 1280,
+            "potential_after_fertility": 1029,
+            "potential_after_water": 794,
+            "potential_he_per_mu": 476,
+            "sown_area_mu": 140,
+            "gross_candidate_he": 66640,
+            "harvest_loss_bp": 2500,
+            "field_harvest_loss_he": 16660,
+            "net_harvest_he": 49980,
+            "late_sow_days": 9,
+            "late_sow_penalty_bp": 1080,
+            "missed_plough_penalty_bp": 0,
+            "missed_hoe_weed_penalty_bp": 0,
+            "harvest_overdue_days": 0,
+            "late_harvest_loss_bp": 0,
+            "harvest_labor_ready": false,
+            "missed_harvest_labor_penalty_bp": 2200,
+            "water_stress_sum": 9135,
+            "water_months": 4,
+            "injury_bp_by_disaster": {
+              "drought": 0,
+              "waterlog": 1800,
+              "pest": 1470,
+              "frost": 0
+            },
+            "injury_bp_total": 3270,
+            "theoretical_max_he": 224000,
+            "loss_audit_steps": [
+              {
+                "step": "suitability",
+                "before_total_he": 224000,
+                "factor_bp": 8000,
+                "ideal_after_total_he": 179200,
+                "actual_per_mu_after_he": 1280,
+                "actual_after_total_he": 179200,
+                "factor_loss_he": 44800,
+                "rounding_tail_he": 0
+              },
+              {
+                "step": "fertility",
+                "before_total_he": 179200,
+                "factor_bp": 8040,
+                "ideal_after_total_he": 144076,
+                "actual_per_mu_after_he": 1029,
+                "actual_after_total_he": 144060,
+                "factor_loss_he": 35124,
+                "rounding_tail_he": 16
+              },
+              {
+                "step": "water",
+                "before_total_he": 144060,
+                "factor_bp": 7717,
+                "ideal_after_total_he": 111171,
+                "actual_per_mu_after_he": 794,
+                "actual_after_total_he": 111160,
+                "factor_loss_he": 32889,
+                "rounding_tail_he": 11
+              },
+              {
+                "step": "management",
+                "before_total_he": 111160,
+                "factor_bp": 8920,
+                "ideal_after_total_he": 99154,
+                "actual_per_mu_after_he": 708,
+                "actual_after_total_he": 99120,
+                "factor_loss_he": 12006,
+                "rounding_tail_he": 34
+              },
+              {
+                "step": "disaster_acute",
+                "before_total_he": 99120,
+                "factor_bp": 6730,
+                "ideal_after_total_he": 66707,
+                "actual_per_mu_after_he": 476,
+                "actual_after_total_he": 66640,
+                "factor_loss_he": 32413,
+                "rounding_tail_he": 67
+              },
+              {
+                "step": "harvest_loss",
+                "before_total_he": 66640,
+                "factor_bp": 7500,
+                "ideal_after_total_he": 49980,
+                "actual_per_mu_after_he": -1,
+                "actual_after_total_he": 49980,
+                "factor_loss_he": 16660,
+                "rounding_tail_he": 0
+              }
+            ],
+            "factor_loss_total_he": 173892,
+            "rounding_tail_total_he": 128,
+            "audited_gap_he": 0,
+            "potential_after_management": 708,
+            "potential_output_per_mu": 476,
+            "net_output_per_mu": 357,
+            "gross_candidate_units": 66640,
+            "field_harvest_loss_units": 16660,
+            "fodder_basis": "W3-02_prefix_base_x_suit_x_fert",
+            "fodder_units": 107940
+          },
+          "fertility_breakdown": {
+            "before": 72,
+            "soil_cost_points": 4,
+            "cont_penalty_points": 1,
+            "legume_gain_points": 0,
+            "raw_after": 67,
+            "clamp_adjustment_points": 0,
+            "after": 67
+          },
+          "inventory_posting_status": "POSTED_W3_04_GRANARY",
+          "same_crop_streak_before": 1,
+          "same_crop_streak_after": 2,
+          "granary_id": "granary_qin_qixi",
+          "seed_reserved_he": 2998,
+          "general_stored_he": 46982,
+          "stored_he": 49980,
+          "overflow_loss_he": 0,
+          "stored_lots": [
+            {
+              "account": "seed",
+              "lot_id": 19,
+              "quantity_he": 2998
+            },
+            {
+              "account": "general",
+              "lot_id": 20,
+              "quantity_he": 46982
+            }
+          ],
+          "granary_total_before_he": 64411,
+          "granary_total_after_he": 114391,
+          "capacity_he": 120000
+        }
+      ]
+    },
+    "granary_before": {
+      "general": {
+        "sum": 3744,
+        "millet": 3744
+      },
+      "military": {
+        "sum": 299,
+        "millet": 299
+      },
+      "relief": {
+        "sum": 598,
+        "millet": 598
+      },
+      "seed": {
+        "sum": 59770,
+        "broomcorn": 11954,
+        "hemp": 11954,
+        "millet": 11954,
+        "soybean": 11954,
+        "wheat": 11954
+      }
+    },
+    "granary_after": {
+      "general": {
+        "sum": 48975,
+        "millet": 744,
+        "wheat": 48231
+      },
+      "military": {
+        "sum": 299,
+        "millet": 299
+      },
+      "relief": {
+        "sum": 598,
+        "millet": 598
+      },
+      "seed": {
+        "sum": 62768,
+        "broomcorn": 11954,
+        "hemp": 11954,
+        "millet": 11954,
+        "soybean": 11954,
+        "wheat": 14952
+      }
+    },
+    "treasury_grain_he_before": 3000,
+    "treasury_grain_he_after": 3000,
+    "treasury_cash_qian_before": 250344,
+    "treasury_cash_qian_after": 250344,
+    "cash_fee_sink_before": 1028,
+    "cash_fee_sink_after": 1028,
+    "all_cash_before": 1000000,
+    "all_cash_after": 1000000,
+    "conserved": true,
+    "rent_settled": {
+      "48": {
+        "region_id": "qin_qixi",
+        "crop_id": "wheat",
+        "general_stored_he": 46982,
+        "rent_due_he": 4698,
+        "rent_paid_he": 3000,
+        "general_shortfall_he": 0,
+        "capacity_shortfall_he": 1698,
+        "shortfall_he": 1698,
+        "rent_year": -770,
+        "clock": "-770-05-10",
+        "w3_general_fact_id": 50,
+        "bridge_id": 1
+      }
+    },
+    "journal_before": 129,
+    "journal_after": 130,
+    "fiscal_ledger_tail": {
+      "seq": 66,
+      "kind": "rent_settled",
+      "clock": "-770-05-10",
+      "year": -770,
+      "month": 5,
+      "day": 10,
+      "w3_rent_fact_id": 48,
+      "region_id": "qin_qixi",
+      "crop_id": "wheat",
+      "rent_due_he": 4698,
+      "rent_paid_he": 3000,
+      "shortfall_he": 1698
+    },
+    "after_harvest_snapshot_check": {
+      "base_w3_hash_stored": "65fc396aa46cf1a74e273809668ef1a376932605a5e87c6f7defae6184e51549",
+      "base_w3_hash_recomputed": "65fc396aa46cf1a74e273809668ef1a376932605a5e87c6f7defae6184e51549",
+      "base_w3_hash_equal": true,
+      "clone_ok": true,
+      "clone_code": "OK",
+      "clone_message": "",
+      "from_snapshot_ok": true,
+      "from_snapshot_code": "OK",
+      "from_snapshot_message": ""
+    }
+  },
+  "snapshot": {
+    "snapshot_top_keys": [
+      "w3",
+      "w4_extra",
+      "w4_schema_version"
+    ],
+    "w4_extra_keys": [
+      "base_w3_hash",
+      "containers",
+      "day_closed",
+      "idempotency",
+      "journal",
+      "rng",
+      "tables_hash"
+    ],
+    "w4_schema_version": 1,
+    "w3_schema_version": 8,
+    "journal_size": 14,
+    "from_snapshot_ok": true,
+    "from_snapshot_code": "OK",
+    "from_snapshot_message": "",
+    "restored_snapshot_equal": true,
+    "tamper_treasury_plus_one_rehashed": {
+      "ok": false,
+      "code": "W4_SNAPSHOT_INTEGRITY",
+      "message": "w4_snapshot 与输入快照不一致"
+    },
+    "tamper_w4_schema_version_0": {
+      "ok": false,
+      "code": "W4_SNAPSHOT_VERSION_MISMATCH",
+      "message": "w4_schema_version 必须为 1"
+    },
+    "tamper_journal_result_rehashed": {
+      "ok": false,
+      "code": "W4_SNAPSHOT_INTEGRITY",
+      "message": "journal 第 14 条重演结果不一致"
+    },
+    "tamper_container_removed": {
+      "ok": false,
+      "code": "W4_SNAPSHOT_VERSION_MISMATCH",
+      "message": "containers 键必须精确为 [\"fiscal_v1\"]"
+    }
+  },
+  "health_checks": {
+    "passed": 13,
+    "total": 13,
+    "checks": [
+      {
+        "name": "默认政策 1 月请力役 3 日 road（genesis 初始政策）",
+        "ok": true,
+        "detail": "{\"code\":\"OK\",\"granted_days\":3,\"message\":\"\",\"ok\":true,\"quota_days\":3,\"shortfall_days\":0}"
+      },
+      {
+        "name": "显式 int 月份政策后 1 月请力役 3 日 road",
+        "ok": true,
+        "detail": "{\"code\":\"OK\",\"error\":\"\",\"granted_days\":3,\"message\":\"\",\"ok\":true,\"quota_days\":3,\"shortfall_days\":0,\"w3_bridge_id\":2,\"w3_request_id\":2}"
+      },
+      {
+        "name": "3 月（busy 月）请力役被拒为 W4_WORKS_SEASON_CLOSED",
+        "ok": true,
+        "detail": "{\"code\":\"W4_WORKS_SEASON_CLOSED\",\"message\":\"农忙月不可请力役\",\"ok\":false}"
+      },
+      {
+        "name": "harvest 后 base_w3_hash 等于按当前 W3 重算值",
+        "ok": true,
+        "detail": "65fc396aa46cf1a74e273809668ef1a376932605a5e87c6f7defae6184e51549 vs 65fc396aa46cf1a74e273809668ef1a376932605a5e87c6f7defae6184e51549"
+      },
+      {
+        "name": "harvest 后 clone() 成功",
+        "ok": true,
+        "detail": "ok=true code=OK msg="
+      },
+      {
+        "name": "harvest 后 from_snapshot_w4 成功",
+        "ok": true,
+        "detail": "ok=true code=OK msg="
+      },
+      {
+        "name": "run_days(14) 后 from_snapshot_w4 成功且快照逐字相等",
+        "ok": true,
+        "detail": "code=OK"
+      },
+      {
+        "name": "篡改 containers 金额+1 并重算 hash 被拒",
+        "ok": true,
+        "detail": "{\"code\":\"W4_SNAPSHOT_INTEGRITY\",\"message\":\"w4_snapshot 与输入快照不一致\",\"ok\":false}"
+      },
+      {
+        "name": "篡改 w4_schema_version=0 被拒",
+        "ok": true,
+        "detail": "{\"code\":\"W4_SNAPSHOT_VERSION_MISMATCH\",\"message\":\"w4_schema_version 必须为 1\",\"ok\":false}"
+      },
+      {
+        "name": "篡改 journal result 并重算 hash 被拒",
+        "ok": true,
+        "detail": "{\"code\":\"W4_SNAPSHOT_INTEGRITY\",\"message\":\"journal 第 14 条重演结果不一致\",\"ok\":false}"
+      },
+      {
+        "name": "删除 fiscal_v1 容器被拒",
+        "ok": true,
+        "detail": "{\"code\":\"W4_SNAPSHOT_VERSION_MISMATCH\",\"message\":\"containers 键必须精确为 [\\\"fiscal_v1\\\"]\",\"ok\":false}"
+      },
+      {
+        "name": "12/30 封账：w4_request/sow 被拒、harvest 允许、次日 day_closed 清零",
+        "ok": true,
+        "detail": "w4=W4_DAY_CLOSED w3=W4_DAY_CLOSED harvest_ok=true next_day_closed=false"
+      },
+      {
+        "name": "all_cash 守恒（每个采样点等于初始 1,000,000）",
+        "ok": true,
+        "detail": "采样 10 点，不守恒 0 点"
+      }
+    ]
+  },
+  "elapsed_ms": 10447
+}

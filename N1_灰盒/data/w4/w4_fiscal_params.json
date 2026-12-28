@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "table_id": "w4_fiscal_params",
+  "land_rent_bp": 1000,
+  "poll_per_adult_qian": 1,
+  "household_qian": 5,
+  "collection_cost_bp": 200,
+  "corvee_days_per_adult_male": 30,
+  "corvee_month_cap_days": 4,
+  "people_per_household": 5,
+  "busy_months": [3, 4, 5, 6, 7, 8, 9],
+  "corvee_months": [1, 2, 10, 11, 12],
+  "collection_day": 15,
+  "distress_threshold_bp": 7000,
+  "distress_step_bp": 500,
+  "initial_treasury_cash_qian": 200000,
+  "initial_private_cash_qian_per_region": 100000,
+  "initial_treasury_grain_he": 0
+}

@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "initial_treasury_grain_he",
+    "initial_treasury_cash_qian",
+    "initial_private_cash_qian_per_region"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w4_initial_treasury"
+    },
+    "initial_treasury_grain_he": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "initial_treasury_cash_qian": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "initial_private_cash_qian_per_region": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    }
+  }
+}

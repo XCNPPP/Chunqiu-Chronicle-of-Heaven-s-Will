@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "table_id",
+    "land_rent_bp",
+    "poll_per_adult_qian",
+    "household_qian",
+    "collection_cost_bp",
+    "corvee_days_per_adult_male",
+    "corvee_month_cap_days",
+    "people_per_household",
+    "busy_months",
+    "corvee_months",
+    "collection_day",
+    "distress_threshold_bp",
+    "distress_step_bp",
+    "initial_treasury_cash_qian",
+    "initial_private_cash_qian_per_region",
+    "initial_treasury_grain_he"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "table_id": {
+      "type": "string",
+      "const": "w4_fiscal_params"
+    },
+    "land_rent_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000
+    },
+    "poll_per_adult_qian": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "household_qian": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "collection_cost_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "corvee_days_per_adult_male": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "corvee_month_cap_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "people_per_household": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "busy_months": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+      }
+    },
+    "corvee_months": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+      }
+    },
+    "collection_day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 28
+    },
+    "distress_threshold_bp": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "distress_step_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "initial_treasury_cash_qian": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "initial_private_cash_qian_per_region": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "initial_treasury_grain_he": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    }
+  }
+}

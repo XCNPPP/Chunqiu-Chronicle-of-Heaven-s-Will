@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "table_id": "w4_initial_treasury",
+  "initial_treasury_grain_he": 0,
+  "initial_treasury_cash_qian": 200000,
+  "initial_private_cash_qian_per_region": 100000
+}
