@@ -7,8 +7,9 @@ const W2ViewProvider = preload("res://godot/scripts/readmodel/w2_view_provider.g
 const BootDiagnostics = preload("res://godot/scripts/readmodel/boot_diagnostics.gd")
 const PAGE_IDS: Array[String] = ["overview", "map", "granary", "finance", "officials", "council", "history", "settings"]
 const EXPECTED_HASH := {
-	"w2_demo_view.json": "4e3bf97d3870dd2c090307cde5b8798b0f13b5f2cc01f0badf21285790c37fca",
-	"w2_stress_view.json": "18fc5d76fc37b036bab0371d888282e08aed8eebf2dfee1fb357c0304651d794",
+	# 以仓库 .gitattributes(*.json eol=lf) 的 LF 提交字节为准；旧值误用 CRLF 字节哈希。
+	"w2_demo_view.json": "c1c9b8f2b38911c9d6216c0490925dac9db35e7a01b6ca2fb614f60b28b2d0f7",
+	"w2_stress_view.json": "21243596cf4d24a01ca626c4a14bd4d936b57d46647b8e8b0d33a81322ded4f7",
 }
 const FORBIDDEN_BUTTON_WORDS: Array[String] = [
 	"建造", "征兵", "调税", "任免", "出兵", "征税", "颁布", "保存", "删除", "执行",
