@@ -5,7 +5,7 @@
 >
 > **开发前先查资料库**：`D:\AI做游戏\资料库\`（参考项目本体固定在 `E:\参考项目\`）。按工作包反查应读哪篇总结： [`01_按开发环节查询.md`](../../资料库/01_按开发环节查询.md)；台账：[`00_参考项目台账.md`](../../资料库/00_参考项目台账.md)。参考项目只借思路/反例，冲突时以本项目已确认文档为准。
 >
-> **收口执行版计划（2026-12-29 已生效）**：从 W4-01 之后按 [`docs/中期自检调整/01_调整后开发计划.md`](docs/中期自检调整/01_调整后开发计划.md) 执行 S01–S11（步骤细则见 [`docs/N1_收口_降本增效/README.md`](docs/N1_收口_降本增效/README.md)，已校正路径/链接）；先建 `n1-lean`，不直接改 `main`。W4-03/W4-06 延后，W4-02/W4-04/W4-05 仅按 `03_W4最小范围变更单.md` 缩裁；旧 37 步全量清单让位给本计划。**S01 已完成（2026-12-29，`n1-lean` 分支）：快测 `tests/run_lean_smoke.gd` 26/0（1.15s）；全量 `tools/run_lean_baseline.ps1 -All` 实测 20 个脚本 / 断言 4345 过 / 0 失败（全部 pass，281.77s；修复 W2 夹具哈希期望后复测，修复前 4342/3 留档于 `evidence/M0/S01/pre_fix_baseline_manifest.json`）；证据 `docs/N1_收口_降本增效/evidence/M0/S01_report.md`；**S02 已完成**（统一门面 + 最小 adapter，独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89，报告 `docs/N1_收口_降本增效/evidence/M0/S02_report.md`）；M1 批待用户指令启动。**
+> **收口执行版计划（2026-12-29 已生效）**：从 W4-01 之后按 [`docs/中期自检调整/01_调整后开发计划.md`](docs/中期自检调整/01_调整后开发计划.md) 执行 S01–S11（步骤细则见 [`docs/N1_收口_降本增效/README.md`](docs/N1_收口_降本增效/README.md)，已校正路径/链接）；先建 `n1-lean`，不直接改 `main`。W4-03/W4-06 延后，W4-02/W4-04/W4-05 仅按 `03_W4最小范围变更单.md` 缩裁；旧 37 步全量清单让位给本计划。**S01 已完成（2026-12-29，`n1-lean` 分支）：快测 `tests/run_lean_smoke.gd` 26/0（1.15s）；全量 `tools/run_lean_baseline.ps1 -All` 实测 20 个脚本 / 断言 4345 过 / 0 失败（全部 pass，281.77s；修复 W2 夹具哈希期望后复测，修复前 4342/3 留档于 `evidence/M0/S01/pre_fix_baseline_manifest.json`）；证据 `docs/N1_收口_降本增效/evidence/M0/S01_report.md`；**S02 已完成**（统一门面 + 最小 adapter，独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89，报告 `docs/N1_收口_降本增效/evidence/M0/S02_report.md`）；**S03 已完成**（`9ff1e53`，三页真实只读投影，UI 门禁 `tests/run_lean_m1_ui_tests.gd` 122/0，截图 22 张，报告 `docs/N1_收口_降本增效/evidence/M1/S03_report.md`）、**S04 已完成**（`0143347`，离线规则脑真实一年 + 摘要/时间线，门禁 `tests/run_n1_offline_year_tests.gd` 112/0，报告 `docs/N1_收口_降本增效/evidence/M1/S04_report.md`）；M1 批已完成，停在 M1 用户门等用户试看/批准。**
 
 ## N1 要验证什么
 
@@ -25,7 +25,7 @@ N1 出口是「3 个游戏年可看、规则不崩、经济与官员确实在互
 
 | 目录 | 用途 | 当前状态（W1 后） |
 |---|---|---|
-| [`docs/`](docs/) | 任务清单、确认表、验收标准、W1/W2/W3 文档包与验收记录、W4 设计文档包与 W4-01 实现记录、收口/中期调整计划、决策记录 | W1、W2、W3 全部验收关闭；W3 标签 `n1-w3` 已合并 `main`；W3 v8 桥与 W4-01 赋役已实现并提交（W4-01 待用户抽检）；**W4-02～06 未实现；收口执行版计划在 `docs/中期自检调整/`，尚未开工 S01** |
+| [`docs/`](docs/) | 任务清单、确认表、验收标准、W1/W2/W3 文档包与验收记录、W4 设计文档包与 W4-01 实现记录、收口/中期调整计划、决策记录 | W1、W2、W3 全部验收关闭；W3 标签 `n1-w3` 已合并 `main`；W3 v8 桥与 W4-01 赋役已实现并提交（W4-01 待用户抽检）；**W4-02～06 未实现；收口按 `docs/中期自检调整/` 执行，S01–S04 已完成，M1 待用户试看/批准** |
 | `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-04 GameShell 只读入口（默认地图页）；W2-03 独立预览保留；W1 启动页归档；**W3-01 新增 `economy_{core,loader,session}.gd`；W3-02 新增 `economy_agronomy.gd` 并扩展 core/loader/session（规则层无 UI 接入）** |
 | [`data/`](data/) | `config/`、`schema/`、`fixtures/`、`w3/`（W3 数据） | 配置 2 份、schema 20 份 + `manifest.json`（W1 14 + W2 只读视图 1 + W3-01 参数/地区 2 + W3-02 作物/土壤/初始地块 3）、W2 占位夹具 2 份；W3 新增 `w3_population_params.json`、`w3_regions.json`（旧两表未改）及 `w3_crops.json`、`w3_soil_params.json`、`w3_initial_lands.json` |
 | [`art/source/aseprite/`](art/source/aseprite/) | Aseprite 母版 `.aseprite`，由 MCP 读写 | 仍空；W2-01 的占位图是代码绘制的，不是正式素材；正式占位像素包留 W8 |
