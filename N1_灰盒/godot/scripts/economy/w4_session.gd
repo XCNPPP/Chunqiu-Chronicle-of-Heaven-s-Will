@@ -8,6 +8,7 @@ const EconomyLoader = preload("res://godot/scripts/economy/economy_loader.gd")
 const FiscalV1 = preload("res://godot/scripts/economy/fiscal_v1.gd")
 const W4Bridge = preload("res://godot/scripts/economy/w4_bridge.gd")
 const ValueUtils = preload("res://godot/scripts/core/value_utils.gd")
+const GranaryV4 = preload("res://godot/scripts/economy/granary_v4.gd")
 
 const W4_SCHEMA_VERSION := 1
 const W4_KINDS_V1: Array = ["tax_policy_set", "tax_waiver_apply", "tax_defer_apply"]
@@ -488,6 +489,35 @@ func w4_snapshot() -> Dictionary:
 
 func fiscal_view() -> Dictionary:
 	return FiscalV1.fiscal_view(_fiscal(), _params, _region_ids, _w3.clock_snapshot())
+
+
+## S02 只读粮仓视图（从真实 W3 状态读取，不读 W2 夹具）。stock_change_ytd 无年初基线写 null。
+func granary_read_view() -> Dictionary:
+	var core: RefCounted = _w3._core
+	var rstate: Dictionary = core._state["regions"]
+	var cur_year: int = int(_w3.clock_snapshot()["year"])
+	var regions: Array = []
+	var total_stock: int = 0
+	for rid in core._ordered_region_ids():
+		var rs: String = str(rid)
+		var g: Dictionary = GranaryV4._g(core, rs)
+		var stock: int = 0
+		var accounts: Dictionary = {}
+		for acc in GranaryV4.ACCOUNTS:
+			var q: int = GranaryV4._balance(g, str(acc))
+			accounts[str(acc)] = q
+			stock += q
+		total_stock += stock
+		var loss_ytd: int = 0
+		for f in core._ledger:
+			if typeof(f) != TYPE_DICTIONARY:
+				continue
+			var fd: Dictionary = f
+			var fdate: Dictionary = fd.get("date", {})
+			if str(fd.get("kind", "")) == "spoilage_loss" and str(fd.get("region_id", "")) == rs and int(fdate.get("year", cur_year + 1)) == cur_year:
+				loss_ytd += int(fd.get("total_loss_he", 0))
+		regions.append({"region_id": rs, "name": str((rstate[rs] as Dictionary).get("name", rs)), "stock": stock, "capacity": int(g["capacity_he"]), "accounts": accounts, "stock_change_ytd": null, "loss_ytd": loss_ytd})
+	return {"total_stock": total_stock, "regions": regions}
 
 
 func w4_report_view() -> Dictionary:

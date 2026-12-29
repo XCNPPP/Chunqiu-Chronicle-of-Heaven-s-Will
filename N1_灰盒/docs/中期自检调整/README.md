@@ -2,7 +2,7 @@
 
 > 状态（2026-12-29）：**本目录是 N1 收口阶段的执行版计划，已生效。** 依据用户指示，按 `../N1_收口_降本增效/` 的建议，结合仓库实况（路径、基线、已完成项）把开发计划整理为可执行版本。
 >
-> 执行进度（2026-12-29）：**S01 已完成**（分支 `n1-lean`，提交 `7362e93 S01: freeze lean baseline and fast test entry` + 夹具哈希修复 `fix(w2): align fixture SHA-256 with canonical LF bytes`；基线见 `../N1_收口_降本增效/evidence/M0/S01_report.md`，最终复测 20 个测试脚本 / 断言 4345 通过 / 0 失败（全部 pass，281.77s；修复前 4342/3 留档）；快测 `tests/run_lean_smoke.gd` 26/0，实测 1.05s）。**S02 进行中**（dev 子代理实现门面，随后独立测试）；M1/M2/M3 用户门未到；未 push、未打标签。
+> 执行进度（2026-12-29）：**S01 已完成**（分支 `n1-lean`，提交 `7362e93 S01: freeze lean baseline and fast test entry` + 夹具哈希修复 `fix(w2): align fixture SHA-256 with canonical LF bytes`；基线见 `../N1_收口_降本增效/evidence/M0/S01_report.md`，最终复测 20 个测试脚本 / 断言 4345 通过 / 0 失败（全部 pass，281.77s；修复前 4342/3 留档）；快测 `tests/run_lean_smoke.gd` 26/0，实测 1.05s）。**S02 已完成**（统一门面 `N1LiveSession`/`N1IntentGateway`/`N1ReadModel` + `W4MinSession` 最小 adapter；独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89 通过；报告 `../N1_收口_降本增效/evidence/M0/S02_report.md`；回归 smoke 26/0、W4-01 621/0、W1 223/0、W2-02 99/0）；M1 批（S03 ∥ S04）待用户指令启动；M1/M2/M3 用户门未到；未 push、未打标签。
 
 ## 执行权威顺序（冲突时从高到低）
 
