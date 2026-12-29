@@ -2,7 +2,7 @@
 
 > 状态（2026-12-29）：**本目录是 N1 收口阶段的执行版计划，已生效。** 依据用户指示，按 `../N1_收口_降本增效/` 的建议，结合仓库实况（路径、基线、已完成项）把开发计划整理为可执行版本。
 >
-> 执行进度（2026-12-29）：**S01 已完成**（分支 `n1-lean`，提交 `7362e93 S01: freeze lean baseline and fast test entry` + 夹具哈希修复 `fix(w2): align fixture SHA-256 with canonical LF bytes`；基线见 `../N1_收口_降本增效/evidence/M0/S01_report.md`，最终复测 20 个测试脚本 / 断言 4345 通过 / 0 失败（全部 pass，281.77s；修复前 4342/3 留档）；快测 `tests/run_lean_smoke.gd` 26/0，实测 1.05s）。**S02 已完成**（统一门面 `N1LiveSession`/`N1IntentGateway`/`N1ReadModel` + `W4MinSession` 最小 adapter；独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89 通过；报告 `../N1_收口_降本增效/evidence/M0/S02_report.md`；回归 smoke 26/0、W4-01 621/0、W1 223/0、W2-02 99/0）；S03 已完成（`9ff1e53`，三页真实只读投影，UI 门禁 `tests/run_lean_m1_ui_tests.gd` 122/0，截图 22 张，报告 `../N1_收口_降本增效/evidence/M1/S03_report.md`）、S04 已完成（`0143347`，离线规则脑真实一年 + 摘要/时间线，门禁 `tests/run_n1_offline_year_tests.gd` 112/0，报告 `../N1_收口_降本增效/evidence/M1/S04_report.md`）；**M1 批已完成，停在 M1 用户门等用户试看/批准**；M2/M3 用户门未到；未 push、未打标签。
+> 执行进度（2026-12-29）：**S01 已完成**（分支 `n1-lean`，提交 `7362e93 S01: freeze lean baseline and fast test entry` + 夹具哈希修复 `fix(w2): align fixture SHA-256 with canonical LF bytes`；基线见 `../N1_收口_降本增效/evidence/M0/S01_report.md`，最终复测 20 个测试脚本 / 断言 4345 通过 / 0 失败（全部 pass，281.77s；修复前 4342/3 留档）；快测 `tests/run_lean_smoke.gd` 26/0，实测 1.05s）。**S02 已完成**（统一门面 `N1LiveSession`/`N1IntentGateway`/`N1ReadModel` + `W4MinSession` 最小 adapter；独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89 通过；报告 `../N1_收口_降本增效/evidence/M0/S02_report.md`；回归 smoke 26/0、W4-01 621/0、W1 223/0、W2-02 99/0）；S03 已完成（`9ff1e53`，三页真实只读投影，UI 门禁 `tests/run_lean_m1_ui_tests.gd` 122/0，截图 22 张，报告 `../N1_收口_降本增效/evidence/M1/S03_report.md`）、S04 已完成（`0143347`，离线规则脑真实一年 + 摘要/时间线，门禁 `tests/run_n1_offline_year_tests.gd` 112/0，报告 `../N1_收口_降本增效/evidence/M1/S04_report.md`）；**M1 用户门已于 2026-12-29 通过（用户「M1验收通过，进入M2」，标签 n1-lean-m1→890bba4，记录 evidence/M1/user_acceptance.md）；M2 进行中：S05 已完成（0952de9，最小官员+执行力效果，tests/run_n1_officials_tests.gd 83/0，模块宿主契约 tests/run_n1_module_host_tests.gd 41/0）、S08 已完成（0458aec，最小预算+欠项+预备费，tests/run_n1_budget_tests.gd 88/0），M2 集成门禁 tests/run_n1_m2_integration_tests.gd 79/0，下一步 S06 最小 AI 国君 → S07 最小天意闭环 → M2 用户门**；M2 用户门未到（M2 未打标签）；未 push。
 
 ## 执行权威顺序（冲突时从高到低）
 
@@ -28,4 +28,4 @@
 
 ## 下一步
 
-等用户明确指示「开始 S01」后再动代码：先建 `n1-lean` 分支、冻结基线，严格按 `01` 的批次与门禁推进；每个里程碑由用户验收后才进入下一批。
+M1 用户门已通过并进入 M2（2026-12-29）；S05、S08 已提交，下一步按 `01` 批次做 S06（最小 AI 国君，依赖 S02/S05/S08）→ S07（最小天意闭环），完成后报 M2 用户门；每个里程碑由用户验收后才进入下一批。
