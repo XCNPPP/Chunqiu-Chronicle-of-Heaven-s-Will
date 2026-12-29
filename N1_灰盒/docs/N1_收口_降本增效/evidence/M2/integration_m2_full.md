@@ -55,3 +55,6 @@
 - S05/S08/S06 的 UI：官员/预算/AI 纪要页面已存在并按 S05/S08/S06 报告口径只读；AI 纪要页未接 shell（见 S06_report.md）；council/history 真实投影需 `--n1-m2` 才有 destiny 数据。
 - `market`/`works` 仍不可用（S09/S10 未开工）；S09/S10/S11 未开始。
 - M1 默认入口保持原基线：默认启动看不到 M2 新增模块；M2 试看用 `-- --n1-m2`。
+
+## 6. M2 用户门验收（2026-12-30）
+- 用户原话：M2 通过，先 M3。验收记录：`evidence/M2/user_acceptance.md`；轻量标签 `n1-lean-m2` 已打（验收提交见 git）；下一步先做 M3（S09 ∥ S10 → S11）。
