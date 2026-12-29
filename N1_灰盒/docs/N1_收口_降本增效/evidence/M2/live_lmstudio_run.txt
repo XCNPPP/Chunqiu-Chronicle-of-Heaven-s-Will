@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== N1 AI 真实 LM Studio 端到端（base_url=http://127.0.0.1:1234/v1 model=qwen3vl-4b-instruct） ==
+[PASS] L0 真实夹具加载 ok
+[PASS] L1 全量 M2 装配 ok（含 ai/destiny/officials/budget）
+  protocol.health_check=OK
+[PASS] L2 LM Studio 服务可达（/health）
+  before: poll=1.0 household=5.0 treasury_cash=200000
+  run_quarter elapsed_ms=889
+  ---- LLM rounds (4) ----
+  R1 ms=374 ok=true code=OK finish=tool_calls prompt_chars=921
+     call: observe_state({})
+  R2 ms=177 ok=true code=OK finish=tool_calls prompt_chars=921
+     call: observe_state({})
+  R3 ms=165 ok=true code=OK finish=tool_calls prompt_chars=921
+     call: observe_state({})
+  R4 ms=170 ok=true code=OK finish=tool_calls prompt_chars=921
+     call: observe_state({})
+  ---- end rounds ----
+  source=fallback:STEP_LIMIT fallback_reason=STEP_LIMIT fallback_detail=
+  llm_calls=4 tool_rounds=4 receipt_refs=["rcpt-000001"]
+  goals=量入为出，稳定国计民生
+  judgment=以当前国势为准，按规则决策
+  mood=审慎
+  next_plan=继续观察下季国势
+  rejections_count=0
+[FAIL] L3 真实模型完成本季（source == llm:<model>，未走离线兜底）  —  source=fallback:STEP_LIMIT fallback=STEP_LIMIT/
+[PASS] L4 至少发生 1 次真实 LLM 调用
+[PASS] L5 至少执行 1 个工具回合
+[PASS] L6 真实决策产生了网关回执（receipt_refs 非空）
+[FAIL] L7 ai.model_source == lmstudio  —  lmstudio_fallback
+[FAIL] L8 headline.ai_model_source == lmstudio  —  lmstudio_fallback
+[PASS] L9 季度纪要写入 ai 投影
+[FAIL] L10 本次决策未发生兜底（fallback_this_year == 0）  —  1
+[FAIL] L11 最后一条纪要 source 与模型一致  —  fallback:STEP_LIMIT
+  ai receipts kinds=[]
+  after: poll=2 household=8 treasury_cash=200000
+
+N1-AI-LIVE-LMSTUDIO RESULT passed=7 failed=5 total=12 elapsed_ms=1278
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
