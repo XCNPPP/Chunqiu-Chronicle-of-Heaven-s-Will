@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "regions": {
+    "qin_qixi": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "qin_weibei": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "jin_fenghui": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "jin_jinbeiyuan": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "qi_haibin": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "qi_linzi": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "chu_jianghan": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 },
+    "chu_yunmeng": { "official_salary": 200, "military": 300, "ritual": 100, "relief": 100, "public_works": 100, "reserve": 200 }
+  }
+}
