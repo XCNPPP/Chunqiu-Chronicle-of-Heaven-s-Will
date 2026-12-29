@@ -12,6 +12,13 @@ const GranaryV4 = preload("res://godot/scripts/economy/granary_v4.gd")
 
 const W4_SCHEMA_VERSION := 1
 const W4_KINDS_V1: Array = ["tax_policy_set", "tax_waiver_apply", "tax_defer_apply"]
+## M2 模块扩展入口（lead 建立）：模块（官员/预算/后续 S09/S10）的自动结算对 W4 财政容器的
+## 机械改动必须经 w4_ext 写入 journal 以便 from_snapshot_w4 逐条重演；扩展函数必须是
+## (fiscal_state, params, region_ids, clock, args) 的确定性函数，策略判断由调用方在 args 中给全。
+const W4_EXT_MODULES: Dictionary = {
+	"officials": "res://godot/scripts/w4/w4_official_effect.gd",
+	"budget": "res://godot/scripts/w4/w4_budget_min.gd",
+}
 
 const _W4_SNAPSHOT_KEYS: Array = ["w4_schema_version", "w3", "w4_extra"]
 const _W3_SNAPSHOT_KEYS: Array = ["w3_schema_version", "rules", "economy", "w3_extra"]
@@ -216,7 +223,7 @@ static func from_snapshot_w4(snapshot, raw_registry: Dictionary, nation_id: Stri
 		if int(e.get("seq", -1)) != i + 1:
 			return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] seq 必须为 %d" % [i, i + 1])
 		var op: String = str(e["op"])
-		if not ["run_day", "w3_request", "w4_request"].has(op):
+		if not ["run_day", "w3_request", "w4_request", "w4_ext"].has(op):
 			return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] op 非法" % i)
 		match op:
 			"run_day":
@@ -234,6 +241,15 @@ static func from_snapshot_w4(snapshot, raw_registry: Dictionary, nation_id: Stri
 					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_request kind 非法" % i)
 				if typeof(e["payload"]) != TYPE_DICTIONARY or not e["payload"].has("client_key"):
 					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_request payload 缺少 client_key" % i)
+			"w4_ext":
+				if typeof(e["kind"]) != TYPE_STRING or not W4_EXT_MODULES.has(str(e["kind"])):
+					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_ext module 非法" % i)
+				if typeof(e["payload"]) != TYPE_DICTIONARY or not _keys_match(e["payload"], ["kind", "args"]):
+					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_ext payload 必须为 {kind,args}" % i)
+				if typeof(e["payload"]["kind"]) != TYPE_STRING or str(e["payload"]["kind"]) == "":
+					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_ext kind 非法" % i)
+				if typeof(e["payload"]["args"]) != TYPE_DICTIONARY:
+					return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] w4_ext args 必须为 Dictionary" % i)
 		if typeof(e["result"]) != TYPE_DICTIONARY or e["result"].get("ok", false) != true:
 			return _ferr("W4_SNAPSHOT_INTEGRITY", "journal[%d] result 必须为 ok:true 的 Dictionary" % i)
 
@@ -280,6 +296,8 @@ static func from_snapshot_w4(snapshot, raw_registry: Dictionary, nation_id: Stri
 				r = s.w3_request(str(e["kind"]), (e["payload"] as Dictionary).duplicate(true))
 			"w4_request":
 				r = s.w4_request(str(e["kind"]), (e["payload"] as Dictionary).duplicate(true))
+			"w4_ext":
+				r = s.w4_ext(str(e["kind"]), str(e["payload"]["kind"]), (e["payload"]["args"] as Dictionary).duplicate(true))
 		if not r.get("ok", false):
 			return _ferr("W4_SNAPSHOT_INTEGRITY", "journal 第 %d 条重演失败：%s" % [i + 1, str(r.get("error", r.get("message", "")))])
 		if EconomyLoader.canonical_text(r) != EconomyLoader.canonical_text(e["result"]):
@@ -459,6 +477,60 @@ func w4_request(kind, payload) -> Dictionary:
 	_w4_extra["journal"].append({"seq": _w4_extra["journal"].size() + 1, "op": "w4_request", "kind": str(kind), "payload": payload.duplicate(true), "result": res.duplicate(true)})
 	_w4_extra["idempotency"][ckey] = {"seq": _w4_extra["journal"].size(), "digest": digest, "result": res.duplicate(true)}
 	_w4_extra["tables_hash"] = _compute_tables_hash()
+	return res
+
+
+## _ext_call：加载模块扩展脚本并调用其实例方法 apply_ext(w4_session, kind, args)。
+## 扩展函数必须是确定性的机械改动（策略数值由调用方在 args 中给全），供 journal 重演。
+static func _ext_call(module_name: String, s: RefCounted, kind: String, args: Dictionary) -> Dictionary:
+	var path: String = str(W4_EXT_MODULES.get(module_name, ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return {"ok": false, "code": "W4_EXT_UNAVAILABLE", "message": "W4 扩展模块不可用: " + module_name, "error": "W4_EXT_UNAVAILABLE：W4 扩展模块不可用: " + module_name}
+	var scr = load(path)
+	if scr == null:
+		return {"ok": false, "code": "W4_EXT_UNAVAILABLE", "message": "W4 扩展模块加载失败: " + module_name, "error": "W4_EXT_UNAVAILABLE：W4 扩展模块加载失败: " + module_name}
+	var inst = scr.new()
+	if typeof(inst) != TYPE_OBJECT or not inst.has_method("apply_ext"):
+		return {"ok": false, "code": "W4_EXT_UNAVAILABLE", "message": "W4 扩展模块缺少 apply_ext: " + module_name, "error": "W4_EXT_UNAVAILABLE：W4 扩展模块缺少 apply_ext: " + module_name}
+	var res = inst.call("apply_ext", s, kind, args)
+	if typeof(res) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "W4_EXT_FAILED", "message": "apply_ext 返回非字典", "error": "W4_EXT_FAILED：apply_ext 返回非字典"}
+	var rd: Dictionary = res
+	rd["ok"] = bool(rd.get("ok", false))
+	if not rd["ok"]:
+		if not rd.has("code"):
+			rd["code"] = "W4_EXT_FAILED"
+		if not rd.has("message"):
+			rd["message"] = ""
+		if not rd.has("error"):
+			rd["error"] = str(rd["code"]) + "：" + str(rd["message"])
+	return rd
+
+
+## w4_ext：M2 模块（官员/预算/后续）对 W4 财政容器的自动机械改动入口。
+## 成功：写入 journal（op=w4_ext）并刷新 tables_hash，保证 from_snapshot_w4 可逐条重演。
+## 失败：恢复检查点，不写 journal。
+func w4_ext(module_name: String, kind: String, args: Dictionary) -> Dictionary:
+	if typeof(module_name) != TYPE_STRING or not W4_EXT_MODULES.has(str(module_name)):
+		return {"ok": false, "code": "W4_INVALID_KIND", "message": "W4 扩展模块未知: " + str(module_name), "error": "W4_INVALID_KIND：未知扩展模块: " + str(module_name)}
+	if typeof(kind) != TYPE_STRING or str(kind) == "":
+		return {"ok": false, "code": "W4_INVALID_PAYLOAD", "message": "扩展 kind 必须为非空字符串", "error": "W4_INVALID_PAYLOAD：扩展 kind 必须为非空字符串"}
+	if typeof(args) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "W4_INVALID_PAYLOAD", "message": "扩展 args 必须为 Dictionary", "error": "W4_INVALID_PAYLOAD：扩展 args 必须为 Dictionary"}
+	var ck: Dictionary = _save_ckpt()
+	var res: Dictionary = _ext_call(str(module_name), self, str(kind), args.duplicate(true))
+	if not bool(res.get("ok", false)):
+		var rrb: Dictionary = _restore_ckpt(ck)
+		if not rrb.get("ok", false):
+			return {"ok": false, "code": "W4_ROLLBACK_FAILED", "message": str(rrb.get("message", "")), "error": "W4_ROLLBACK_FAILED：" + str(rrb.get("message", ""))}
+		return res
+	var vc: Dictionary = FiscalV1.validate_container(_fiscal(), _params, _region_ids)
+	if not bool(vc.get("ok", false)):
+		_restore_ckpt(ck)
+		var vmsg: String = str(vc.get("message", vc.get("error", "")))
+		return {"ok": false, "code": "W4_EXT_INVARIANT", "message": vmsg, "error": "W4_EXT_INVARIANT：" + vmsg}
+	_w4_extra["journal"].append({"seq": _w4_extra["journal"].size() + 1, "op": "w4_ext", "kind": str(module_name), "payload": {"kind": str(kind), "args": args.duplicate(true)}, "result": res.duplicate(true)})
+	_refresh_hashes()
 	return res
 
 

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "table_id": "w5_officials_v1",
+  "note": "S05 最小官员系统初始数据表。6 官职、2 派系、8 官员。执行系数=clampi(8500+finance*30+diligence*10+integrity*10-(ambition>70?500:0),7500,12500)；缺员 8000。region_governor 管 qin_qixi/qin_weibei，其余地区由 finance_minister 直辖。",
+  "offices": [
+    {"id": "chancellor", "name": "丞相", "domain": "administration", "regions": []},
+    {"id": "finance_minister", "name": "治粟内史", "domain": "finance", "regions": []},
+    {"id": "military_commander", "name": "将军", "domain": "military", "regions": []},
+    {"id": "region_governor", "name": "郡守", "domain": "regional", "regions": ["qin_qixi", "qin_weibei"]},
+    {"id": "court_scribe", "name": "御史", "domain": "justice", "regions": []},
+    {"id": "chief_engineer", "name": "将作少府", "domain": "engineering", "regions": []}
+  ],
+  "factions": [
+    {"id": "qin_old_nobility", "name": "秦故贵族"},
+    {"id": "reform_clerks", "name": "变法新吏"}
+  ],
+  "officials": [
+    {
+      "id": "o_ganduo",
+      "name": "甘铎",
+      "age": 44,
+      "origin": "雍城",
+      "office_id": "finance_minister",
+      "faction_id": "qin_old_nobility",
+      "capability": {"civil": 45, "finance": 25, "military": 30, "engineering": 20, "justice": 35, "diplomacy": 50, "culture": 40},
+      "traits": {"integrity": 25, "diligence": 30, "courage": 40, "candor": 30, "ambition": 60},
+      "health": 80,
+      "initial_trust": 55,
+      "salary_grade": 300
+    },
+    {
+      "id": "o_duzhi",
+      "name": "杜挚",
+      "age": 39,
+      "origin": "岐西",
+      "office_id": "region_governor",
+      "faction_id": "qin_old_nobility",
+      "capability": {"civil": 60, "finance": 55, "military": 45, "engineering": 50, "justice": 55, "diplomacy": 60, "culture": 50},
+      "traits": {"integrity": 70, "diligence": 65, "courage": 55, "candor": 60, "ambition": 40},
+      "health": 85,
+      "initial_trust": 65,
+      "salary_grade": 250
+    },
+    {
+      "id": "o_baiqia",
+      "name": "白圻",
+      "age": 52,
+      "origin": "栎阳",
+      "office_id": "chancellor",
+      "faction_id": "reform_clerks",
+      "capability": {"civil": 80, "finance": 60, "military": 40, "engineering": 35, "justice": 65, "diplomacy": 70, "culture": 60},
+      "traits": {"integrity": 85, "diligence": 75, "courage": 50, "candor": 75, "ambition": 30},
+      "health": 70,
+      "initial_trust": 75,
+      "salary_grade": 350
+    },
+    {
+      "id": "o_menggu",
+      "name": "蒙谷",
+      "age": 36,
+      "origin": "西垂",
+      "office_id": "military_commander",
+      "faction_id": "qin_old_nobility",
+      "capability": {"civil": 40, "finance": 35, "military": 75, "engineering": 30, "justice": 45, "diplomacy": 35, "culture": 30},
+      "traits": {"integrity": 60, "diligence": 55, "courage": 85, "candor": 55, "ambition": 55},
+      "health": 90,
+      "initial_trust": 60,
+      "salary_grade": 280
+    },
+    {
+      "id": "o_shicheng",
+      "name": "史成",
+      "age": 41,
+      "origin": "渭北",
+      "office_id": "court_scribe",
+      "faction_id": "reform_clerks",
+      "capability": {"civil": 55, "finance": 40, "military": 25, "engineering": 20, "justice": 70, "diplomacy": 50, "culture": 75},
+      "traits": {"integrity": 90, "diligence": 60, "courage": 35, "candor": 80, "ambition": 25},
+      "health": 75,
+      "initial_trust": 70,
+      "salary_grade": 200
+    },
+    {
+      "id": "o_gonglin",
+      "name": "工临",
+      "age": 33,
+      "origin": "泾阳",
+      "office_id": "chief_engineer",
+      "faction_id": "reform_clerks",
+      "capability": {"civil": 45, "finance": 40, "military": 30, "engineering": 82, "justice": 40, "diplomacy": 35, "culture": 45},
+      "traits": {"integrity": 65, "diligence": 70, "courage": 45, "candor": 50, "ambition": 35},
+      "health": 82,
+      "initial_trust": 60,
+      "salary_grade": 220
+    },
+    {
+      "id": "o_zhangzhi",
+      "name": "张挚",
+      "age": 38,
+      "origin": "咸阳",
+      "office_id": "",
+      "faction_id": "reform_clerks",
+      "capability": {"civil": 70, "finance": 85, "military": 35, "engineering": 30, "justice": 60, "diplomacy": 65, "culture": 55},
+      "traits": {"integrity": 75, "diligence": 80, "courage": 45, "candor": 70, "ambition": 85},
+      "health": 88,
+      "initial_trust": 40,
+      "salary_grade": 300
+    },
+    {
+      "id": "o_xinshi",
+      "name": "辛石",
+      "age": 40,
+      "origin": "泾阳",
+      "office_id": "",
+      "faction_id": "qin_old_nobility",
+      "capability": {"civil": 40, "finance": 20, "military": 30, "engineering": 25, "justice": 30, "diplomacy": 40, "culture": 35},
+      "traits": {"integrity": 20, "diligence": 25, "courage": 35, "candor": 25, "ambition": 75},
+      "health": 78,
+      "initial_trust": 30,
+      "salary_grade": 150
+    }
+  ]
+}

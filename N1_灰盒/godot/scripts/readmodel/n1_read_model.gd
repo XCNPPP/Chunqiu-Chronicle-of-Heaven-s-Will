@@ -8,20 +8,24 @@ const SCHEMA_VERSION := 1
 const SOURCE := "real_rules"
 
 
-## view 约定键：meta / clock / fiscal / w4_report / granary / receipts。
+## view 约定键：meta / clock / fiscal / w4_report / granary / receipts / modules。
+## modules（M2 起）：{模块名: 该模块 read_model_fragment() 的返回}；
+##   模块片段按其键名提供 "officials" / "budget" / "ai" / "destiny" 等只读 section，
+##   以及可选 "headline_extra"（键不冲突时并入 headline）。
 ## sections 为空返回全部顶层键；否则只返回请求的 section（外加 schema_version）。
 static func build(view: Dictionary, sections: Array = []) -> Dictionary:
+	var mods: Dictionary = _modules_view(view)
 	var full: Dictionary = {
 		"schema_version": SCHEMA_VERSION,
-		"meta": _build_meta(view),
+		"meta": _build_meta(view, mods),
 		"clock": _build_clock(view),
-		"available": _build_available(),
-		"headline": _build_headline(view),
+		"available": _build_available(mods),
+		"headline": _build_headline(view, mods),
 		"granary": _build_granary(view),
-		"finance": _build_finance(view),
-		"officials": _unavailable("S02 未接官员模块"),
-		"destiny": _unavailable("S02 未接天意模块"),
-		"ai": _unavailable("S02 未接 AI 国君模块"),
+		"finance": _build_finance(view, mods),
+		"officials": _module_section(mods, ["officials"], "officials", "S05 未接官员模块"),
+		"destiny": _module_section(mods, ["destiny", "n1_destiny"], "destiny", "S02 未接天意模块"),
+		"ai": _module_section(mods, ["ai", "n1_ai"], "ai", "S02 未接 AI 国君模块"),
 		"timeline": _build_timeline(view),
 	}
 	if sections.is_empty():
@@ -38,7 +42,41 @@ static func _unavailable(reason: String) -> Dictionary:
 	return {"available": false, "not_available_reason": reason, "source": SOURCE}
 
 
-static func _build_meta(view: Dictionary) -> Dictionary:
+static func _modules_view(view: Dictionary) -> Dictionary:
+	var m = view.get("modules", {})
+	if typeof(m) == TYPE_DICTIONARY:
+		return m
+	return {}
+
+
+## 取得某模块片段里的 section 字典（不检查 available）；找不到返回 {}。
+static func _find_section(mods: Dictionary, module_names: Array, key: String) -> Dictionary:
+	for mname in module_names:
+		var frag = mods.get(str(mname), {})
+		if typeof(frag) != TYPE_DICTIONARY:
+			continue
+		var sec = (frag as Dictionary).get(key, null)
+		if typeof(sec) == TYPE_DICTIONARY:
+			return sec
+	return {}
+
+
+## 把模块 section 合入顶层：模块已提供且 available=true → 深拷贝；否则 _unavailable(原因)。
+static func _module_section(mods: Dictionary, module_names: Array, key: String, missing_reason: String) -> Dictionary:
+	var sec: Dictionary = _find_section(mods, module_names, key)
+	if sec.is_empty():
+		return _unavailable(missing_reason)
+	if bool(sec.get("available", false)):
+		return sec.duplicate(true)
+	return _unavailable(str(sec.get("not_available_reason", missing_reason)))
+
+
+static func _module_available(mods: Dictionary, module_names: Array, key: String) -> bool:
+	var sec: Dictionary = _find_section(mods, module_names, key)
+	return not sec.is_empty() and bool(sec.get("available", false))
+
+
+static func _build_meta(view: Dictionary, mods: Dictionary) -> Dictionary:
 	var m: Dictionary = view.get("meta", {})
 	return {
 		"source": SOURCE,
@@ -47,7 +85,12 @@ static func _build_meta(view: Dictionary) -> Dictionary:
 		"session_schema_version": SCHEMA_VERSION,
 		"seed": int(m.get("seed", 0)),
 		"nation_id": str(m.get("nation_id", "")),
-		"rule_versions": {"w4_schema": 1, "w5": 0, "w6": 0, "w7": 0},
+		"rule_versions": {
+			"w4_schema": 1,
+			"w5": 1 if _module_available(mods, ["officials"], "officials") else 0,
+			"w6": 1 if _module_available(mods, ["ai", "n1_ai"], "ai") else 0,
+			"w7": 1 if _module_available(mods, ["destiny", "n1_destiny"], "destiny") else 0,
+		},
 	}
 
 
@@ -61,15 +104,15 @@ static func _build_clock(view: Dictionary) -> Dictionary:
 	}
 
 
-static func _build_available() -> Dictionary:
+static func _build_available(mods: Dictionary) -> Dictionary:
 	return {
 		"granary": true,
 		"finance": true,
-		"officials": false,
-		"destiny": false,
-		"ai": false,
-		"works": false,
-		"market": false,
+		"officials": _module_available(mods, ["officials"], "officials"),
+		"destiny": _module_available(mods, ["destiny", "n1_destiny"], "destiny"),
+		"ai": _module_available(mods, ["ai", "n1_ai"], "ai"),
+		"works": _module_available(mods, ["works"], "works"),
+		"market": _module_available(mods, ["market"], "market"),
 	}
 
 
@@ -82,9 +125,9 @@ static func _sum_int_map(m: Variant) -> int:
 	return total
 
 
-static func _build_headline(view: Dictionary) -> Dictionary:
+static func _build_headline(view: Dictionary, mods: Dictionary) -> Dictionary:
 	var f: Dictionary = view.get("fiscal", {})
-	return {
+	var h: Dictionary = {
 		"treasury_cash_qian": int(f.get("treasury_cash_qian", 0)),
 		"treasury_grain_total": int(f.get("treasury_grain_he", 0)),
 		"private_cash_qian_total": _sum_int_map(f.get("private_cash_qian_by_region", {})),
@@ -92,6 +135,24 @@ static func _build_headline(view: Dictionary) -> Dictionary:
 		"tax_collected_qian_ytd": null,
 		"tax_arrears_qian_asof": _sum_int_map(f.get("tax_arrears_cash", {})),
 	}
+	# 模块的 headline_extra：只补核心字段里没有的键（核心字段由财政状态唯一决定，不被覆盖）。
+	var mnames: Array = mods.keys()
+	mnames.sort()
+	for mname in mnames:
+		var frag = mods[mname]
+		if typeof(frag) != TYPE_DICTIONARY:
+			continue
+		var extra = (frag as Dictionary).get("headline_extra", {})
+		if typeof(extra) != TYPE_DICTIONARY:
+			continue
+		for k in (extra as Dictionary).keys():
+			if not h.has(k) and typeof(k) == TYPE_STRING:
+				var v = extra[k]
+				if typeof(v) == TYPE_DICTIONARY or typeof(v) == TYPE_ARRAY:
+					h[k] = (v as Variant).duplicate(true)
+				else:
+					h[k] = v
+	return h
 
 
 static func _build_granary(view: Dictionary) -> Dictionary:
@@ -108,13 +169,18 @@ static func _build_granary(view: Dictionary) -> Dictionary:
 	}
 
 
-static func _build_finance(view: Dictionary) -> Dictionary:
-	return {
+static func _build_finance(view: Dictionary, mods: Dictionary) -> Dictionary:
+	var out: Dictionary = {
 		"scope": "w4_01_only",
 		"source": SOURCE,
 		"fiscal": (view.get("fiscal", {}) as Dictionary).duplicate(true),
 		"w4_report": (view.get("w4_report", {}) as Dictionary).duplicate(true),
 	}
+	# S08 起：预算模块提供 finance 子块（键 "budget"）；模块未接入时不加此键（M1 形状不变）。
+	var budget_sec: Dictionary = _find_section(mods, ["budget"], "budget")
+	if not budget_sec.is_empty():
+		out["budget"] = budget_sec.duplicate(true) if bool(budget_sec.get("available", false)) else _unavailable(str(budget_sec.get("not_available_reason", "预算模块不可用")))
+	return out
 
 
 static func _build_timeline(view: Dictionary) -> Array:

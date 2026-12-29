@@ -18,6 +18,9 @@ var _next_receipt_no: int = 0
 var _handlers: Dictionary = {}   # kind -> Callable
 var _specs: Array = []           # [{kind,description,actor:[...],payload_schema:{...},source}]
 var _last_error: Dictionary = {"ok": true, "code": "OK", "message": ""}
+var _modules: Dictionary = {}        # 模块名 -> 模块实例（按 attach 顺序遍历，保证确定性）
+var _restored: bool = false
+var _pending_modules: Dictionary = {}  # 恢复路径：模块快照状态，attach_module 时消费
 
 
 static func _fail(code: String, message: String) -> Dictionary:
@@ -97,10 +100,17 @@ static func _replay_template(eco: Dictionary, config: Dictionary) -> Dictionary:
 			"w3_request":
 				r = tmp.w3_request(str(e["kind"]), (e["payload"] as Dictionary).duplicate(true))
 			"w4_request":
-				var before_policy: Dictionary = (tmp.fiscal_view()["policy"] as Dictionary).duplicate(true)
-				r = tmp.w4_request(str(e["kind"]), (e["payload"] as Dictionary).duplicate(true))
-				var after_policy: Dictionary = (tmp.fiscal_view()["policy"] as Dictionary).duplicate(true)
-				steps.append({"before_policy": before_policy, "after_policy": after_policy})
+				var wk: String = str(e["kind"])
+				var is_tax_kind: bool = W4Session.W4_KINDS_V1.has(wk)
+				var before_policy: Dictionary = {}
+				if is_tax_kind:
+					before_policy = (tmp.fiscal_view()["policy"] as Dictionary).duplicate(true)
+				r = tmp.w4_request(wk, (e["payload"] as Dictionary).duplicate(true))
+				if is_tax_kind:
+					var after_policy: Dictionary = (tmp.fiscal_view()["policy"] as Dictionary).duplicate(true)
+					steps.append({"before_policy": before_policy, "after_policy": after_policy})
+			"w4_ext":
+				r = tmp.w4_ext(str(e["kind"]), str(e["payload"]["kind"]), (e["payload"]["args"] as Dictionary).duplicate(true))
 		if not r.get("ok", false):
 			return {}
 	return {"snapshot": tmp.w4_snapshot(), "steps": steps}
@@ -156,6 +166,9 @@ static func create(config: Dictionary) -> Dictionary:
 	s._handlers = {}
 	s._specs = []
 	s._last_error = {"ok": true, "code": "OK", "message": ""}
+	s._modules = {}
+	s._restored = false
+	s._pending_modules = {}
 	return {"ok": true, "code": "OK", "message": "", "session": s}
 
 
@@ -209,6 +222,10 @@ static func from_snapshot(data: Dictionary, config: Dictionary) -> Dictionary:
 		if not bool(rd.get("ok", false)):
 			s._receipts.append(rd.duplicate(true))
 			continue
+		# M2 模块的新意图（官员/预算等）与 system receipt 不占 W4 税种 w4_request 的 policy 步骤。
+		if not W4Session.W4_KINDS_V1.has(str(rd.get("kind", ""))):
+			s._receipts.append(rd.duplicate(true))
+			continue
 		var step: Dictionary = {}
 		if bool(rd.get("idempotent_replay", false)):
 			step = rid_to_step.get(str(rd.get("request_id", "")), {})
@@ -224,6 +241,12 @@ static func from_snapshot(data: Dictionary, config: Dictionary) -> Dictionary:
 	s._handlers = {}
 	s._specs = []
 	s._last_error = {"ok": true, "code": "OK", "message": ""}
+	s._modules = {}
+	s._restored = true
+	if typeof(work.get("modules")) == TYPE_DICTIONARY:
+		s._pending_modules = _deep_intify((work["modules"] as Dictionary).duplicate(true))
+	else:
+		s._pending_modules = {}
 	return {"ok": true, "code": "OK", "message": "", "session": s}
 
 
@@ -233,15 +256,34 @@ func run_day() -> Dictionary:
 	var r: Dictionary = _w4.run_day()
 	if not r.get("ok", false):
 		_last_error = {"ok": false, "code": str(r.get("code", "RUN_DAY_FAILED")), "message": str(r.get("message", r.get("error", "")))}
+		return r
+	var merrs: Array = []
+	for mname in _modules.keys():
+		var m = _modules[mname]
+		if typeof(m) == TYPE_OBJECT and m.has_method("on_day"):
+			var mr = m.on_day(self)
+			if typeof(mr) != TYPE_DICTIONARY or not bool((mr as Dictionary).get("ok", false)):
+				var md: Dictionary = mr if typeof(mr) == TYPE_DICTIONARY else {}
+				merrs.append({"module": str(mname), "code": str(md.get("code", "MODULE_DAY_FAILED")), "message": str(md.get("message", ""))})
+	if merrs.size() > 0:
+		var out: Dictionary = r.duplicate(true)
+		out["module_errors"] = merrs
+		return out
 	return r
 
 
 func run_days(count: int) -> Dictionary:
-	var r: Dictionary = _w4.run_days(int(count))
-	if r.get("ok", false):
-		return {"ok": true, "days_run": int(r.get("days_run", 0)), "clock": r.get("clock", _w4.clock_snapshot()), "error": ""}
-	_last_error = {"ok": false, "code": str(r.get("code", "RUN_DAYS_FAILED")), "message": str(r.get("message", r.get("error", "")))}
-	return {"ok": false, "days_run": int(r.get("days_run", 0)), "clock": r.get("clock", _w4.clock_snapshot()), "error": str(r.get("error", r.get("message", "")))}
+	if count < 0:
+		_last_error = {"ok": false, "code": "W4_VALUE_OUT_OF_RANGE", "message": "run_days 天数不能为负", "error": "W4_VALUE_OUT_OF_RANGE：run_days 天数不能为负"}
+		return {"ok": false, "days_run": 0, "clock": _w4.clock_snapshot(), "error": str(_last_error["error"])}
+	var days_run: int = 0
+	for i in range(count):
+		var r: Dictionary = run_day()
+		if not r.get("ok", false):
+			_last_error = {"ok": false, "code": str(r.get("code", "RUN_DAYS_FAILED")), "message": str(r.get("message", r.get("error", "")))}
+			return {"ok": false, "days_run": days_run, "clock": _w4.clock_snapshot(), "error": str(r.get("error", r.get("message", "")))}
+		days_run += 1
+	return {"ok": true, "days_run": days_run, "clock": _w4.clock_snapshot(), "error": ""}
 
 
 func clock_snapshot() -> Dictionary:
@@ -251,6 +293,11 @@ func clock_snapshot() -> Dictionary:
 ## ---- 快照 ----
 
 func snapshot() -> Dictionary:
+	var mods: Dictionary = {}
+	for mname in _modules.keys():
+		var m = _modules[mname]
+		if typeof(m) == TYPE_OBJECT and m.has_method("snapshot_state"):
+			mods[str(mname)] = (m.snapshot_state() as Dictionary).duplicate(true)
 	return {
 		"session_schema_version": SESSION_SCHEMA_VERSION,
 		"seed": int(_config["seed"]),
@@ -258,6 +305,7 @@ func snapshot() -> Dictionary:
 		"economy": _w4.w4_snapshot(),
 		"receipts": _receipts.duplicate(true),
 		"next_receipt_no": _next_receipt_no,
+		"modules": mods,
 	}
 
 
@@ -278,6 +326,66 @@ func receipts_view() -> Array:
 	for r in _receipts:
 		out.append((r as Dictionary).duplicate(true))
 	return out
+
+
+## 规则自动结算（官员贪墨/预算月结等）留痕：actor=system、request_id 空、ok=true。
+func record_rule_receipt(kind: String, code: String, message: String, effect, before: Dictionary, after: Dictionary, result: Dictionary, source: String = "rule") -> Dictionary:
+	var rc: Dictionary = {}
+	rc["request_id"] = ""
+	rc["actor"] = "system"
+	rc["kind"] = kind
+	rc["tick"] = _w4.clock_snapshot()
+	rc["ok"] = true
+	rc["status"] = "effective"
+	rc["code"] = code
+	rc["message"] = message
+	if typeof(effect) == TYPE_DICTIONARY or typeof(effect) == TYPE_ARRAY:
+		rc["effect"] = (effect as Variant).duplicate(true)
+	elif effect == null:
+		rc["effect"] = ""
+	else:
+		rc["effect"] = str(effect)
+	rc["before"] = before.duplicate(true)
+	rc["after"] = after.duplicate(true)
+	rc["result"] = result.duplicate(true)
+	rc["idempotent_replay"] = false
+	rc["source"] = source
+	rc["payload_digest"] = ""
+	return record_receipt(rc)
+
+
+## ---- 模块接入（M2：官员/预算；后续 S09/S10） ----
+
+## 模块对象约定：
+##  handlers() / intent_specs() / snapshot_state() / restore_state(state)->{ok,message}
+##  on_day(session)->{ok,code?,message?} / read_model_fragment(sections)->Dictionary
+## attach_module 在恢复路径上会把快照里的模块状态交给 module.restore_state（int 已归一化）。
+func attach_module(module_name: String, module) -> Dictionary:
+	if typeof(module_name) != TYPE_STRING or str(module_name) == "" or str(module_name).contains(":"):
+		return {"ok": false, "code": "BAD_MODULE", "message": "模块名必须为非空字符串"}
+	if typeof(module) != TYPE_OBJECT or not module.has_method("snapshot_state"):
+		return {"ok": false, "code": "BAD_MODULE", "message": "模块必须提供 snapshot_state()"}
+	if _modules.has(str(module_name)):
+		return {"ok": false, "code": "MODULE_DUPLICATE", "message": "模块已接入: " + str(module_name)}
+	if _restored:
+		var st: Dictionary = {}
+		if _pending_modules.has(str(module_name)) and typeof(_pending_modules[str(module_name)]) == TYPE_DICTIONARY:
+			st = (_pending_modules[str(module_name)] as Dictionary).duplicate(true)
+		if module.has_method("restore_state"):
+			var rr = module.restore_state(st)
+			if typeof(rr) != TYPE_DICTIONARY or not bool((rr as Dictionary).get("ok", false)):
+				var rd: Dictionary = rr if typeof(rr) == TYPE_DICTIONARY else {}
+				return {"ok": false, "code": str(rd.get("code", "MODULE_RESTORE_FAILED")), "message": str(rd.get("message", "模块状态恢复失败: " + str(module_name)))}
+	_modules[str(module_name)] = module
+	return {"ok": true, "code": "OK", "message": ""}
+
+
+func has_module(module_name: String) -> bool:
+	return _modules.has(str(module_name))
+
+
+func module_names() -> Array:
+	return _modules.keys()
 
 
 ## ---- handlers / specs 注册 ----
@@ -356,6 +464,10 @@ func w4_request(kind, payload) -> Dictionary:
 	return _w4.w4_request(kind, payload)
 
 
+func w4_ext(module_name: String, kind: String, args: Dictionary) -> Dictionary:
+	return _w4.w4_ext(module_name, kind, args)
+
+
 func fiscal_view() -> Dictionary:
 	return _w4.fiscal_view()
 
@@ -375,6 +487,15 @@ func last_error() -> Dictionary:
 ## ---- 只读模型 ----
 
 func read_model(sections: Array = []) -> Dictionary:
+	var mods: Dictionary = {}
+	for mname in _modules.keys():
+		var m = _modules[mname]
+		if typeof(m) == TYPE_OBJECT and m.has_method("read_model_fragment"):
+			# 始终取模块全量片段：顶层 section 切片由 N1ReadModel.build 统一完成，
+			# 这样 meta.rule_versions / available 在只取部分 section 时仍反映已接入模块。
+			var frag = m.read_model_fragment([])
+			if typeof(frag) == TYPE_DICTIONARY:
+				mods[str(mname)] = (frag as Dictionary).duplicate(true)
 	var view: Dictionary = {
 		"meta": {"seed": int(_config["seed"]), "nation_id": str(_config["nation_id"])},
 		"clock": _w4.clock_snapshot(),
@@ -382,5 +503,6 @@ func read_model(sections: Array = []) -> Dictionary:
 		"w4_report": _w4.w4_report_view(),
 		"granary": _w4.granary_read_view(),
 		"receipts": receipts_view(),
+		"modules": mods,
 	}
 	return N1ReadModel.build(view, sections)
