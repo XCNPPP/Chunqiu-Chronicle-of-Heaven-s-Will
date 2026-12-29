@@ -58,4 +58,4 @@
 - **执行版计划（以此为准）**：[`中期自检调整/README.md`](中期自检调整/README.md)
   - [`00_中期自检结论与调整清单.md`](中期自检调整/00_中期自检结论与调整清单.md) · [`01_调整后开发计划.md`](中期自检调整/01_调整后开发计划.md) · [`02_文档秩序与路径规范.md`](中期自检调整/02_文档秩序与路径规范.md)
 - **原始建议 + 步骤卡/契约细则**：[`N1_收口_降本增效/README.md`](N1_收口_降本增效/README.md)（保留原名与步骤文件名；docs 已校正路径/链接）
-- 当前进度：**S01 已完成**（`n1-lean` 分支，2026-12-29）——基线 20 个测试脚本 / 断言 4342 过 / 3 条环境已知夹具失败（W2-04 1、W2-05 2）/ 代码失败 0 / 超时 0（[`evidence/M0/S01_report.md`](N1_收口_降本增效/evidence/M0/S01_report.md)）；快测 `tests/run_lean_smoke.gd` 26/0（1.15s）；全量 `tools/run_lean_baseline.ps1 -All`。下一步 S02 待派发。
+- 当前进度：**S01 已完成**（`n1-lean` 分支，2026-12-29；夹具期望哈希误口修复提交 `fix(w2): align fixture SHA-256 with canonical LF bytes`）——最终基线 20 个测试脚本 / 断言 4345 过 / 0 失败 / 全部 pass（281.77s；修复前 4342/3 留档 `evidence/M0/S01/pre_fix_baseline_manifest.json`，详见 [`evidence/M0/S01_report.md`](N1_收口_降本增效/evidence/M0/S01_report.md)）；快测 `tests/run_lean_smoke.gd` 26/0（1.05s）；全量 `tools/run_lean_baseline.ps1 -All`。下一步 S02 进行中。

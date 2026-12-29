@@ -1,12 +1,10 @@
 test: run_w2_04_tests.gd
 command: "D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\AI做游戏\春秋战略游戏\N1_灰盒" --script "res://tests/run_w2_04_tests.gd"
-exit_code: 1
+exit_code: 0
 timed_out: False
 duration_s: 2.51
-passed: 101
-failed: 1
-category: environment_fixture_known
-summary_line: == W2-04 合计：101 通过，1 失败 ==
-failure_lines:
-  FAIL  normal/stress 夹具 SHA-256 未变
-log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_182553
+passed: 102
+failed: 0
+category: pass
+summary_line: == W2-04 合计：102 通过，0 失败 ==
+log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_183641

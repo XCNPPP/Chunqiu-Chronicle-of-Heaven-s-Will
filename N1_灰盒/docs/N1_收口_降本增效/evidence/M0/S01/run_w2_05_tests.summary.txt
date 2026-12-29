@@ -1,13 +1,10 @@
 test: run_w2_05_tests.gd
 command: "D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\AI做游戏\春秋战略游戏\N1_灰盒" --script "res://tests/run_w2_05_tests.gd"
-exit_code: 1
+exit_code: 0
 timed_out: False
-duration_s: 2.04
-passed: 148
-failed: 2
-category: environment_fixture_known
-summary_line: == W2-05 合计：148 通过，2 失败 ==
-failure_lines:
-  FAIL  真实夹具 SHA-256 符合预期：w2_demo_view.json — c1c9b8f2b38911c9d6216c0490925dac9db35e7a01b6ca2fb614f60b28b2d0f7
-  FAIL  真实夹具 SHA-256 符合预期：w2_stress_view.json — 21243596cf4d24a01ca626c4a14bd4d936b57d46647b8e8b0d33a81322ded4f7
-log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_182553
+duration_s: 2.05
+passed: 150
+failed: 0
+category: pass
+summary_line: == W2-05 合计：150 通过，0 失败 ==
+log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_183641

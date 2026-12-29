@@ -2,9 +2,9 @@ test: run_w2_02_tests.gd
 command: "D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\AI做游戏\春秋战略游戏\N1_灰盒" --script "res://tests/run_w2_02_tests.gd"
 exit_code: 0
 timed_out: False
-duration_s: 1.31
+duration_s: 1.4
 passed: 99
 failed: 0
 category: pass
 summary_line: == W2-02 合计：99 通过，0 失败 ==
-log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_182553
+log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_183641
