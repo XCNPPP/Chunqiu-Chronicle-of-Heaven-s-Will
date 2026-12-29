@@ -1,0 +1,896 @@
+{
+  "accepted_intents": 1,
+  "accepted_receipt_ids": [
+    "rcpt-000001"
+  ],
+  "causes": [
+    {
+      "family": "treasury_cash",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "cash_fee_sink_qian",
+      "label": "现金费用沉没（千钱）",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "corvee_lock_year",
+      "fiscal_ledger": {
+        "count": 1,
+        "kinds": {
+          "corvee_lock_year": 1
+        },
+        "seq_first": 195,
+        "seq_last": 195
+      },
+      "key": "corvee_adult_males_year_start.qin_qixi",
+      "label": "年初成年男丁（分地区）.qin_qixi",
+      "note": "财政账本 corvee_lock_year 行带 locked 字段（各地区年初成年男丁锁定值）。",
+      "reason_field": "provided",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "corvee_lock_year",
+      "fiscal_ledger": {
+        "count": 1,
+        "kinds": {
+          "corvee_lock_year": 1
+        },
+        "seq_first": 195,
+        "seq_last": 195
+      },
+      "key": "corvee_adult_males_year_start.qin_weibei",
+      "label": "年初成年男丁（分地区）.qin_weibei",
+      "note": "财政账本 corvee_lock_year 行带 locked 字段（各地区年初成年男丁锁定值）。",
+      "reason_field": "provided",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "distress",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "distress.active",
+      "label": "民生压力.active",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "distress",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "distress.corvee_bp",
+      "label": "民生压力.corvee_bp",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "distress",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "distress.last_ratio_bp",
+      "label": "民生压力.last_ratio_bp",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "distress",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "distress.private_vitality_bp",
+      "label": "民生压力.private_vitality_bp",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "distress",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "distress.streak",
+      "label": "民生压力.streak",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "granary",
+      "fiscal_ledger": {
+        "count": 0,
+        "kinds": {},
+        "seq_first": null,
+        "seq_last": null
+      },
+      "key": "granary.regions.qin_qixi.stock",
+      "label": "粮仓分地区.qin_qixi.stock",
+      "note": "W3 核心账本粮仓类事实（store/withdrawal/spoilage_loss/disaster/relief_refill_shortfall）：W3 核心账本粮仓类事实带 qty_he/reason/loss_rate_reasons 等字段（字段名随 kind 不同）。",
+      "reason_field": "provided",
+      "receipt_ids": [],
+      "ref_type": "w3_core_ledger",
+      "w3_core_ledger": {
+        "count": 44,
+        "fact_id_first": 7,
+        "fact_id_last": 109,
+        "kinds": {
+          "disaster": 4,
+          "relief_refill_shortfall": 2,
+          "spoilage_loss": 24,
+          "withdrawal": 14
+        }
+      }
+    },
+    {
+      "family": "granary",
+      "fiscal_ledger": {
+        "count": 0,
+        "kinds": {},
+        "seq_first": null,
+        "seq_last": null
+      },
+      "key": "granary.regions.qin_weibei.stock",
+      "label": "粮仓分地区.qin_weibei.stock",
+      "note": "W3 核心账本粮仓类事实（store/withdrawal/spoilage_loss/disaster/relief_refill_shortfall）：W3 核心账本粮仓类事实带 qty_he/reason/loss_rate_reasons 等字段（字段名随 kind 不同）。",
+      "reason_field": "provided",
+      "receipt_ids": [],
+      "ref_type": "w3_core_ledger",
+      "w3_core_ledger": {
+        "count": 44,
+        "fact_id_first": 7,
+        "fact_id_last": 109,
+        "kinds": {
+          "disaster": 4,
+          "relief_refill_shortfall": 2,
+          "spoilage_loss": 24,
+          "withdrawal": 14
+        }
+      }
+    },
+    {
+      "family": "granary",
+      "fiscal_ledger": {
+        "count": 0,
+        "kinds": {},
+        "seq_first": null,
+        "seq_last": null
+      },
+      "key": "granary.total_stock",
+      "label": "粮仓.total_stock",
+      "note": "W3 核心账本粮仓类事实（store/withdrawal/spoilage_loss/disaster/relief_refill_shortfall）：W3 核心账本粮仓类事实带 qty_he/reason/loss_rate_reasons 等字段（字段名随 kind 不同）。",
+      "reason_field": "provided",
+      "receipt_ids": [],
+      "ref_type": "w3_core_ledger",
+      "w3_core_ledger": {
+        "count": 44,
+        "fact_id_first": 7,
+        "fact_id_last": 109,
+        "kinds": {
+          "disaster": 4,
+          "relief_refill_shortfall": 2,
+          "spoilage_loss": 24,
+          "withdrawal": 14
+        }
+      }
+    },
+    {
+      "family": "tax_policy_set",
+      "fiscal_ledger": {
+        "count": 1,
+        "kinds": {
+          "tax_policy_set": 1
+        },
+        "seq_first": 2,
+        "seq_last": 2
+      },
+      "key": "policy.household_qian",
+      "label": "税政.household_qian",
+      "note": "财政账本 tax_policy_set 行带 changes 字段（新税政参数）；同回执 effect.policy 给出整表。",
+      "reason_field": "provided",
+      "receipt_ids": [
+        "rcpt-000001"
+      ],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "tax_policy_set",
+      "fiscal_ledger": {
+        "count": 1,
+        "kinds": {
+          "tax_policy_set": 1
+        },
+        "seq_first": 2,
+        "seq_last": 2
+      },
+      "key": "policy.poll_per_adult_qian",
+      "label": "税政.poll_per_adult_qian",
+      "note": "财政账本 tax_policy_set 行带 changes 字段（新税政参数）；同回执 effect.policy 给出整表。",
+      "reason_field": "provided",
+      "receipt_ids": [
+        "rcpt-000001"
+      ],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "private_cash",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "private_cash_qian_by_region.qin_qixi",
+      "label": "民间现金（分地区）.qin_qixi",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "private_cash",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "private_cash_qian_by_region.qin_weibei",
+      "label": "民间现金（分地区）.qin_weibei",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "private_cash",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "private_cash_qian_total",
+      "label": "民间现金合计（千钱）",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "tax_arrears",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "tax_arrears_total",
+      "label": "欠税合计（千钱）",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    },
+    {
+      "family": "treasury_cash",
+      "fiscal_ledger": {
+        "count": 192,
+        "kinds": {
+          "monthly_poll_assess": 96,
+          "monthly_poll_collect": 96
+        },
+        "seq_first": 3,
+        "seq_last": 194
+      },
+      "key": "treasury_cash_qian",
+      "label": "国库现金（千钱）",
+      "note": "窗口内财政账本有 monthly_poll_assess×96、monthly_poll_collect×96 行（定位字段 region_id/ym/year/month/day 等），但账本行不含金额/比率字段；变化来源只能指到账本聚合行与回执，diff 本身来自起止 key_state（fiscal_view 只读字段）。",
+      "reason_field": "字段未提供",
+      "receipt_ids": [],
+      "ref_type": "fiscal_ledger",
+      "w3_core_ledger": {
+        "count": 0,
+        "fact_id_first": null,
+        "fact_id_last": null,
+        "kinds": {}
+      }
+    }
+  ],
+  "days_run": 360,
+  "ending_state": {
+    "cash_fee_sink_qian": 4013,
+    "clock": {
+      "day": 1,
+      "days_elapsed": 360,
+      "end_year": -768,
+      "finished": false,
+      "month": 1,
+      "start_year": -770,
+      "year": -769
+    },
+    "corvee_adult_males_year_start": {
+      "chu_jianghan": 0,
+      "chu_yunmeng": 0,
+      "jin_fenghui": 0,
+      "jin_jinbeiyuan": 0,
+      "qi_haibin": 0,
+      "qi_linzi": 0,
+      "qin_qixi": 1085,
+      "qin_weibei": 848
+    },
+    "distress": {
+      "active": true,
+      "corvee_bp": 9000,
+      "last_ratio_bp": 0,
+      "private_vitality_bp": 9000,
+      "streak": 2
+    },
+    "external_sector_cash_qian": 0,
+    "fiscal_ledger_seq": 195,
+    "granary": {
+      "regions": {
+        "qin_qixi": {
+          "capacity": 120000,
+          "stock": 59275
+        },
+        "qin_weibei": {
+          "capacity": 110000,
+          "stock": 59275
+        }
+      },
+      "total_capacity": 230000,
+      "total_stock": 118550
+    },
+    "nation_id": "QIN",
+    "next_receipt_no": 1,
+    "policy": {
+      "busy_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "collection_cost_bp": 200.0,
+      "corvee_days_per_adult_male": 30.0,
+      "corvee_month_cap_days": 4.0,
+      "corvee_months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ],
+      "household_qian": 8,
+      "land_rent_bp": 1000.0,
+      "people_per_household": 5.0,
+      "poll_per_adult_qian": 2
+    },
+    "private_cash_qian_by_region": {
+      "chu_jianghan": 100000,
+      "chu_yunmeng": 100000,
+      "jin_fenghui": 100000,
+      "jin_jinbeiyuan": 100000,
+      "qi_haibin": 100000,
+      "qi_linzi": 100000,
+      "qin_qixi": 0,
+      "qin_weibei": 0
+    },
+    "private_cash_qian_total": 600000,
+    "receipts_count": 1,
+    "seed": 42,
+    "tax_arrears_total": 63832,
+    "treasury_cash_qian": 395987,
+    "treasury_grain_he": 0,
+    "w3_core_ledger_fact_seq": 1394
+  },
+  "first_submissions": 1,
+  "idempotent_replays": 0,
+  "intents_submitted": 1,
+  "key_changes": [
+    {
+      "delta": 4013,
+      "direction": "up",
+      "from": 0,
+      "key": "cash_fee_sink_qian",
+      "label": "现金费用沉没（千钱）",
+      "to": 4013
+    },
+    {
+      "delta": 55,
+      "direction": "up",
+      "from": 1030,
+      "key": "corvee_adult_males_year_start.qin_qixi",
+      "label": "年初成年男丁（分地区）.qin_qixi",
+      "to": 1085
+    },
+    {
+      "delta": 44,
+      "direction": "up",
+      "from": 804,
+      "key": "corvee_adult_males_year_start.qin_weibei",
+      "label": "年初成年男丁（分地区）.qin_weibei",
+      "to": 848
+    },
+    {
+      "delta": null,
+      "direction": "changed",
+      "from": false,
+      "key": "distress.active",
+      "label": "民生压力.active",
+      "to": true
+    },
+    {
+      "delta": -1000,
+      "direction": "down",
+      "from": 10000,
+      "key": "distress.corvee_bp",
+      "label": "民生压力.corvee_bp",
+      "to": 9000
+    },
+    {
+      "delta": -10000,
+      "direction": "down",
+      "from": 10000,
+      "key": "distress.last_ratio_bp",
+      "label": "民生压力.last_ratio_bp",
+      "to": 0
+    },
+    {
+      "delta": -1000,
+      "direction": "down",
+      "from": 10000,
+      "key": "distress.private_vitality_bp",
+      "label": "民生压力.private_vitality_bp",
+      "to": 9000
+    },
+    {
+      "delta": 2,
+      "direction": "up",
+      "from": 0,
+      "key": "distress.streak",
+      "label": "民生压力.streak",
+      "to": 2
+    },
+    {
+      "delta": -60725,
+      "direction": "down",
+      "from": 120000,
+      "key": "granary.regions.qin_qixi.stock",
+      "label": "粮仓分地区.qin_qixi.stock",
+      "to": 59275
+    },
+    {
+      "delta": -50725,
+      "direction": "down",
+      "from": 110000,
+      "key": "granary.regions.qin_weibei.stock",
+      "label": "粮仓分地区.qin_weibei.stock",
+      "to": 59275
+    },
+    {
+      "delta": -111450,
+      "direction": "down",
+      "from": 230000,
+      "key": "granary.total_stock",
+      "label": "粮仓.total_stock",
+      "to": 118550
+    },
+    {
+      "delta": 3.0,
+      "direction": "up",
+      "from": 5.0,
+      "key": "policy.household_qian",
+      "label": "税政.household_qian",
+      "to": 8
+    },
+    {
+      "delta": 1.0,
+      "direction": "up",
+      "from": 1.0,
+      "key": "policy.poll_per_adult_qian",
+      "label": "税政.poll_per_adult_qian",
+      "to": 2
+    },
+    {
+      "delta": -100000,
+      "direction": "down",
+      "from": 100000,
+      "key": "private_cash_qian_by_region.qin_qixi",
+      "label": "民间现金（分地区）.qin_qixi",
+      "to": 0
+    },
+    {
+      "delta": -100000,
+      "direction": "down",
+      "from": 100000,
+      "key": "private_cash_qian_by_region.qin_weibei",
+      "label": "民间现金（分地区）.qin_weibei",
+      "to": 0
+    },
+    {
+      "delta": -200000,
+      "direction": "down",
+      "from": 800000,
+      "key": "private_cash_qian_total",
+      "label": "民间现金合计（千钱）",
+      "to": 600000
+    },
+    {
+      "delta": 63832,
+      "direction": "up",
+      "from": 0,
+      "key": "tax_arrears_total",
+      "label": "欠税合计（千钱）",
+      "to": 63832
+    },
+    {
+      "delta": 195987,
+      "direction": "up",
+      "from": 200000,
+      "key": "treasury_cash_qian",
+      "label": "国库现金（千钱）",
+      "to": 395987
+    }
+  ],
+  "known_limitations": [
+    "M1 仅覆盖 W4-01 三类 intent：tax_policy_set / tax_waiver_apply / tax_defer_apply；不涉及议事、官员任免、预算、托梦、外交。",
+    "W4 的 run_day 返回值不提供 year_finished 事件；年界仅按 days_elapsed 360 与 clock.year（-770 → -769）判定，不伪造系统事件。",
+    "财政账本的 monthly_poll_collect / monthly_poll_assess 行只带 region_id/ym 等定位字段，不携带金额字段；税政/减免/递延的具体参数只在回执 effect 与账本 changes 中有。",
+    "distress 的 ratio/streak/private_vitality_bp/corvee_bp 变化在财政账本行中没有原因字段，causes 中标记为「字段未提供」。",
+    "W3 核心账本事实仅用于 causes 的证据引用，不作为时间线系统事件展开（量级过大）；时间线系统事件只来自财政账本中非 intent 拥有类的行。",
+    "时间线 limit>0 时截断尾部之外的旧事件（保留最新 limit 条）；limit<=0 不截断。",
+    "summary 只由确定性数据派生：不含墙钟时间戳、随机 UUID、随机数；request_id/receipt_id 均为确定性序号。",
+    "未提供起始状态时无法计算 key_changes/causes（返回空数组），只能给出结束态与截至当前时刻的回执/时间线。"
+  ],
+  "nation_id": "QIN",
+  "ok": true,
+  "receipts": {
+    "by_kind": {
+      "tax_policy_set": {
+        "accepted": 1,
+        "first_submissions": 1,
+        "receipt_ids": [
+          "rcpt-000001"
+        ],
+        "rejected": 0,
+        "replays": 0,
+        "request_ids": [
+          "offline:42:-770:m1_policy"
+        ]
+      }
+    },
+    "by_kind_summary": [
+      {
+        "accepted": 1,
+        "first_submissions": 1,
+        "kind": "tax_policy_set",
+        "rejected": 0,
+        "replays": 0
+      }
+    ],
+    "by_status": {
+      "effective": 1
+    },
+    "first_submissions": 1,
+    "idempotent_replays": 0,
+    "items": [
+      {
+        "actor": "offline",
+        "code": "OK",
+        "day": 1,
+        "days_elapsed": 0,
+        "effect": {
+          "kind": "tax_policy_set",
+          "policy": {
+            "busy_months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "collection_cost_bp": 200.0,
+            "corvee_days_per_adult_male": 30.0,
+            "corvee_month_cap_days": 4.0,
+            "corvee_months": [
+              1,
+              2,
+              10,
+              11,
+              12
+            ],
+            "household_qian": 8,
+            "land_rent_bp": 1000.0,
+            "people_per_household": 5.0,
+            "poll_per_adult_qian": 2
+          }
+        },
+        "idempotent_replay": false,
+        "kind": "tax_policy_set",
+        "message": "",
+        "month": 1,
+        "ok": true,
+        "receipt_id": "rcpt-000001",
+        "request_id": "offline:42:-770:m1_policy",
+        "status": "effective",
+        "year": -770
+      }
+    ],
+    "receipt_ids": [
+      "rcpt-000001"
+    ],
+    "rejected": [],
+    "total": 1
+  },
+  "rejected_intents": 0,
+  "rejected_receipt_ids": [],
+  "rejected_receipts": [],
+  "schema": "n1_year_summary_v1",
+  "seed": 42,
+  "span": {
+    "end_clock": {
+      "day": 1,
+      "days_elapsed": 360,
+      "end_year": -768,
+      "finished": false,
+      "month": 1,
+      "start_year": -770,
+      "year": -769
+    },
+    "end_days_elapsed": 360,
+    "start_clock": {
+      "day": 1,
+      "days_elapsed": 0,
+      "month": 1,
+      "year": -770
+    },
+    "start_days_elapsed": 0,
+    "starting_state_provided": true
+  },
+  "starting_state": {
+    "cash_fee_sink_qian": 0,
+    "clock": {
+      "day": 1,
+      "days_elapsed": 0,
+      "end_year": -768,
+      "finished": false,
+      "month": 1,
+      "start_year": -770,
+      "year": -770
+    },
+    "corvee_adult_males_year_start": {
+      "chu_jianghan": 0,
+      "chu_yunmeng": 0,
+      "jin_fenghui": 0,
+      "jin_jinbeiyuan": 0,
+      "qi_haibin": 0,
+      "qi_linzi": 0,
+      "qin_qixi": 1030,
+      "qin_weibei": 804
+    },
+    "distress": {
+      "active": false,
+      "corvee_bp": 10000,
+      "last_ratio_bp": 10000,
+      "private_vitality_bp": 10000,
+      "streak": 0
+    },
+    "external_sector_cash_qian": 0,
+    "fiscal_ledger_seq": 1,
+    "granary": {
+      "regions": {
+        "qin_qixi": {
+          "capacity": 120000,
+          "stock": 120000
+        },
+        "qin_weibei": {
+          "capacity": 110000,
+          "stock": 110000
+        }
+      },
+      "total_capacity": 230000,
+      "total_stock": 230000
+    },
+    "nation_id": "QIN",
+    "next_receipt_no": 0,
+    "policy": {
+      "busy_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "collection_cost_bp": 200.0,
+      "corvee_days_per_adult_male": 30.0,
+      "corvee_month_cap_days": 4.0,
+      "corvee_months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ],
+      "household_qian": 5.0,
+      "land_rent_bp": 1000.0,
+      "people_per_household": 5.0,
+      "poll_per_adult_qian": 1.0
+    },
+    "private_cash_qian_by_region": {
+      "chu_jianghan": 100000,
+      "chu_yunmeng": 100000,
+      "jin_fenghui": 100000,
+      "jin_jinbeiyuan": 100000,
+      "qi_haibin": 100000,
+      "qi_linzi": 100000,
+      "qin_qixi": 100000,
+      "qin_weibei": 100000
+    },
+    "private_cash_qian_total": 800000,
+    "receipts_count": 0,
+    "seed": 42,
+    "tax_arrears_total": 0,
+    "treasury_cash_qian": 200000,
+    "treasury_grain_he": 0,
+    "w3_core_ledger_fact_seq": 2
+  },
+  "timeline_summary": {
+    "note": "时间线系统事件来自财政账本；完整时间线请调用 timeline_view(source, limit)。",
+    "receipt_events": 1
+  },
+  "year": -770
+}
