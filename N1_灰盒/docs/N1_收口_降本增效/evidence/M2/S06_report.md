@@ -179,8 +179,8 @@ python tests/mock_openai.py --port 18765
 
 ## 5. 真实模型 / 兜底统计
 
-- **真实 LM Studio 未验证**：本机 `127.0.0.1:1234` 拒绝连接（LM Studio 未运行），
-  未自动启动/杀死任何外部 LM Studio 进程。全部用 mock 证明正常/错误路径。
+- **真实 LM Studio（2026-12-30 更新）**：用户启动本机 LM Studio 后首测 7/12 失败（根因：决策循环不回灌工具结果，模型重复 observe_state）；当日返修后复测 **12/12 通过**（`qwen3vl-4b-instruct`，4 轮真实调用 observe_state → submit_intent(tax) → submit_intent(officials) → end_period，无兜底，2 条真实回执）。详见 `live_lmstudio_2026-12-30.md` §6 与 `live_lmstudio_run_after_fix.txt`；首测失败日志留档 `live_lmstudio_run_before_fix.txt`。
+- 本报告下方 §1–§4 的数字（mock 门禁 79/0）是返修前的原始实现口径；返修后 `tests/run_n1_ai_tests.gd` 为 **112/0**（新增多轮/工具结果回灌/字段契约/client_key 补齐断言，旧断言未改），受影响回归 destiny 142/0、full_wiring 40/0、m2_integration 79/0、offline_year 112/0、lean_smoke 26/0。
 - 兜底路径（离线脑、TIMEOUT/STEP_LIMIT/BAD_OUTPUT/UNKNOWN_TOOL/GATEWAY_REJECTED/NETWORK_ERROR）
   均由 mock 触发并断言；`source` 标注 `llm:<model>` / `offline_brain` / `fallback:<reason>` 已全部覆盖。
 

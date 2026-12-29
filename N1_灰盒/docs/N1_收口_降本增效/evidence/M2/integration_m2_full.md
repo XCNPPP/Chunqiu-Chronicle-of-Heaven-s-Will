@@ -51,7 +51,7 @@
 
 ## 5. 已知限制与未验证项（留给 M2 用户门）
 
-- **真实 LM Studio 本地模型未运行过**：S06 证据为 mock OpenAI 协议（`tests/mock_openai.py`）与脚本化离线执行路径，不包含真实模型响应、超时/非法输出在真实模型下的表现（仅脚本化覆盖）。
+- **真实 LM Studio 本地模型（2026-12-30 更新）**：首测失败（无状态回灌导致重复 observe_state）后当日返修，复测 `tests/run_n1_ai_live_lmstudio.gd` 12/12 通过（`qwen3vl-4b-instruct`，4 轮真实调用并 end_period 收尾、无兜底）。详见 `live_lmstudio_2026-12-30.md` §6；超时/非法输出仍只由 mock 覆盖。
 - S05/S08/S06 的 UI：官员/预算/AI 纪要页面已存在并按 S05/S08/S06 报告口径只读；AI 纪要页未接 shell（见 S06_report.md）；council/history 真实投影需 `--n1-m2` 才有 destiny 数据。
 - `market`/`works` 仍不可用（S09/S10 未开工）；S09/S10/S11 未开始。
 - M1 默认入口保持原基线：默认启动看不到 M2 新增模块；M2 试看用 `-- --n1-m2`。

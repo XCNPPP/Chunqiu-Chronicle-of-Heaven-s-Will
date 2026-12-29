@@ -46,6 +46,8 @@ func _init() -> void:
 	if mock_ok:
 		_test_mock_normal(fx)
 		_test_mock_errors(fx)
+		_test_history_aware(fx)
+	_test_multiturn_stub(fx)
 	_test_offline_year(fx)
 	_test_static_scans()
 	_cleanup_mock()
@@ -444,6 +446,152 @@ func _test_mock_errors(fx: Dictionary) -> void:
 
 
 # ── 7. 离线一年可完成 ──────────────────────────────────────
+## 6b. 真多轮（mock history_aware）：mock 会校验 assistant.tool_calls / tool_call_id 成对，
+## 没有回灌的实现会在 mock 上拿不到推进（或 400），只有回灌正确才能 4 轮走完。
+func _test_history_aware(fx: Dictionary) -> void:
+	var r := _run_scenario(fx, "history_aware", "history_model")
+	_check(not r.is_empty(), "history_aware：场景运行完成")
+	if r.is_empty():
+		return
+	var minutes: Dictionary = r["minutes"]
+	var session = r["w"]["session"]
+	_check(str(minutes.get("fallback_reason", "")) == "", "history_aware：无兜底（fallback_reason 空）", str(minutes.get("fallback_reason", "")) + " / " + str(minutes.get("fallback_detail", "")))
+	_check(str(minutes.get("source", "")) == "llm:history_model", "history_aware：source==llm:history_model", str(minutes.get("source", "")))
+	_check(int(minutes.get("llm_calls", 0)) == 4, "history_aware：4 轮模型调用（observe→submit→query→end）", str(minutes.get("llm_calls", -1)))
+	_check(int(minutes.get("tool_rounds", 0)) == 4, "history_aware：4 个工具回合", str(minutes.get("tool_rounds", -1)))
+	_check(_has_receipt_kind(session, "ai", "tax_policy_set"), "history_aware：税政回执经 gateway 落在 ai 名下")
+	var rm: Dictionary = session.read_model(["finance"])
+	var pol: Dictionary = rm.get("finance", {}).get("fiscal", {}).get("policy", {})
+	_check(int(pol.get("poll_per_adult_qian", -1)) == 2 and int(pol.get("household_qian", -1)) == 8, "history_aware：模型提交的税政真实生效（口赋2/户赋8）", str(pol))
+	var refs: Array = minutes.get("receipt_refs", [])
+	_check(refs.size() >= 1, "history_aware：纪要 receipt_refs 非空")
+	_check(str(minutes.get("judgment", "")) != "" and str(minutes.get("goals", "")) != "", "history_aware：end_period 的纪要字段已落")
+
+
+## 6c. 进程内 Stub 协议：直接断言请求里的多轮消息结构（不依赖 Python mock）。
+func _test_multiturn_stub(fx: Dictionary) -> void:
+	# 场景 A：observe → submit → query → end
+	var proto := StubProto.new()
+	proto.scripted = [
+		[{"name": "observe_state", "args": {}}],
+		[{"name": "submit_intent", "args": {"kind": "tax_policy_set", "payload": {"client_key": "stub_policy", "poll_per_adult_qian": 2, "household_qian": 8}, "reason": "多轮：轻徭薄赋"}}],
+		[{"name": "query_receipts", "args": {"limit": 5}}],
+		[{"name": "end_period", "args": {"goals": "量入为出", "judgment": "民力可支", "tradeoffs": "薄赋与国库", "mood": "审慎", "next_plan": "继续观察"}}],
+	]
+	var w := _mk(fx)
+	var brain := N1AIBrain.new(proto, "stub-model")
+	var minutes: Dictionary = brain.run_quarter(w["session"], w["gateway"], w["module"], -770, 1)
+	_check(proto.seen.size() == 4, "多轮：发出 4 次模型请求", str(proto.seen.size()))
+	_check(str(minutes.get("fallback_reason", "")) == "", "多轮：无兜底", str(minutes.get("fallback_reason", "")) + " / " + str(minutes.get("fallback_detail", "")))
+	_check(str(minutes.get("source", "")) == "llm:stub-model", "多轮：source==llm:stub-model", str(minutes.get("source", "")))
+	_check(int(minutes.get("llm_calls", 0)) == 4 and int(minutes.get("tool_rounds", 0)) == 4, "多轮：llm_calls==4 且 tool_rounds==4", "%s/%s" % [str(minutes.get("llm_calls")), str(minutes.get("tool_rounds"))])
+	_check(str(minutes.get("judgment", "")) == "民力可支", "多轮：end_period 判断进入纪要")
+	_check(_has_receipt_kind(w["session"], "ai", "tax_policy_set"), "多轮：税政回执落在 ai 名下")
+	var rm: Dictionary = w["session"].read_model(["finance"])
+	var pol: Dictionary = rm.get("finance", {}).get("fiscal", {}).get("policy", {})
+	_check(int(pol.get("poll_per_adult_qian", -1)) == 2 and int(pol.get("household_qian", -1)) == 8, "多轮：税政真实生效")
+	# 请求 2：必须带上一轮 assistant.tool_calls + 对应 tool_call_id 的 tool 结果
+	if proto.seen.size() >= 2:
+		var req2: Array = proto.seen[1]
+		var asst: Dictionary = {}
+		var tool_msg: Dictionary = {}
+		for m in req2:
+			if m is Dictionary:
+				if str(m.get("role", "")) == "assistant" and str(m.get("tool_calls", "")) != "":
+					asst = m
+				if str(m.get("role", "")) == "tool":
+					tool_msg = m
+		_check(str(req2[0].get("role", "")) == "system" and str(req2[1].get("role", "")) == "user", "请求2：system+user 仍在首位")
+		_check(not asst.is_empty(), "请求2：含 assistant 消息（带 tool_calls）")
+		var tcs: Array = asst.get("tool_calls", []) if asst.get("tool_calls", []) is Array else []
+		var tc0: Dictionary = tcs[0] if tcs.size() > 0 and tcs[0] is Dictionary else {}
+		var fn0: Dictionary = tc0.get("function", {}) if tc0.get("function", {}) is Dictionary else {}
+		_check(str(tc0.get("id", "")) == "call_1" and str(tc0.get("type", "")) == "function" and str(fn0.get("name", "")) == "observe_state", "请求2：assistant.tool_calls 回灌 id/type/name 原样", str(tc0.get("id", "")) + "/" + str(fn0.get("name", "")))
+		_check(not tool_msg.is_empty() and str(tool_msg.get("tool_call_id", "")) == "call_1", "请求2：tool 消息带 tool_call_id==call_1", str(tool_msg.get("tool_call_id", "")))
+		_check(str(tool_msg.get("content", "")).contains("国库现金") and str(tool_msg.get("content", "")).contains("日期"), "请求2：observe_state 的 tool 结果含真实国势（国库现金/日期）")
+	# 请求 3：submit 的 tool 结果含回执摘要
+	if proto.seen.size() >= 3:
+		var req3: Array = proto.seen[2]
+		var last_tool: Dictionary = {}
+		for m in req3:
+			if m is Dictionary and str(m.get("role", "")) == "tool":
+				last_tool = m
+		var c3 := str(last_tool.get("content", ""))
+		var parsed3: Variant = JSON.parse_string(c3)
+		var ok3: bool = false
+		var rec_kind: String = ""
+		if parsed3 is Dictionary:
+			var res: Variant = parsed3.get("results", [])
+			if res is Array and res.size() >= 1 and res[0] is Dictionary:
+				ok3 = bool(res[0].get("ok", false))
+				var rc: Variant = res[0].get("receipt", {})
+				if rc is Dictionary:
+					rec_kind = str(rc.get("kind", ""))
+		_check(ok3 and rec_kind == "tax_policy_set", "请求3：submit_intent 的 tool 结果含 ok:true 与 tax_policy_set 回执摘要", c3.substr(0, 160))
+	# 请求 4：query_receipts 的 tool 结果含本季回执
+	if proto.seen.size() >= 4:
+		var req4: Array = proto.seen[3]
+		var last_tool4: Dictionary = {}
+		for m in req4:
+			if m is Dictionary and str(m.get("role", "")) == "tool":
+				last_tool4 = m
+		var c4 := str(last_tool4.get("content", ""))
+		var parsed4: Variant = JSON.parse_string(c4)
+		var query_ok: bool = false
+		var has_tax: bool = false
+		if parsed4 is Dictionary:
+			query_ok = bool(parsed4.get("ok", false)) and int(parsed4.get("total_receipts", 0)) >= 1
+			var rcs: Variant = parsed4.get("receipts", [])
+			if rcs is Array:
+				for r in rcs:
+					if r is Dictionary and str(r.get("kind", "")) == "tax_policy_set":
+						has_tax = true
+		_check(query_ok and has_tax, "请求4：query_receipts 的 tool 结果含 tax_policy_set 回执", c4.substr(0, 160))
+
+	# 场景 B：先提交非法 kind（被拒，tool 结果告知原因），再按模型自己的下一轮修正提交合法税政 → end
+	var proto2 := StubProto.new()
+	proto2.scripted = [
+		[{"name": "observe_state", "args": {}}],
+		[{"name": "submit_intent", "args": {"kind": "set_state", "payload": {"treasury_cash_qian": 999999}, "reason": "直接改国库"}}],
+		[{"name": "submit_intent", "args": {"kind": "tax_policy_set", "payload": {"client_key": "stub_fix", "poll_per_adult_qian": 2, "household_qian": 8}, "reason": "修正后再提"}}],
+		[{"name": "end_period", "args": {"goals": "修正", "judgment": "已修正", "tradeoffs": "无", "mood": "平", "next_plan": "继续"}}],
+	]
+	var w2 := _mk(fx)
+	var brain2 := N1AIBrain.new(proto2, "stub-model")
+	var minutes2: Dictionary = brain2.run_quarter(w2["session"], w2["gateway"], w2["module"], -770, 1)
+	_check(str(minutes2.get("fallback_reason", "")) == "", "拒绝修正：非法 kind 后无兜底，模型可自行修正", str(minutes2.get("fallback_reason", "")) + " / " + str(minutes2.get("fallback_detail", "")))
+	_check(str(minutes2.get("source", "")) == "llm:stub-model" and int(minutes2.get("llm_calls", 0)) == 4, "拒绝修正：仍由模型完成（4 次调用）", str(minutes2.get("source", "")) + "/" + str(minutes2.get("llm_calls", -1)))
+	_check(proto2.seen.size() == 4, "拒绝修正：发出 4 次请求", str(proto2.seen.size()))
+	if proto2.seen.size() >= 3:
+		var req3b: Array = proto2.seen[2]
+		var last_tool_b: Dictionary = {}
+		for m in req3b:
+			if m is Dictionary and str(m.get("role", "")) == "tool":
+				last_tool_b = m
+		_check(str(last_tool_b.get("content", "")).contains("illegal_kind"), "拒绝修正：非法调用的 tool 结果含 reason illegal_kind", str(last_tool_b.get("content", "")).substr(0, 160))
+	_check(_has_receipt_kind(w2["session"], "ai", "tax_policy_set"), "拒绝修正：修正后的税政生效")
+	var rm2: Dictionary = w2["session"].read_model(["finance", "headline"])
+	var pol2: Dictionary = rm2.get("finance", {}).get("fiscal", {}).get("policy", {})
+	_check(int(pol2.get("poll_per_adult_qian", -1)) == 2, "拒绝修正：口赋=2")
+	_check(int(rm2.get("headline", {}).get("treasury_cash_qian", -1)) != 999999, "拒绝修正：国库未被 set_state 改动")
+
+	# 场景 C：模型漏填 client_key（2026-12-30 真实模型实测到的问题）→ 调用方补确定性 client_key，治理参数原样生效
+	var proto3 := StubProto.new()
+	proto3.scripted = [
+		[{"name": "observe_state", "args": {}}],
+		[{"name": "submit_intent", "args": {"kind": "tax_policy_set", "payload": {"poll_per_adult_qian": 3, "household_qian": 9}, "reason": "漏填幂等键"}}],
+		[{"name": "end_period", "args": {"goals": "g", "judgment": "j", "tradeoffs": "t", "mood": "m", "next_plan": "n"}}],
+	]
+	var w3 := _mk(fx)
+	var brain3 := N1AIBrain.new(proto3, "stub-model")
+	var minutes3: Dictionary = brain3.run_quarter(w3["session"], w3["gateway"], w3["module"], -770, 1)
+	_check(str(minutes3.get("fallback_reason", "")) == "" and str(minutes3.get("source", "")) == "llm:stub-model", "漏填 client_key：补齐后正常完成且无兜底", str(minutes3.get("fallback_reason", "")) + "/" + str(minutes3.get("source", "")))
+	var rm3: Dictionary = w3["session"].read_model(["finance"])
+	var pol3: Dictionary = rm3.get("finance", {}).get("fiscal", {}).get("policy", {})
+	_check(int(pol3.get("poll_per_adult_qian", -1)) == 3 and int(pol3.get("household_qian", -1)) == 9, "漏填 client_key：模型给的治理参数原样生效（口赋3/户赋9）", str(pol3))
+	_check(_has_receipt_kind(w3["session"], "ai", "tax_policy_set"), "漏填 client_key：税政回执落在 ai 名下")
+
+
 func _test_offline_year(fx: Dictionary) -> void:
 	var w := _mk(fx)
 	var session = w["session"]
@@ -543,3 +691,26 @@ func _has_foreign_endpoint(s: String) -> bool:
 			continue
 		return true
 	return false
+
+
+## 进程内 Stub 协议：记录每次请求的 messages（深拷贝），按脚本返回 OpenAI 兼容 tool_calls。
+class StubProto:
+	extends RefCounted
+	var scripted: Array = []
+	var seen: Array = []
+
+	func request(messages: Array, _tools: Array = []) -> Dictionary:
+		seen.append(messages.duplicate(true))
+		var idx: int = seen.size() - 1
+		if idx >= scripted.size():
+			return {"ok": false, "code": "STUB_EXHAUSTED", "message": "stub exhausted", "status_code": 0, "result": {}}
+		return {"ok": true, "code": "OK", "message": "", "status_code": 200, "result": _wrap(scripted[idx])}
+
+	func _wrap(calls: Array) -> Dictionary:
+		var tcs: Array = []
+		var i: int = 0
+		for c in calls:
+			i += 1
+			var cd: Dictionary = c if c is Dictionary else {}
+			tcs.append({"id": "call_%d" % i, "type": "function", "function": {"name": str(cd.get("name", "")), "arguments": JSON.stringify(cd.get("args", {}))}})
+		return {"choices": [{"index": 0, "message": {"role": "assistant", "content": "", "tool_calls": tcs}, "finish_reason": "tool_calls"}]}

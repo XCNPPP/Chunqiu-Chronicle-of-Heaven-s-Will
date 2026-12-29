@@ -23,6 +23,10 @@ S06 最小 AI 国君 —— 场景化 mock OpenAI/LM Studio 服务器（无真�
   timeout      sleep 30s 再响应（客户端先超时）
   endless      永远只返回 observe_state（触发客户端 STEP_LIMIT）
   dream        S07：返回纯文本国君回应（choices[0].message.content），供托梦密谈状态机调用
+  history_aware 真多轮场景：校验并依据请求 messages 里回灌的 assistant.tool_calls /
+               role=tool 结果推进（无回灌→observe_state；有回灌→submit→query→end_period）。
+               若请求里有 tool 消息却没有 assistant.tool_calls（真实服务会 400 的情形），
+               直接返回 HTTP 400，让「不回灌」的实现必败。
 """
 import argparse
 import json
@@ -92,6 +96,7 @@ BATCHES = {
     "timeout": [],
     "endless": None,  # 特殊：永远 observe_state
     "dream": None,  # 特殊：S07 托梦密谈——返回纯文本 content 作为国君回应
+    "history_aware": None,  # 特殊：按请求 messages 里的工具回灌推进多轮
 }
 
 
@@ -134,10 +139,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/v1/chat/completions":
             self._send(404, {"error": "not found"})
             return
-        # 读取请求体（不解析，mock 不需要）
+        # 读取请求体
         length = int(self.headers.get("Content-Length", "0"))
-        if length:
-            self.rfile.read(length)
+        raw = self.rfile.read(length) if length else b""
         STATE["count"] += 1
         scenario = STATE["scenario"]
         if scenario == "bad_json":
@@ -155,6 +159,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         if scenario == "dream":
             self._send(200, _text_resp("寡人闻天命之言，不敢轻慢。愿以德承之，再示一段。"))
+            return
+        if scenario == "history_aware":
+            try:
+                body = json.loads(raw.decode("utf-8"))
+                messages = body.get("messages", [])
+            except Exception as e:
+                self._send(400, {"error": {"message": "bad request body: %s" % e}})
+                return
+            res = _history_aware(messages)
+            if res.get("status") != 200:
+                self._send(res.get("status", 400), {"error": {"message": res.get("message", "bad history")}})
+                return
+            self._send(200, _resp(res["calls"]))
             return
         batches = BATCHES.get(scenario, [[end_period()]])
         idx = STATE["count"] - 1
@@ -178,6 +195,31 @@ def _resp(tool_calls):
         }],
         "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
     }
+
+
+def _history_aware(messages):
+    tool_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") == "tool"]
+    asst_calls = [m for m in messages if isinstance(m, dict) and m.get("role") == "assistant" and m.get("tool_calls")]
+    # 真实服务：tool 消息必须紧跟在带 tool_calls 的 assistant 消息之后，否则 400。
+    if tool_msgs and not asst_calls:
+        return {"status": 400, "message": "messages with role 'tool' must be a response to a preceding tool_calls message"}
+    # 检查每个 tool 消息的 tool_call_id 能对上某个 assistant tool_calls 的 id（真实服务的校验）。
+    known_ids = set()
+    for m in asst_calls:
+        for c in m.get("tool_calls", []):
+            if isinstance(c, dict) and c.get("id"):
+                known_ids.add(c["id"])
+    for m in tool_msgs:
+        if m.get("tool_call_id") not in known_ids:
+            return {"status": 400, "message": "tool message tool_call_id not found in assistant.tool_calls"}
+    n = len(tool_msgs)
+    if n == 0:
+        return {"status": 200, "calls": [observe()]}
+    if n == 1:
+        return {"status": 200, "calls": [submit("tax_policy_set", {"client_key": "hist_policy", "poll_per_adult_qian": 2, "household_qian": 8}, "与民休息，轻徭薄赋")]}
+    if n == 2:
+        return {"status": 200, "calls": [tc("query_receipts", {"limit": 5})]}
+    return {"status": 200, "calls": [end_period()]}
 
 
 def _text_resp(content):

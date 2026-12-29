@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== N1 AI 真实 LM Studio 端到端（base_url=http://127.0.0.1:1234/v1 model=qwen3vl-4b-instruct） ==
+[PASS] L0 真实夹具加载 ok
+[PASS] L1 全量 M2 装配 ok（含 ai/destiny/officials/budget）
+  protocol.health_check=OK
+[PASS] L2 LM Studio 服务可达（/health）
+  before: poll=1.0 household=5.0 treasury_cash=200000
+  run_quarter elapsed_ms=4235
+  ---- LLM rounds (4) ----
+  R1 ms=354 ok=true code=OK finish=tool_calls prompt_chars=4088
+     call: observe_state({})
+  R2 ms=1910 ok=true code=OK finish=tool_calls prompt_chars=5207
+     call: submit_intent({"kind":"tax_policy_set","payload":{"land_rent_bp":0,"poll_per_adult_qian":0,"household_qian":5,"collection_cost_bp":100,"corvee_days_per_adult_male":0,"corvee_month_cap_days":0,"people_per_household":3,"busy_months":[1,2,3,4,5,6,7,8,9,10,11,12],"corvee_months":[]},"reason":"春季农耕季，暂免田租与口赋，降低民困；户赋维持5钱以保基本财政，同时取消徭役与劳役限制，保障农时。"})
+  R3 ms=839 ok=true code=OK finish=tool_calls prompt_chars=6218
+     call: submit_intent({"kind":"official_appoint","payload":{"official_id":"o_zhangzhi","office_id":"court_scribe","client_key":"m1_official_0"},"reason":"任命张挚为御史，强化监察职能，确保政策执行公正，防止地方舞弊。"})
+  R4 ms=1127 ok=true code=OK finish=tool_calls prompt_chars=7177
+     call: end_period({"goals":"春季减税免役，保障农时；任命监察官强化执行。","judgment":"政策温和有效，民困缓解，财政压力暂缓。","mood":"谨慎乐观","next_plan":"夏季度过粮仓储备与税收收缴计划，准备应对可能的灾荒或战事。","tradeoffs":"虽减税但需确保财政可持续；监察官任命增加行政成本。"})
+  ---- end rounds ----
+  source=llm:qwen3vl-4b-instruct fallback_reason= fallback_detail=
+  llm_calls=4 tool_rounds=4 receipt_refs=["rcpt-000001", "rcpt-000002"]
+  goals=春季减税免役，保障农时；任命监察官强化执行。
+  judgment=政策温和有效，民困缓解，财政压力暂缓。
+  mood=谨慎乐观
+  next_plan=夏季度过粮仓储备与税收收缴计划，准备应对可能的灾荒或战事。
+  rejections_count=0
+[PASS] L3 真实模型完成本季（source == llm:<model>，未走离线兜底）
+[PASS] L4 至少发生 1 次真实 LLM 调用
+[PASS] L5 至少执行 1 个工具回合
+[PASS] L6 真实决策产生了网关回执（receipt_refs 非空）
+[PASS] L7 ai.model_source == lmstudio
+[PASS] L8 headline.ai_model_source == lmstudio
+[PASS] L9 季度纪要写入 ai 投影
+[PASS] L10 本次决策未发生兜底（fallback_this_year == 0）
+[PASS] L11 最后一条纪要 source 与模型一致
+  ai receipts kinds=["tax_policy_set", "official_appoint"]
+  after: poll=0 household=5 treasury_cash=200000
+
+N1-AI-LIVE-LMSTUDIO RESULT passed=12 failed=0 total=12 elapsed_ms=4610
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

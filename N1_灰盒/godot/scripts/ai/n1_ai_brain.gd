@@ -1,6 +1,9 @@
 class_name N1AIBrain
 extends RefCounted
 ## S06 AI 国君决策引擎：观察国势 → 调 LLM（同步）→ 执行 4 类工具 → 落季度纪要。
+## 多轮回灌（2026-12-30 返修）：同一季内 messages 跨轮保留——每轮 assistant 的 tool_calls 与
+## 之后每个工具返回的 tool 消息都追加进对话；observe_state / query_receipts / submit_intent
+## 都产生真实 tool 结果回给模型，避免真实模型看到逐字相同的提示而重复同一调用。
 ## 预算：每季最多 4 次 LLM 调用或 6 个工具回合（先到者，硬上限常量）。
 ## 兜底：任何失败（TIMEOUT/STEP_LIMIT/BAD_OUTPUT/UNKNOWN_TOOL/GATEWAY_REJECTED/NETWORK_ERROR）
 ## 复用 S04 离线脑 OfflineBrain.build_requests 继续产意图（actor "offline"）。
@@ -16,7 +19,7 @@ const MAX_RETRY := 1
 const MAX_PACKAGE := 4
 const MAX_REASON := 200
 const MAX_QUARTER_TOTAL_SEC := 20.0
-const READ_SECTIONS: Array = ["meta", "clock", "headline", "granary", "finance", "destiny"]
+const READ_SECTIONS: Array = ["meta", "clock", "headline", "granary", "finance", "officials", "destiny"]
 
 const R_TIMEOUT := "TIMEOUT"
 const R_STEP_LIMIT := "STEP_LIMIT"
@@ -56,8 +59,13 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 
 	var seed: int = int(rm.get("meta", {}).get("seed", 0))
 	var allowed_kinds: Array = _as_str_array(gateway.allowed_kinds(ACTOR))
+	var intent_specs: Array = []
+	if gateway.has_method("intent_catalog"):
+		var cat: Variant = gateway.intent_catalog(ACTOR)
+		if cat is Array:
+			intent_specs = cat
 	var season: String = Prompt.season_of(month)
-	var system_prompt: String = Prompt.build_system_prompt(season, allowed_kinds)
+	var system_prompt: String = Prompt.build_system_prompt(season, allowed_kinds, intent_specs)
 	var tools: Array = Prompt.build_tools(allowed_kinds)
 	var state_text: String = Prompt.build_state_text(rm)
 
@@ -71,6 +79,10 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 	var submit_counter: int = 0
 	var ended: bool = false
 	var end_fields: Dictionary = {}
+	var messages: Array = [
+		{"role": "system", "content": system_prompt},
+		{"role": "user", "content": Prompt.build_user_prompt(season, year, month, state_text, [], [])},
+	]
 
 	while not ended and fallback_reason == "":
 		if llm_calls >= MAX_LLM_CALLS or tool_rounds >= MAX_TOOL_ROUNDS:
@@ -80,11 +92,6 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 			fallback_reason = R_TIMEOUT
 			fallback_detail = "季内总时长超过 %.0fs" % MAX_QUARTER_TOTAL_SEC
 			break
-		var user_msg: String = Prompt.build_user_prompt(season, year, month, state_text, receipts, rejections)
-		var messages: Array = [
-			{"role": "system", "content": system_prompt},
-			{"role": "user", "content": user_msg},
-		]
 		var resp: Dictionary = protocol.request(messages, tools)
 		llm_calls += 1
 		if not bool(resp.get("ok", false)):
@@ -97,6 +104,8 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 			fallback_reason = R_BAD_OUTPUT
 			fallback_detail = "响应无合法 tool_calls"
 			break
+		# 把本轮 assistant 的 tool_calls 原样回灌，下一轮模型能看到自己发过哪些调用。
+		messages.append(_assistant_message(calls, _assistant_content(resp.get("result", {}))))
 		for call in calls:
 			if fallback_reason != "":
 				break
@@ -110,8 +119,12 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 			tool_rounds += 1
 			var name: String = str(call.get("name", ""))
 			var args: Dictionary = call.get("args", {}) if call.get("args") is Dictionary else {}
-			if name == Prompt.TOOL_OBSERVE or name == Prompt.TOOL_QUERY:
-				continue
+			var tool_content: String = ""
+			if name == Prompt.TOOL_OBSERVE:
+				var rm_now: Dictionary = session.read_model(READ_SECTIONS)
+				tool_content = JSON.stringify({"ok": true, "tool": Prompt.TOOL_OBSERVE, "note": "当前最新国势（重新读取，含刚提交的变更）", "state": Prompt.build_state_text(rm_now)})
+			elif name == Prompt.TOOL_QUERY:
+				tool_content = _query_receipts_result(args, receipts, rejections)
 			elif name == Prompt.TOOL_SUBMIT:
 				var rr: Dictionary = _exec_submit(gateway, seed, year, month, args, submit_counter, allowed_kinds)
 				submit_counter = int(rr.get("counter", submit_counter))
@@ -119,16 +132,21 @@ func run_quarter(session, gateway, ai_session, year: int, month: int) -> Diction
 					receipts.append(r)
 				for r in rr.get("rejections", []):
 					rejections.append(r)
+				tool_content = JSON.stringify({"ok": int(rr.get("gateway_rejects", 0)) == 0, "tool": Prompt.TOOL_SUBMIT, "results": rr.get("results", []), "note": "每项结果按提交顺序给出；被拒项可修正后重提，成功项勿重复提交"})
 				if int(rr.get("gateway_rejects", 0)) > 0:
 					fallback_reason = R_GATEWAY_REJECTED
 					fallback_detail = "Gateway 拒绝且重试后仍失败"
 			elif name == Prompt.TOOL_END:
 				end_fields = args
 				ended = true
+				tool_content = JSON.stringify({"ok": true, "tool": Prompt.TOOL_END, "ended": true})
 			else:
 				rejections.append({"tool": name, "reason": "unknown_tool"})
 				fallback_reason = R_UNKNOWN_TOOL
 				fallback_detail = "未知工具 " + name
+				tool_content = JSON.stringify({"ok": false, "tool": name, "error": "unknown_tool"})
+			if tool_content != "":
+				messages.append({"role": "tool", "tool_call_id": str(call.get("id", "")), "content": _with_budget_hint(tool_content, llm_calls)})
 
 	if fallback_reason != "" and not ended:
 		var fb: Dictionary = _run_offline_fallback(gateway, rm, receipts, rejections)
@@ -169,6 +187,7 @@ func _map_error(code: String) -> String:
 ## 从 OpenAI 兼容响应提取 tool_calls：[{name,args}]；坏 JSON/无调用 → []。
 func _extract_tool_calls(resp: Dictionary) -> Array:
 	var out: Array = []
+	var call_idx: int = 0
 	var choices: Variant = resp.get("choices", [])
 	if not (choices is Array):
 		return []
@@ -186,10 +205,88 @@ func _extract_tool_calls(resp: Dictionary) -> Array:
 				if name == "":
 					continue
 				var args_raw: String = str(fn.get("arguments", "{}"))
+				if args_raw.strip_edges() == "":
+					args_raw = "{}"
 				var args_v: Variant = JSON.parse_string(args_raw)
 				var args: Dictionary = _intify(args_v) if args_v is Dictionary else {}
-				out.append({"name": name, "args": args})
+				var tcid: String = str(tc.get("id", ""))
+				if tcid == "":
+					tcid = "call_%d" % call_idx
+				call_idx += 1
+				# arguments 同时保留原始 JSON 字符串，供回灌 assistant.tool_calls 时原样带回。
+				out.append({"id": tcid, "name": name, "args": args, "arguments": args_raw})
 	return out
+
+
+## 取本轮 assistant 的 content 文本（可能为 null/空）；只作回灌占位，不驱动逻辑。
+func _assistant_content(resp: Dictionary) -> String:
+	var choices: Variant = resp.get("choices", [])
+	if choices is Array and not choices.is_empty() and choices[0] is Dictionary:
+		var msg: Variant = choices[0].get("message", {})
+		if msg is Dictionary and msg.get("content") is String:
+			return str(msg["content"])
+	return ""
+
+
+## 构造要回灌给模型的 assistant 消息：tool_calls 里的 id/name/arguments 与模型返回一一对应。
+func _assistant_message(calls: Array, content: String) -> Dictionary:
+	var tcs: Array = []
+	for c in calls:
+		if c is Dictionary:
+			tcs.append({
+				"id": str(c.get("id", "")),
+				"type": "function",
+				"function": {"name": str(c.get("name", "")), "arguments": str(c.get("arguments", "{}"))},
+			})
+	return {"role": "assistant", "content": content, "tool_calls": tcs}
+
+
+## 回执的紧凑摘要（用于 tool 消息，避免把 before/after 大对象塞回上下文）。
+func _brief_receipt(r: Dictionary) -> Dictionary:
+	return {
+		"receipt_id": str(r.get("receipt_id", "")),
+		"request_id": str(r.get("request_id", "")),
+		"kind": str(r.get("kind", "")),
+		"ok": bool(r.get("ok", false)),
+		"status": str(r.get("status", "")),
+		"code": str(r.get("code", "")),
+		"message": str(r.get("message", "")),
+		"idempotent_replay": bool(r.get("idempotent_replay", false)),
+	}
+
+
+## 在工具结果 JSON 里附加本季剩余调用预算提示（_remaining_llm_calls / _next_must），
+## 让真实模型知道自己离硬上限还有几轮；纯提示字段，不改变工具语义。
+func _with_budget_hint(tool_content: String, llm_calls_used: int) -> String:
+	var rem: int = MAX_LLM_CALLS - llm_calls_used
+	var parsed: Variant = JSON.parse_string(tool_content)
+	if parsed is Dictionary:
+		(parsed as Dictionary)["_remaining_llm_calls"] = rem
+		if rem <= 1:
+			(parsed as Dictionary)["_next_must"] = "end_period"
+			(parsed as Dictionary)["_next_must_reason"] = "已到最后一轮模型调用，若本轮不以 end_period 结束将触发 STEP_LIMIT 离线兜底"
+		return JSON.stringify(parsed)
+	return tool_content
+
+
+## query_receipts 的 tool 结果：本季已提交回执列表（最近 limit 条）+ 拒绝摘要 + 总数。
+func _query_receipts_result(args: Dictionary, receipts: Array, rejections: Array) -> String:
+	var limit: int = clampi(int(args.get("limit", 10)), 1, 50)
+	var briefs: Array = []
+	var start_i: int = maxi(0, receipts.size() - limit)
+	for i in range(start_i, receipts.size()):
+		if receipts[i] is Dictionary:
+			briefs.append(_brief_receipt(receipts[i]))
+	var rej_brief: Array = []
+	for r in rejections:
+		if r is Dictionary:
+			rej_brief.append({
+				"kind": str(r.get("kind", "")),
+				"code": str(r.get("code", "")),
+				"reason": str(r.get("reason", "")),
+				"tool": str(r.get("tool", "")),
+			})
+	return JSON.stringify({"ok": true, "tool": Prompt.TOOL_QUERY, "receipts": briefs, "rejections": rej_brief, "total_receipts": receipts.size()})
 
 
 ## Godot 的 JSON.parse_string 把所有数字解析为 float（2 → 2.0），
@@ -225,7 +322,7 @@ func _run_offline_fallback(gateway, rm: Dictionary, receipts: Array, rejections:
 ## 每条经 gateway 以 actor "ai" 提交；Gateway 拒绝后最多重试 1 次（换 request_id），再失败计入 gateway_rejects。
 ## 返回 {counter, receipts, rejections, gateway_rejects}。
 func _exec_submit(gateway, seed: int, year: int, month: int, args: Dictionary, counter: int, allowed_kinds: Array) -> Dictionary:
-	var out := {"counter": counter, "receipts": [], "rejections": [], "gateway_rejects": 0}
+	var out := {"counter": counter, "receipts": [], "rejections": [], "gateway_rejects": 0, "results": []}
 	var items: Array = []
 	if args.has("package") and args["package"] is Array:
 		for p in args["package"]:
@@ -235,18 +332,30 @@ func _exec_submit(gateway, seed: int, year: int, month: int, args: Dictionary, c
 		items.append(args)
 	if items.size() > MAX_PACKAGE:
 		out["rejections"].append({"kind": "package", "reason": "package_too_large", "detail": "%d > %d" % [items.size(), MAX_PACKAGE]})
+		out["results"].append({"ok": false, "kind": "package", "reason": "package_too_large", "detail": "%d > %d" % [items.size(), MAX_PACKAGE]})
 		return out
 	for item in items:
 		var d: Dictionary = item
 		var kind: String = str(d.get("kind", ""))
 		if kind == "" or not allowed_kinds.has(kind):
 			out["rejections"].append({"kind": kind, "reason": "illegal_kind"})
+			out["results"].append({"ok": false, "kind": kind, "reason": "illegal_kind"})
 			continue
 		var payload_v: Variant = d.get("payload", {})
 		var payload: Dictionary = payload_v if payload_v is Dictionary else {}
 		if payload.is_empty():
 			out["rejections"].append({"kind": kind, "reason": "missing_payload"})
+			out["results"].append({"ok": false, "kind": kind, "reason": "missing_payload"})
 			continue
+		# 2026-12-30 返修：client_key 是幂等令牌（调用方职责，不参与治理决策）。
+		# 小模型常常只填政策字段而漏掉 client_key；这里按「顶层 client_key → 确定性 request_id 同源键」补齐，
+		# 不改变模型给出的任何治理参数；模型已提供则原样使用。
+		var _ck_ok: bool = payload.has("client_key") and payload["client_key"] is String and str(payload["client_key"]).strip_edges() != ""
+		if not _ck_ok:
+			if d.get("client_key", "") is String and str(d.get("client_key", "")).strip_edges() != "":
+				payload["client_key"] = str(d.get("client_key", ""))
+			else:
+				payload["client_key"] = _rid(seed, year, month, kind, counter)
 		var reason: String = str(d.get("reason", ""))
 		if reason.length() > MAX_REASON:
 			reason = reason.substr(0, MAX_REASON)
@@ -266,6 +375,9 @@ func _exec_submit(gateway, seed: int, year: int, month: int, args: Dictionary, c
 		if not got_ok:
 			out["rejections"].append(last_receipt)
 			out["gateway_rejects"] += 1
+			out["results"].append({"ok": false, "kind": kind, "receipt": _brief_receipt(last_receipt)})
+		else:
+			out["results"].append({"ok": true, "kind": kind, "receipt": _brief_receipt(out["receipts"][out["receipts"].size() - 1])})
 	out["counter"] = counter
 	return out
 

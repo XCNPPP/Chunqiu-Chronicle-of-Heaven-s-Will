@@ -42,7 +42,7 @@ class TraceProto extends RefCounted:
 						if tc is Dictionary:
 							var fn: Dictionary = tc.get("function", {})
 							var args := str(fn.get("arguments", ""))
-							rec["calls"].append("%s(%s)" % [str(fn.get("name", "")), args.substr(0, 180)])
+							rec["calls"].append("%s(%s)" % [str(fn.get("name", "")), args.substr(0, 900)])
 		rec["prompt_chars"] = str(messages).length()
 		rounds.append(rec)
 		return resp
@@ -114,7 +114,7 @@ func _init() -> void:
 	print("  rejections_count=%d" % int(rej.size()))
 	for r in rej:
 		if r is Dictionary:
-			print("    rejection: kind=%s code=%s reason=%s detail=%s" % [str((r as Dictionary).get("kind", "")), str((r as Dictionary).get("code", "")), str((r as Dictionary).get("reason", "")), str((r as Dictionary).get("detail", ""))])
+			print("    rejection: %s" % JSON.stringify(r))
 
 	_check(str(minutes.get("source", "")) == "llm:" + model, "L3 真实模型完成本季（source == llm:<model>，未走离线兜底）", "source=%s fallback=%s/%s" % [str(minutes.get("source", "")), str(minutes.get("fallback_reason", "")), str(minutes.get("fallback_detail", ""))])
 	_check(int(minutes.get("llm_calls", 0)) >= 1, "L4 至少发生 1 次真实 LLM 调用", str(minutes.get("llm_calls", 0)))
