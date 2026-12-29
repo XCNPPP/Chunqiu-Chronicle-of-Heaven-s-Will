@@ -1,0 +1,141 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[lean-m1-ui] S03 真实投影三页测试
+
+[1] 页面只读静态扫描 / 脚本可实例化
+  PASS  overview 源码可读（非空）
+  PASS  overview 源码无治理提交/写规则/会话对象/HTTP/文件写入口
+  PASS  overview 源码引用真实 N1ReadModel 投影（不写死假值）
+  PASS  overview 页面脚本可实例化且为 Control
+  PASS  overview 页面有 set_page_data 且无 submit 方法
+  PASS  granary 源码可读（非空）
+  PASS  granary 源码无治理提交/写规则/会话对象/HTTP/文件写入口
+  PASS  granary 源码引用真实 N1ReadModel 投影（不写死假值）
+  PASS  granary 页面脚本可实例化且为 Control
+  PASS  granary 页面有 set_page_data 且无 submit 方法
+  PASS  finance 源码可读（非空）
+  PASS  finance 源码无治理提交/写规则/会话对象/HTTP/文件写入口
+  PASS  finance 源码引用真实 N1ReadModel 投影（不写死假值）
+  PASS  finance 页面脚本可实例化且为 Control
+  PASS  finance 页面有 set_page_data 且无 submit 方法
+  PASS  n1_ui_reader 可读且纯静态（static func project/unavailable）
+  PASS  n1_ui_reader 无写规则/会话对象/UI 控件/文件写入口
+  PASS  game_shell 默认装配调用 N1SessionFactory.build_wired_default()
+  PASS  game_shell 通过 N1UiReader.project 投影纯数据
+  PASS  game_shell 不再/未调用 submit 或 w4_request（界面壳层只读注入）
+
+[2] 只读 helper 纯函数边界
+  PASS  unavailable('') 使用默认原因且三页均 ok=false
+  PASS  unavailable('') 默认原因含 '未注入 N1 会话'
+  PASS  unavailable 结构为纯 JSON 值
+  PASS  project(null) → ok=false 且原因含 'ReadModel 快照无数据'
+  PASS  project({}) → ok=false 且原因点名缺失字段 available
+  PASS  project 缺 fiscal.ok → 总览/财政按不可用降级并给原因，不崩溃
+
+[3] 默认入口（main.tscn → game_shell）与初始真实读数
+  PASS  默认入口 shell 实例化成功
+  PASS  默认 shell 已注入真实 N1 会话（is_n1_ok）
+  PASS  默认 shell n1_error 为空
+  PASS  默认 session 非空且有 read_model()/run_days()
+  PASS  默认入口仍停在 map 页（未改默认启动入口/导航）
+  PASS  默认时钟 -770-01-01 days_elapsed=0
+  PASS  shell 下发投影为纯 JSON 字典（无对象/Callable）
+  PASS  helper 投影 ok 且三页 ok
+  PASS  投影 clock.date_label = 公元前 770 年 1 月 1 日
+  PASS  国势总览页存在且实例化（Label 文本非空）
+  PASS  粮仓页存在且实例化（Label 文本非空）
+  PASS  财政页存在且实例化（Label 文本非空）
+  PASS  三页内无任何 Button/LineEdit/SpinBox/TextEdit/OptionButton/滑块 治理控件
+  PASS  overview 页面无 submit / set_n1_session 方法（不持有会话写入口）
+  PASS  overview shell_context 只含纯数据键（n1 存在、无 session 对象）
+  PASS  granary 页面无 submit / set_n1_session 方法（不持有会话写入口）
+  PASS  granary shell_context 只含纯数据键（n1 存在、无 session 对象）
+  PASS  finance 页面无 submit / set_n1_session 方法（不持有会话写入口）
+  PASS  finance shell_context 只含纯数据键（n1 存在、无 session 对象）
+  PASS  规则初始 treasury_cash_qian=200000 / granary.total_stock=230000
+  PASS  总览含真实国库现金 '200000 钱' 与来源字段 N1ReadModel.headline.treasury_cash_qian
+  PASS  总览含真实粮仓库存 '230000 he' 与来源字段 N1ReadModel.granary.total_stock
+  PASS  总览含真实日期 -770-01-01（公元前 770 年 1 月 1 日）与季
+  PASS  总览含国库粮 headline 字段 0 he（真实字段值，非伪造）
+  PASS  总览含民间现金 800000 钱与来源字段
+  PASS  总览含欠税 0 钱与来源字段
+  PASS  总览含 meta 真实来源 real_rules / fixture=false / read_only=true
+  PASS  总览在未评定月初不伪造当月赋税：显示未提供（monthly_poll 为空原因）
+  PASS  总览含未接指标（民心/支持）unavailable + officials.not_available_reason
+  PASS  总览含年初至今应征/实收 null 未提供（不伪造 0）
+  PASS  总览含最近要闻/账本窗口（初始 corvee_lock_year）
+  PASS  总览文本不含同时出现 '{' 与 '}' 的深拷贝字典（run_w2_04 契约）
+  PASS  粮仓含总库存 '230000 he' 与 N1ReadModel.granary.total_stock
+  PASS  粮仓含分地区 岐西/渭北 真实仓容 120000 he / 110000 he
+  PASS  粮仓含分账结存真实值（岐西 种子 60000 he / 一般 59100 he；渭北 一般 49100 he）
+  PASS  粮仓含未提供字段位（产出入库/口粮支出/消费摘要）说明
+  PASS  粮仓文本不含同时出现 '{' 与 '}' 的深拷贝字典
+  PASS  财政含 W4-01 政策参数真实值（田租率 1000 bp = 10.0%、口赋 1 钱、户赋 5 钱、征收成本 200 bp = 2.0%）
+  PASS  财政含国库现金 '200000 钱' 与 finance.fiscal.treasury_cash_qian
+  PASS  财政含民间现金分地区真实值（岐西 100000 钱、渭北 100000 钱）
+  PASS  财政含徭役年初锁定（岐西 1030 人、渭北 804 人）
+  PASS  财政月初未评定：含未提供（monthly_poll 为空）与 summary 汇总标 0 行说明
+  PASS  财政含年初至今 headlne null 未提供与支出字段位保留
+  PASS  财政含账本条目（#1 corvee_lock_year 徭役年初锁定）与账本窗口说明
+  PASS  财政含 W4-01 报表字段（step=W4-01 / tables_hash）
+  PASS  财政含减免/缓缴窗口计数（tax_waiver_apply / tax_defer_apply 条数）
+  PASS  财政文本不含同时出现 '{' 与 '}' 的深拷贝字典
+  PASS  三页页首摘要已换为真实投影说明（不再沿用 W2「未接入/不自称真实规则」占位摘要）
+  PASS  总览页明确声明顶栏/侧栏为 W2 壳层占位、不是真实读数
+
+[4] 未注入 / 坏对象 / 工厂失败 → 未接原因；恢复注入
+  PASS  未注入/factory 失败：is_n1_ok=false 且 error 保留原因
+  PASS  未注入/factory 失败：shell 无 session 对象
+  PASS  未注入：总览显示未接/不可用 + 原因且不显示真实读数
+  PASS  未注入：总览含 placeholders 与边界卡（仓廪/田亩/工坊/戍卒/只读）
+  PASS  未注入：粮仓显示未接/不可用 + 原因
+  PASS  未注入：财政显示未接/不可用 + 原因且无 200000 钱
+  PASS  坏对象（无 read_model）：报 '注入对象未提供 read_model()' 且总览显示原因不崩溃
+  PASS  独立装配器 Factory.build_wired_default() ok
+  PASS  恢复注入真实 session：is_n1_ok=true 且总览恢复 '200000 钱'
+  PASS  set_n1_session(null)：三页转未接 + 默认原因 '未注入 N1 会话'，不崩溃
+  PASS  恢复真实 session：总览返回真实读数 200000 钱
+
+[5] 真实规则推进 16 天（run_days）→ 月中评定后的财政/总览
+  PASS  独立对账 session 装配 ok
+  PASS  真实 run_days(16) ok：shell session 与独立 session 时钟一致
+  PASS  独立 session 16 天后时钟 = -770-01-17 / days_elapsed=16
+  PASS  独立 session 16 天后 monthly_poll 非空（每月 15 日评定）
+  PASS  总览含 16 天后真实国库现金 '212586 钱'（与独立 session 一致）
+  PASS  总览日期更新为 公元前 770 年 1 月 17 日（已过 16 日）
+  PASS  总览财政小结出现当月赋税评定（当月应征/实收/入库/征收成本，逐区汇总）
+  PASS  总览/财政的当月应征合计 = 独立 session 逐区相加（12843 钱）
+  PASS  财政页含分地区真实赋役：岐西 应征 7197 钱 / 实收 7197 钱 / 入库 7053 钱 / 征收成本 144 钱
+  PASS  财政页含渭北真实赋役行（实收 5646 钱、入库 5533 钱）
+  PASS  财政页入库合计/征收成本合计与独立 session 一致（12586 / 257 钱）
+  PASS  财政页月内减免/缓缴真实行（waived_qian / deferred_qian 字段路径可见）
+  PASS  粮仓含 16 天后真实总库存 '230000 he'（与独立 session 一致）
+  PASS  财政页含 treasury_cash 16 天后真实值 '212586 钱'
+  PASS  推进后三页仍无治理控件与 '{'+'}' 深拷贝字典
+  PASS  16 天后 timeline 为空 → 总览改列账本最近条目（#17 monthly_poll_collect）
+
+[6] 渲染幂等（重复 show_page / refresh 不写规则状态）
+  PASS  重复 navigate/refresh 后 session.snapshot() 逐字一致（含 economy/receipts/next_receipt_no）
+  PASS  渲染不增加 receipts（前后 0 / next_receipt_no 前后 0）
+  PASS  重复渲染后时钟未推进（仍 -770-01-17）
+
+[7] 真实规则推进至 360 天（-769-01-01，跑完一个年度）
+  PASS  run_days(344) 两边均 ok（累计 360 天）
+  PASS  360 天后时钟 -769-01-01 / days_elapsed=360
+  PASS  独立 session 360 天：现金 351032 钱 / 粮仓 118550 he / 民间 645884 钱 / 欠税 0 钱
+  PASS  年结后总览：国库现金 '351032 钱'（与独立 session 一致）
+  PASS  年结后总览：日期 公元前 769 年 1 月 1 日 + 已过 360 日
+  PASS  年结后总览：民间现金 '645884 钱' 与欠税 '0 钱'
+  PASS  年结后总览：首次出现 timeline 治理回执或账本最近窗口（timeline 非空时优先）
+  PASS  年结后粮仓：总库存 '118550 he'（与独立 session 一致）
+  PASS  年结后粮仓：分地区库存与仓容（岐西/渭北 库存行来自真实 regions）
+  PASS  年结后总览/粮仓核对独立 regions 岐西库存 59275 he 出现在粮仓页
+  PASS  年结后财政：国库现金 '351032 钱'（与独立 session 一致）
+  PASS  年结后财政：账本窗口含 corvee_lock_year（次年徭役锁定）或最近 poll 条目
+  PASS  年结后财政：月初 monthly_poll 为空时按未提供显示（不伪造 0）
+  PASS  年结后财政：民生压力 distress 真实字段出现
+  PASS  年结后财政：徭役使用 corvee_usage 字段（空则未记录原因）
+  PASS  年结后三页文本仍无 '{'+'}' 深拷贝字典
+  PASS  年结状态下重复渲染 snapshot() 仍逐字一致
+
+LEAN-M1-UI RESULT passed=122 failed=0 total=122 elapsed_ms=14784

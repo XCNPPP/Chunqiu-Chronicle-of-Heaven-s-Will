@@ -1,0 +1,82 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[PASS] season_of(1)==spring
+[PASS] season_of(4)==summer
+[PASS] season_of(7)==autumn
+[PASS] season_of(10)==winter
+[PASS] season_label 春夏秋冬对应真实月季
+[PASS] 非决策月 season_of 返回非空占位
+[PASS] 工具冻结为 4 个
+[PASS] 4 工具名为 observe_state/submit_intent/query_receipts/end_period
+[PASS] submit_intent 支持 package
+[PASS] 意图包上限 4 条
+[PASS] submit_intent kind enum 动态来自白名单（含 official_appoint）
+[PASS] kind enum 不含越界 kind set_state
+[PASS] N1AISession.create ok
+[PASS] snapshot_state 含全部必需字段
+[PASS] restore_state 往返成功
+[PASS] restore_state 缺字段拒绝
+[PASS] AI 模块不注册任何 intent（kind 由 W4/W5 提供）
+[PASS] on_day 返回 ok（不自行决策）
+[PASS] read_model_fragment 提供 ai 段 available
+[PASS] read_model_fragment 提供 headline_extra.ai_model_source
+[PASS] build_wired_m2 成功
+[PASS] attach_module('ai') 成功
+[PASS] allowed_kinds('ai') ≥ 7 种
+[PASS] 7 种 W4/W5 intent 全部暴露给 ai
+[PASS] ai 不暴露越界 kind（set_state/works_progress/run_python/eval）
+[PASS] read_model available.ai == true
+[PASS] rule_versions.w6 == 1（ai 可用）
+[PASS] read_model 顶层 ai 段 available
+[PASS] 首次提交 tax_policy_set 生效
+[PASS] 同 request_id 重放 → idempotent_replay 且不重复写状态
+[PASS] 同 request_id 异 payload → IDEMPOTENCY_CONFLICT
+[PASS] 重放后税政值只写一次（poll==3）
+[PASS] mock 服务器启动并可探测
+[PASS] 税政：source == llm:mock
+[PASS] 税政：receipt_refs 非空
+[PASS] 税政：tax_policy_set 生效（poll_per_adult_qian==2）
+[PASS] 税政：headline.ai_model_source==lmstudio
+[PASS] 税政：ai.model_source==lmstudio
+[PASS] 税政：季度纪要写入 ai 投影
+[PASS] 税政：纪要 receipt_refs 指向真实 receipt_id
+[PASS] 税政：timeline 含 ai/tax_policy_set 条目
+[PASS] 预算：source == llm:mock
+[PASS] 预算：budget_amend(+50) 后 extra[qin_qixi][ritual]==50
+[PASS] 预算：headline 含 budget_reserve_qian
+[PASS] 官员：source == llm:mock
+[PASS] 官员：official_appoint 后 o_zhangzhi 掌治粟内史
+[PASS] 合并包：source == llm:mock
+[PASS] 合并包：单次 LLM 调用完成（llm_calls==1）
+[PASS] 合并包：receipt_refs 非空
+[PASS] 坏 JSON → BAD_OUTPUT
+[PASS] 坏 JSON → source fallback:BAD_OUTPUT
+[PASS] 未知工具 → UNKNOWN_TOOL
+[PASS] 越界 kind：set_state 未进回执
+[PASS] 越界 kind：记录 illegal_kind 拒绝
+[PASS] 越界 kind：国库数值未变（状态不变）
+[PASS] 非法参数 → GATEWAY_REJECTED
+[PASS] 非法参数 → source fallback:GATEWAY_REJECTED
+[PASS] 非法参数：预算未变更（重试仍被拒）
+[PASS] 缺字段：记录 missing_payload 拒绝
+[PASS] 缺字段：本地拒绝不触发兜底（正常结束）
+[PASS] HTTP 500 → NETWORK_ERROR
+[PASS] 超时 → TIMEOUT
+[PASS] 端点错/断网 → 走兜底且不崩（NETWORK_ERROR/TIMEOUT）
+[PASS] endless → STEP_LIMIT
+[PASS] endless：LLM 调用停在 4 次上限
+[PASS] observe_flood → STEP_LIMIT
+[PASS] observe_flood：工具回合停在 6 上限
+[PASS] observe_flood：仅 1 次 LLM 调用
+[PASS] 离线：一年 4 个决策季（春夏秋冬）完成
+[PASS] 离线：4 份季度纪要
+[PASS] 离线：每季 source==offline_brain（复用 S04 策略）
+[PASS] 离线：四季 season 为春夏秋冬
+[PASS] 离线：actuals 只在冬季（10 月）真算，非冬季留（年末核算）
+[PASS] 离线：model_source==offline
+[PASS] AI 页只读（无 LineEdit/SpinBox/BaseButton/Button.new/submit/w4_request/HTTPRequest）
+[PASS] AI 页类可实例化
+[PASS] AI 模块无硬编码密钥（无 sk-/api-key 字面量）
+[PASS] AI 模块除默认 127.0.0.1:1234 与 %s 拼接外不写死其它端点
+[PASS] 默认端点 http://127.0.0.1:1234/v1 存在
+RESULT n1_ai_tests pass=79 fail=0 total=79

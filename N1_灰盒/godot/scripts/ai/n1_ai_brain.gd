@@ -16,7 +16,7 @@ const MAX_RETRY := 1
 const MAX_PACKAGE := 4
 const MAX_REASON := 200
 const MAX_QUARTER_TOTAL_SEC := 20.0
-const READ_SECTIONS: Array = ["meta", "clock", "headline", "granary", "finance"]
+const READ_SECTIONS: Array = ["meta", "clock", "headline", "granary", "finance", "destiny"]
 
 const R_TIMEOUT := "TIMEOUT"
 const R_STEP_LIMIT := "STEP_LIMIT"

@@ -1,0 +1,116 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== N1 S04 offline year tests ==
+[OK] T00 fixtures load ok
+[OK] T01 brain source readable and non-empty
+[OK] T02 brain source has no direct-write / rule-internal / RNG / wallclock tokens
+[OK] T03 brain submits only through gateway.submit(...)
+[OK] T04 brain reads facts via session.read_model(...)
+[OK] T05 brain does not call w4_request / fiscal_v1 directly
+[OK] T06 seed 42 build_wired_default ok
+[OK] T07 seed 7 build_wired_default ok
+[OK] T08 seed 2026 build_wired_default ok
+[OK] T09 seed 42 days_run == 360
+[OK] T10 start days_elapsed == 0
+[OK] T11 end days_elapsed == 360
+[OK] T12 start clock == -770-01-01
+[OK] T13 end clock == -769-01-01
+[OK] T14 all 360 run_day calls returned ok=true
+[OK] T15 W4 run_day has no year_finished field to fabricate
+[OK] T16 brain decides on 4 quarter-start days (m1/m4/m7/m10 day 1)
+[OK] T17 brain submitted count == session receipts count
+[OK] T18 seed 7 submitted count == receipts count
+[OK] T19 seed 2026 submitted count == receipts count
+[OK] T20 seed 2026 still runs 360 days after a rejection
+[OK] T21 spy submit calls == receipts (no bypass)
+[OK] T22 brain reads facts via session.read_model and every submitted intent went through the gateway spy
+[OK] T23 all submissions actor == 'offline' (spec whitelist)
+[OK] T24 request_id matches offline:<seed>:<year>:m<month>_<tag> and corresponds to a receipt
+[OK] T25 every receipt source == 'gateway'
+[OK] T26 every kind is one of the 3 real W4-01 intent kinds
+[OK] T27 no duplicate request_id within the run
+[OK] T28 no accidental idempotent replay in seed 42
+[OK] T29 intents_submitted <= YEAR_MAX_INTENTS(4)
+[OK] T30 first_submissions == intents_submitted when no replays
+[OK] T31 submit calls per year <= 12 (strategy <= 4)
+[OK] T32 seed 42 accepted==1 rejected==0
+[OK] T33 seed 42 tax_policy_set accepted == 1
+[OK] T34 seed 42 accepted receipt rcpt-000001
+[OK] T35 start treasury_cash_qian == 200000
+[OK] T36 start private_cash_qian_total == 800000
+[OK] T37 start policy poll=1 household=5 (real floats)
+[OK] T38 start granary total_stock == 230000
+[OK] T39 ending treasury_cash == fiscal_view.treasury_cash_qian
+[OK] T40 ending treasury_cash_qian == 395987 (real measured)
+[OK] T41 ending private_cash_qian_total == headline == 600000
+[OK] T42 ending treasury_grain_he == headline.treasury_grain_total
+[OK] T43 ending granary.total_stock == granary_read_view.total_stock
+[OK] T44 ending granary.total_stock == 118550 (real measured)
+[OK] T45 ending granary.total_capacity == 230000
+[OK] T46 ending policy.poll_per_adult_qian == fiscal_view == 2
+[OK] T47 ending policy.household_qian == 8
+[OK] T48 ending tax_arrears_total == 63832 (sum of fiscal tax_arrears_cash)
+[OK] T49 fiscal_view keys cross-checked
+[OK] T50 summary has all required top-level fields
+[OK] T51 summary.year == -770
+[OK] T52 known_limitations non-empty list
+[OK] T53 summary and snapshot are pure JSON values (no Objects/Callables)
+[OK] T54 summary JSON stringify/parse round-trip canonical equal
+[OK] T55 summary JSON has no wall-clock ISO timestamps
+[OK] T56 key_changes non-empty and count == causes count
+[OK] T57 key_change treasury_cash_qian 200000 -> 395987 delta 195987
+[OK] T58 key_change policy.poll_per_adult_qian 1.0 -> 2.0
+[OK] T59 key_change granary.total_stock 230000 -> 118550
+[OK] T60 policy cause: provided + fiscal_ledger(tax_policy_set) + receipt rcpt-000001
+[OK] T61 treasury cash cause: fiscal ledger rows (collect+assess), reason_field=字段未提供
+[OK] T62 granary cause: w3_core_ledger spoilage_loss/withdrawal/disaster, provided
+[OK] T63 corvee cause: fiscal_ledger corvee_lock_year (locked field), provided
+[OK] T64 every cause carries key/family/ref_type/receipt_ids/fiscal_ledger/w3_core_ledger/reason_field
+[OK] T65 seed 2026: submitted==2 accepted==1 rejected==1
+[OK] T66 seed 2026 rejected_receipts has exactly 1 entry
+[OK] T67 rejection is tax_defer_apply with real rule code W4_DEFER_TARGET_INVALID
+[OK] T68 rejection receipt rcpt-000002 at tick 270 / -770-10-01
+[OK] T69 session receipts_view()[1] status=rejected ok=false source=gateway
+[OK] T70 seed 2026 by_status: effective==1 rejected==1
+[OK] T71 seed 2026 spy submit calls == 2
+[OK] T72 seed 2026 no idempotent replay
+[OK] T73 seed 2026 ending: treasury 395987, granary 118375
+[OK] T74 seed 2026 days_run == 360 after rejection
+[OK] T75 seed 7: accepted>=1 rejected==0 days_run==360
+[OK] T76 different seeds produce real data differences (seed 7 granary 118550 vs seed 2026 118375)
+[OK] T77 summary seed fields echo requested seeds
+[OK] T78 same seed 42 twice: snapshot JSON identical (deterministic)
+[OK] T79 same seed 42 twice: summary JSON identical
+[OK] T80 same seed 2026 twice: snapshot & summary identical (rejection deterministic)
+[OK] T81 timeline limit<=0: ok, not truncated, returned==total
+[OK] T82 timeline ascending by days_elapsed, seq 1..total
+[OK] T83 every timeline item has kind/who/date/status/code/summary fields
+[OK] T84 every timeline item has who; intent events who=offline & who_label=offline_ai
+[OK] T85 timeline sources limited to gateway_receipt / rule_ledger
+[OK] T86 timeline includes all receipts (receipt_events == receipts_view size >= 1)
+[OK] T87 timeline has real system ledger events (collect/assess/corvee_lock_year)
+[OK] T88 intent-owned fiscal ledger rows are represented by receipt events only (not duplicated)
+[OK] T89 timeline limit=3 truncates to newest 3 with global seq tail
+[OK] T90 timeline returns deep copies (mutating result does not affect re-read)
+[OK] T91 timeline from snapshot dict == timeline from session
+[OK] T92 seed 2026 timeline contains rejected defer event with who/status/code
+[OK] T93 seed 2026 timeline counts: 2 receipt events + system events
+[OK] T94 timeline total covers a real year (>=190 events)
+[OK] T95 summary rebuilt from snapshot + starting_state == range summary (canonical equal)
+[OK] T96 key_state from snapshot == key_state from session
+[OK] T97 build_year_summary(snapshot) without starting_state derives year window (360 days, 1 accepted)
+[OK] T98 without starting_state: starting_state empty, key_changes/causes empty (no fabrication)
+[OK] T99 without starting_state: ending_state still equals real ending key_state
+[OK] T100 seed 2026 summary rebuilt from snapshot (incl. rejected receipt) equals original
+[OK] T101 seed 42: JSON temp file -> from_snapshot -> reattach handlers ok
+[OK] T102 seed 42: restored session key_state & receipts equal the pre-save snapshot
+[OK] T103 seed 42: 330->360 resume-from-disk matches continuous run (snapshot+summary)
+[OK] T104 seed 42: resumed segment days_run == 30
+[OK] T105 temp snapshot file removed from OS temp dir
+[OK] T106 seed 42: resume comparison also equal without number normalization (plain JSON text)
+[OK] T107 seed 2026: JSON temp file -> from_snapshot -> reattach ok
+[OK] T108 seed 2026: 270->300 resume (crosses m10 decision & rejection) matches continuous run
+[OK] T109 seed 2026: resumed segment 270->300 has 30 days with the deferred rejection recorded
+[OK] T110 seed 2026 restored session continues receipt numbering (rcpt-000002 created after reload)
+[OK] T111 seed 2026: temp snapshot removed, restored key_state & receipts equal pre-save snapshot
+RESULT n1_offline_year_tests pass=112 fail=0 total=112

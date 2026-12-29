@@ -98,7 +98,7 @@ func submit(actor, request) -> Dictionary:
 			return _reject(tick, actor_s, request_id, kind, digest, "INVALID_PAYLOAD", verr)
 
 	# 7) 调 handler
-	var hres: Dictionary = _session.call_handler(kind, actor_s, payload, {"gateway": self})
+	var hres: Dictionary = _session.call_handler(kind, actor_s, payload, {"gateway": self, "request_id": request_id})
 	if typeof(hres) != TYPE_DICTIONARY:
 		return _reject(tick, actor_s, request_id, kind, digest, "REJECTED_INTERNAL", "handler 返回非字典")
 	var status: String = str(hres.get("status", ""))

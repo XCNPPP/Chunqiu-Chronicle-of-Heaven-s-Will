@@ -1,0 +1,118 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+[1] 入口、8 页、默认 map、布局与主题
+  PASS  project.godot 的 main_scene 指向 main.tscn
+  PASS  主入口加载 GameShell 脚本
+  PASS  默认加载 normal 夹具成功、默认页为 map
+  PASS  8 个页面 ID 与顺序固定
+  PASS  8 个导航按钮可用且仅 map 高亮
+  PASS  只显示一个页面且为 map
+  PASS  8 页标题逐一对应夹具 pages.items.title
+  PASS  顶部国号/岁时/4 指标逐字段取自夹具 status_strip
+  PASS  底部状态栏包含夹具路径、fixture=true、只读与无治理入口
+  PASS  布局尺寸：TopBar≈66、Sidebar=208、StatusBar≈30
+  PASS  外壳无重叠：侧栏在最左、页面区在右、状态栏在底
+  PASS  8 个导航按钮都在首屏内、不与顶栏/底栏重叠
+  PASS  主题字体优先 Microsoft YaHei 且含 CJK 回退
+  PASS  顶栏/侧栏/状态栏所有标签字号 ≥14
+  PASS  TopBar 只读徽标存在
+
+[2] 8 页内容合同、字体、只读控件边界
+  PASS  页面 overview 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 overview 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 overview 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 overview 标题在视口内可见
+  PASS  页面 granary 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 granary 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 granary 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 granary 标题在视口内可见
+  PASS  页面 finance 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 finance 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 finance 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 finance 标题在视口内可见
+  PASS  页面 officials 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 officials 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 officials 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 officials 标题在视口内可见
+  PASS  页面 council 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 council 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 council 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 council 标题在视口内可见
+  PASS  页面 history 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 history 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 history 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 history 标题在视口内可见
+  PASS  页面 settings 非空且含合同关键词/占位声明/W 接入标记
+  PASS  页面 settings 无按钮/可编辑控件（设置只读、无治理入口）
+  PASS  页面 settings 字号 ≥14 且无 TODO/未替换模板
+  PASS  页面 settings 标题在视口内可见
+  PASS  总览显示由夹具计算的 116 实体 / 12 类 / 11 层
+  PASS  设置页逐行渲染纯数据诊断（≥6 行）
+  PASS  设置页只读无输入且不出现获取 API Key 的控件
+  PASS  长页使用内容区 ScrollContainer（不滚动顶栏/侧栏/页脚）
+  PASS  地图页只保留 W2-03 的 11 个图例 CheckBox（清除按钮仅在选中后出现）
+
+[3] 点击导航、当前页高亮、Tab/Enter/Space、Esc 作用域
+  PASS  点击导航 overview → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 map → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 granary → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 finance → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 officials → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 council → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 history → 当前页/高亮/唯一可见页一致
+  PASS  点击导航 settings → 当前页/高亮/唯一可见页一致
+  PASS  page_changed 只随实际切换发出且无重复
+  PASS  8 个导航按钮 focus_mode=ALL 且可用
+  PASS  导航按钮可获取焦点
+  PASS  Tab 将焦点移到另一个导航按钮（不落到地图/输入控件）
+  PASS  Enter 激活焦点导航按钮（overview）
+  PASS  Space 激活焦点导航按钮（council）
+  PASS  非地图页 Esc 不清地图选中
+  PASS  地图页 Esc 仍按 W2-03 清除选中/详情卡
+
+[4] 地图页复用 W2-03、切页保留相机/图层/选中/详情卡
+  PASS  只挂载一个 W2-03 MapPreview/ MapView，嵌入模式为 true
+  PASS  嵌入地图隐藏 W2-03 独立品牌页头/页脚（页面高度节省）
+  PASS  切页前：zoom=2、labels 隐藏、town_jin 选中、详情卡可见、存在 hover
+  PASS  切到非地图页：离开时清 hover/tooltip、旧地图隐藏
+  PASS  返回地图：zoom/中心/active_layers 完整保留
+  PASS  返回地图：选中 ID、详情卡保留、hover 与 tooltip 不残留
+  PASS  地图页拖动中状态成立（用于测试切页清理）
+  PASS  拖动中切页会取消拖动；切回释放不误选/不改选中/无残留提示
+  PASS  重载 stress 夹具后：回默认 map、8 页仍在、旧状态清空
+  PASS  重载后相机/选中/图层重置（无旧选中残留）
+  PASS  重载后地图页拿到的是 stress 数据（236 实体）
+
+[5] 错误态、坏结果、重试恢复、空态
+  PASS  错误态：fixture_ok=false、0 页、current 为空、8 个导航全部禁用
+  PASS  错误态：覆盖层可见、页面宿主无旧页、错误文案=注入原因
+  PASS  错误态不残留旧国势读数：国号/岁时为占位破折号、指标为空
+  PASS  错误态底栏显示读取失败/数据来源无/未进入任何页面
+  PASS  错误态 navigate_to 全部拒绝；重试按钮文案存在且唯一
+  PASS  错误态重试按钮存在且为“重试读取夹具”
+  PASS  坏结果 `fixture=false` 被拒绝并进入错误态
+  PASS  坏结果 `缺 data` 被拒绝并进入错误态
+  PASS  坏结果 `缺 entities` 被拒绝并进入错误态
+  PASS  坏结果 `pages 缺页` 被拒绝并进入错误态
+  PASS  坏结果 `loader 返回非字典` 被拒绝并进入错误态
+  PASS  点重试后恢复：默认 map、8 页、导航启用、错误覆盖层消失
+  PASS  恢复后顶栏读取 stress 夹具国号/岁时而非错误值
+  PASS  空态（空实体/空指标/空页面文案）不崩并维持只读骨架
+  PASS  空态顶栏安全回退：无指标时 metrics 为空且不崩
+  PASS  空态地图仍可用（0 实体，无选中），未假造实体
+
+[6] BootDiagnostics 纯数据、boot_screen 解耦、只读静态扫描、夹具哈希
+  PASS  BootDiagnostics.collect() 可用且 counts 完整（W1 14/14、全量 15/15、360 日、7 RNG 域）
+  PASS  BootDiagnostics 返回只含纯数据（无 Object/RNG/Rules 实例引用）
+  PASS  boot_screen 只依赖 BootDiagnostics，不再直接引用 RulesCore/W2ViewProvider/DataCatalog/SaveStore
+  PASS  W1 归档场景 w1_boot.tscn 可加载/实例化
+  PASS  w1_boot 脚本已挂载并显示 W1 自检结果（就绪 / 14/14 / 15/15 / 360 日 / 7 分域）
+  PASS  8 页及 page_base 不直接加载夹具/规则/存档/网络
+  PASS  GameShell 自身无规则写/存档/网络/文件写 API
+  PASS  页面源码没有构造输入框/下拉/数值编辑控件
+  PASS  全部按钮/复选框文案无治理/保存/推进类动词
+  PASS  normal/stress 夹具 SHA-256 未变
+  PASS  project.godot 版本标记为 W2-04
+
+== W2-04 合计：102 通过，0 失败 ==

@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[lean-smoke] W4-01 税改 intent 冒烟（快测子集，不等于 621 全量门禁）
+  PASS  W4 fixtures 加载：clock / registry / w3 tables / w4 tables
+  PASS  W4 会话 create_w4 成功
+  PASS  tax_policy_set 正向：ok + code=OK
+  PASS  tax_policy_set 正向：kind=tax_policy_set 且 policy.household_qian=6
+  PASS  tax_policy_set 正向：快照发生变更（effect 已写入）
+  PASS  tax_policy_set 拒绝：同 client_key 不同 payload -> W4_DUPLICATE_REQUEST
+  PASS  tax_policy_set 拒绝后零副作用（快照逐字不变）
+  PASS  幂等重放：同 payload 返回相同结果且快照不变
+  PASS  未知 kind 被拒 -> W4_INVALID_KIND 且零副作用
+  PASS  缺 client_key 被拒 -> W4_INVALID_PAYLOAD 且零副作用
+[lean-smoke] W1 静默空年 + 核心快照往返
+  PASS  W1 fixtures 加载：clock / registry
+  PASS  RulesCore.create 成功
+  PASS  W1 空年：run_years(1) 完成 1 年 / 360 日
+  PASS  W1 空年：时钟到 -769-01-01 且 days_elapsed=360
+  PASS  W1 空年：无副作用（effect_count=0、resources/flags 为空）
+  PASS  核心快照往返：from_snapshot 成功且快照逐字一致
+  PASS  核心快照往返：restore_checkpoint 成功且时钟不变
+[lean-smoke] W2-01 相机创建/缩放/平移
+  PASS  相机创建：1x 且中心在世界中心 (896,512)
+  PASS  1x 平移：屏幕拖动 (100,40) -> 中心 (796,472)
+  PASS  缩放：视口中心 1x->2x 且中心不变
+  PASS  2x 平移：屏幕拖动 (100,40) -> 中心 (846,492)
+  PASS  screen<->world 往返一致
+[lean-smoke] W2-02 provider 加载/层序
+  PASS  provider 普通/压力夹具加载成功
+  PASS  图例 11 层
+  PASS  图例图层顺序 = terrain->...->labels（与渲染顺序一致）
+  PASS  普通夹具 116 个实体
+
+LEAN-SMOKE elapsed_ms=387
+LEAN-SMOKE RESULT passed=26 failed=0 total=26

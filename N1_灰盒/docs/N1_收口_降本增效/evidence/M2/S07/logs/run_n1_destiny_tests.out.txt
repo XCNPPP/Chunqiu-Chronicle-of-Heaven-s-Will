@@ -1,0 +1,146 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[PASS] 夹具加载成功
+[PASS] 装配：build_wired_m2 + destiny attach_module + attach_handlers + gateway 成功
+[PASS] 4 个天意意图的 spec.actor 仅 ["ui_destiny"]
+[PASS] ui_destiny catalog 恰为 4 个 destiny_* 意图
+[PASS] ui_destiny catalog 不含 tax_/official_/budget_ 且全为 destiny_*
+[PASS] ai / offline / system catalog 均不含 destiny_*
+[PASS] S06 AI catalog 恰 7 种且不含 destiny_*
+[PASS] AI 工具定义（4 工具）不含 destiny_*
+[PASS] ai/offline/system 提交 destiny_divine 均被网关拒绝 UNKNOWN_INTENT
+[PASS] 被拒绝的越界提交未产生占卜状态
+[PASS] S04 离线脑源码与 READ_SECTIONS 不含 destiny 写入
+[PASS] payload 多余字段被 schema 拒绝 INVALID_PAYLOAD
+[PASS] 占卜年份不符被拒绝 DIVINE_YEAR_MISMATCH
+[PASS] 档位 6 越界被 schema 拒绝 INVALID_PAYLOAD
+[PASS] 档位 0 越界被拒绝
+[PASS] 总点数 16 超过上限 15 被拒绝 DIVINE_POINTS_EXCEEDED
+[PASS] 合规占卜生效（5+4+3+2=14 点，不必用完）
+[PASS] 加成 bp 映射：大吉 2000 / 中吉 1500 / 小吉 1000 / 不吉 500
+[PASS] 占卜结果字段：total_bonus_bp=5000 / points_used=14 / pool=15 / forecast_id=divine:-770
+[PASS] 15 点不必用完（剩 1 点，不结转）
+[PASS] 占卜回执 effect.values_changed=false（只写天意模块，不直接写 W3/W4）
+[PASS] 同年重复占卜被拒绝 ALREADY_DIVINED
+[PASS] 占卜前后财政/粮仓快照一致（不改 W3/W4 数值）
+[PASS] 占卜回执入库：actor=ui_destiny / kind=destiny_divine / source=gateway / 有 receipt_id
+[PASS] ReadModel.destiny available=true / source=real_rules
+[PASS] destiny.current：已占卜 / 剩 1 点 / 加成 50% / 四方向档名
+[PASS] destiny.modifiers 汇总 sum_bp=5000 / military=2000
+[PASS] meta.rule_versions.w7=1（destiny available）
+[PASS] headline 合并 destiny_*（divined=true / bonus_bp_sum=5000）
+[PASS] 天意账本：ledger 末条 kind=divine 且 seq 与回执 result.ledger_seq 一致
+[PASS] 读者深拷贝：外部修改投影不污染内部状态（tiers.military 仍 5，history 仍 1 条）
+[PASS] 幂等重放：同 request_id 不重复占卜（idempotent_replay=true，账本/历史不增长）
+[PASS] 空白托梦文本被拒绝 DREAM_TEXT_EMPTY
+[PASS] 超 200 字托梦被拒绝（DREAM_TEXT_TOO_LONG / INVALID_PAYLOAD）
+[PASS] 尚无天意消息时封存被拒绝 SEAL_NO_DESTINY_MESSAGE
+[PASS] 第一次托梦生效
+[PASS] 未注入协议时国君回应走确定性规则占位（rule_fallback，不假装 LLM）
+[PASS] 第一次托梦产生 3 轮：国君开场 + 天意发言 + 国君回一句
+[PASS] 托梦回执 effect.values_changed=false
+[PASS] transcript 次序 king(rule_opening) → destiny(destiny_message) → king(rule_fallback)
+[PASS] 天意发言已入 transcript，can_seal=true，last_destiny_text 一致
+[PASS] 托梦前后财政/粮仓快照一致（托梦不改钱粮）
+[PASS] 可反复发问：第二次托梦只追加 天意+国君 2 轮（总 5 轮，开场不重复）
+[PASS] 封存必须等于最后一条天意密谈（旧句被拒 SEAL_NOT_LAST_MESSAGE）
+[PASS] 封存年份不符被拒绝 SEAL_YEAR_MISMATCH
+[PASS] 封存最后一条天意密谈成功（text/year 一致）
+[PASS] 同一句重复封存被拒绝 ALREADY_SEALED
+[PASS] 封存生效：sealed.text 一致 / can_seal=false
+[PASS] 发新发言后可再次封存（封存句更新为最新一句）
+[PASS] 命令式托梦文本不被当规则执行：财政/粮仓快照仍与初始一致
+[PASS] ui_destiny 只产生 destiny_* 回执（无 tax_/official_/budget_ 写入）
+[PASS] 托梦/封存成功回执各计 4 / 2 条
+[PASS] 天意账本记录 dream_send / dream_seal
+[PASS] 批注准备：占卜成功
+[PASS] 批注准备：取得真实 receipt_id
+[PASS] target_kind 非法被拒绝（ANNOTATION_TARGET_KIND_INVALID / INVALID_PAYLOAD）
+[PASS] 批注目标 receipt 不存在被拒绝 ANNOTATION_TARGET_NOT_FOUND
+[PASS] 批注目标 divine_forecast 不存在被拒绝
+[PASS] 批注目标 quarter_minutes 不存在（尚未有 AI 纪要）被拒绝
+[PASS] mood=2 非法被拒绝（只允许 -1/0/+1）
+[PASS] comment 超 140 字被拒绝
+[PASS] 批注 divine_forecast / mood=+1 成功（seq=1，嘉许）
+[PASS] 批注 receipt / mood=0 成功（seq=2）
+[PASS] 挂 AI 模块并产出 1 季度纪要（纯离线兜底，不联网）
+[PASS] 批注 quarter_minutes / mood=-1 成功（目标必须真实存在的 AI 纪要）
+[PASS] read_model.destiny.annotations 与 annotation_count 一致
+[PASS] 批注记录形状合法（mood ∈ {-1,0,+1}，target_kind 合法，含 mood_label/target_label）
+[PASS] 批注成功与拒绝均留回执（rejected 回执可见）
+[PASS] 快照准备：占卜/托梦/封存/批注均成功
+[PASS] 推进 59 日到 2 月 30 日
+[PASS] 非季末月末（1/2 月）不触发四祭
+[PASS] 推进到 3 月 30 日（季末）
+[PASS] 3 月末日生成春祈一次（rite_count=1）
+[PASS] 祭辞含时令、本年占卜提示与「不扣资源」说明，成本 0 钱 0 谷
+[PASS] 四祭系统回执：actor=system / source=rule / values_changed=false / cost_qian=0
+[PASS] on_day 重复调用 / 跨日不重入：春祭仍只 1 次
+[PASS] session.snapshot() 可 JSON 序列化/反序列化
+[PASS] restore_wired_m2 恢复成功
+[PASS] 恢复后天意模块重新接入（attach_module 消费快照状态 + attach_handlers）
+[PASS] 恢复后状态一致：占卜 4000bp（4+3+3+2 点）/ 封存句 / 批注 1 / 祭祀 1
+[PASS] 恢复后 dream turn_count=3 / ledger_count 与快照前一致
+[PASS] 快照 JSON 往返 + restore_state 后整数归一为 int（total_bonus_bp / tiers.military / dream_seq / sequence）
+[PASS] 读档后不重复占卜/封存（ALREADY_DIVINED / ALREADY_SEALED）
+[PASS] 读档后 on_day 同季不重复祭祀（rite_count 仍 1，系统回执仍 1）
+[PASS] 读档后同 request_id 幂等重放不写账本
+[PASS] 读档续跑到 6 月 30 日：生成夏祭（rite_count=2）
+[PASS] snapshot_state 深拷贝：外部清空返回字典不影响模块内部状态
+[PASS] 续跑到次年 1 月 1 日（第 360 日）
+[PASS] 全年四祭恰 4 次：3/6/9/12 月（春/夏/秋/冬）
+[PASS] 岁末结算发生：review_count=1 且存在 destiny_year_settlement 系统回执
+[PASS] 岁末结算守恒：treasury_delta + private_delta == total_qian == -sink_delta
+[PASS] 次日不再重复结算（review_count=1，结算回执 1 条）
+[PASS] mock 服务器启动并可探测
+[PASS] 注入协议后 reply_mode=llm
+[PASS] 托梦国君回应走注入的 N1LLMProtocol（mock，来源标注 llm:mock）
+[PASS] 天意投影记录实际来源：llm_calls=1 / fallback_replies=0 / last_llm_source=llm:mock
+[PASS] transcript 末轮记录 llm:mock 来源与 llm_calls=1
+[PASS] 因果时间线含 destiny_king_reply（source=dream:llm:mock，actor=ai）
+[PASS] LLM 失败（error500）回退确定性规则占位，result.llm_calls=0、来源 rule_fallback
+[PASS] 回退被如实记录：fallback_replies=1 / last_llm_source=rule_fallback / last_llm_error 非空
+[PASS] 简报准备：占卜 + 托梦 + 封存 + 批注
+[PASS] AI 模块接入成功（attach_module("ai")）
+[PASS] S06 N1AIBrain.READ_SECTIONS 已含 destiny
+[PASS] 事实简报追加本年天意加成（大吉 / 加成合计 50%）
+[PASS] 事实简报含封存句 +「只动心不增数」边界说明
+[PASS] 事实简报含最近批注
+[PASS] AI 系统提示词工具清单不含 destiny_*
+[PASS] run_quarter 产出纪要（protocol=null 离线兜底）
+[PASS] 天意投影 ai_minutes_refs 引用 S06 纪要（qm:-770-01）
+[PASS] 因果时间线含 ai_quarter_minutes（事实简报含天意段，引用纪要 ID）
+[PASS] N1ReadModel.timeline 合并 timeline_extra 后按 days_elapsed 非递减
+[PASS] 因果时间线含：占卜→托梦消息→国君回应→封存→批注→AI 纪要引用
+[PASS] 时间线 destiny_divination 条目回填了真实回执 receipt_id 且指向 destiny_divine
+[PASS] 离线一年（无占卜 / 有占卜）两条路径各 360 日跑通
+[PASS] 无占卜路径：未占卜、无岁末结算、无 destiny_year_settlement 回执
+[PASS] 有占卜路径：年末完成岁末结算（review_count=1 + 系统回执）
+[PASS] 真实差异：有占卜的年末国库现金 > 无占卜（同一 seed 42、同 360 日）
+[PASS] 真实差异：有占卜的年末民户现金 > 无占卜（教化加成→民户）
+[PASS] 真实差异：有占卜的征收损耗池 sink 低于无占卜
+[PASS] 差异可追溯：headline 差值 == 结算回执 growth.treasury_delta_qian / private_delta_qian
+[PASS] 守恒：treasury_delta + private_delta == total_qian == -(sinkB - sinkA)
+[PASS] 结算记录绑定占卜：year=-770 / forecast_id=divine:-770 / 5000bp / sink_before-sink_after=total_qian
+[PASS] 结算回执：actor=system / source=rule / values_changed=true / conserving=true / growth_qian=total_qian
+[PASS] W4 财政账本末条 kind=destiny_growth_apply（守恒划转留痕）
+[PASS] 天意账本含 year_settlement 条目
+[PASS] B 路径时间线含 destiny_divine 回执 / destiny_four_rites / destiny_year_settlement / destiny_divination
+[PASS] B 会话快照含 destiny 模块状态（reviews 可追溯）
+[PASS] 年度摘要（YearSummary）在有/无占卜间存在差异字段
+  [info] offline year diff: treasury A=323580 B=325524 (+1944) private A=651800 B=652016 (+216) sink A=4321 B=2161 (-2160) growth_total=2160 elapsed_ms=41028
+[PASS] game_shell.gd 源码不含 gateway.submit / w4_request(（写入只在控制器/网关）
+[PASS] destiny_ui_controller.gd 是唯一 ui_destiny 网关提交入口
+[PASS] 控制器不含治理意图 / 直写 API / 墙钟 / 随机（request_id 确定性）
+[PASS] 天意/编年/议政/国史页源码无治理意图/直写网关/无冻结公式调用
+[PASS] destiny_page 四类天意操作全部经控制器（divine/dream_send/dream_seal/annotation_set）
+[PASS] chronicle_page 展示因果时间线 / 预测对照 / 四祭 / 批注
+[PASS] chronicle_page 纯只读（无输入框/下拉/按钮）
+[PASS] council/history 为薄子类（继承天意面板/编年时间线），导航 8 页不变
+[PASS] 控制器绑定会话就绪，actor=ui_destiny
+[PASS] controller.next_request_id 确定性生成（seed=42 首条：dst:42:divine:1，无墙钟/随机）
+[PASS] 控制器 divine 经网关提交并返回回执（request_id 与预期一致）
+[PASS] 控制器重复占卜被规则拒绝 ALREADY_DIVINED
+[PASS] 控制器 dream_send / dream_seal / annotation_set 均成功
+[PASS] 控制器写入全部经网关生效并进入只读投影
+RESULT n1_destiny_tests pass=142 fail=0 total=142

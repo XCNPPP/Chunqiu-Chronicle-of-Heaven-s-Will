@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[n1c] 1/9 会话创建
+[n1c] 2/9 tax_policy_set 经 Gateway
+[n1c] 3/9 waiver + defer
+[n1c] 4/9 错误路径
+[n1c] 5/9 幂等
+[n1c] 6/9 只读模型
+[n1c] 7/9 快照往返
+[n1c] 8/9 不走捷径 run_days
+[n1c] 9/9 汇总
+N1-CONTRACT RESULT passed=89 failed=0 total=89

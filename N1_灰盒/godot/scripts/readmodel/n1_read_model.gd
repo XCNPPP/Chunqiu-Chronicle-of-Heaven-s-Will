@@ -26,7 +26,7 @@ static func build(view: Dictionary, sections: Array = []) -> Dictionary:
 		"officials": _module_section(mods, ["officials"], "officials", "S05 未接官员模块"),
 		"destiny": _module_section(mods, ["destiny", "n1_destiny"], "destiny", "S02 未接天意模块"),
 		"ai": _module_section(mods, ["ai", "n1_ai"], "ai", "S02 未接 AI 国君模块"),
-		"timeline": _build_timeline(view),
+		"timeline": _build_timeline(view, mods),
 	}
 	if sections.is_empty():
 		return full
@@ -183,7 +183,7 @@ static func _build_finance(view: Dictionary, mods: Dictionary) -> Dictionary:
 	return out
 
 
-static func _build_timeline(view: Dictionary) -> Array:
+static func _build_timeline(view: Dictionary, mods: Dictionary = {}) -> Array:
 	var out: Array = []
 	var receipts: Array = view.get("receipts", [])
 	for r in receipts:
@@ -201,8 +201,61 @@ static func _build_timeline(view: Dictionary) -> Array:
 			"cause_code": str(rd.get("code", "")),
 			"visibility": "public",
 		})
+	# S07：合并模块 timeline_extra（天意/AI 纪要等），按 request_id 回填成功回执的 receipt_id；
+	# 未接入任何带 timeline_extra 的模块时形状与旧版完全一致（仅回执条目、按 days_elapsed 稳定排序）。
+	var req_to_receipt: Dictionary = {}
+	for r in receipts:
+		if typeof(r) != TYPE_DICTIONARY:
+			continue
+		var rd2: Dictionary = r
+		var rid: String = str(rd2.get("receipt_id", ""))
+		var reqid: String = str(rd2.get("request_id", ""))
+		if rid == "" or reqid == "":
+			continue
+		if str(rd2.get("status", "effective")) != "effective":
+			continue
+		if req_to_receipt.has(reqid):
+			req_to_receipt[reqid] = ""  # 同 request_id 多条成功回执：歧义，不回填
+		else:
+			req_to_receipt[reqid] = rid
+	var mnames: Array = mods.keys()
+	mnames.sort()
+	for mname in mnames:
+		var frag = mods[mname]
+		if typeof(frag) != TYPE_DICTIONARY:
+			continue
+		var extra = (frag as Dictionary).get("timeline_extra", [])
+		if typeof(extra) != TYPE_ARRAY:
+			continue
+		for e in (extra as Array):
+			if typeof(e) != TYPE_DICTIONARY:
+				continue
+			var ed: Dictionary = (e as Dictionary).duplicate(true)
+			ed["tick"] = ((ed.get("tick", {}) as Dictionary) if ed.get("tick", {}) is Dictionary else {}).duplicate(true)
+			ed["kind"] = str(ed.get("kind", ""))
+			ed["source"] = str(ed.get("source", ""))
+			ed["actor"] = str(ed.get("actor", ""))
+			ed["text"] = str(ed.get("text", ""))
+			ed["receipt_id"] = str(ed.get("receipt_id", ""))
+			if not ed.has("visibility"):
+				ed["visibility"] = "public"
+			if not ed.has("cause_code"):
+				ed["cause_code"] = ""
+			var req2: String = str(ed.get("request_id", ""))
+			if ed["receipt_id"] == "" and req2 != "" and req_to_receipt.has(req2):
+				ed["receipt_id"] = str(req_to_receipt[req2])
+			out.append(ed)
+	# 稳定排序：先按 days_elapsed，再按原序（先回执后模块补充）。
+	for i in range(out.size()):
+		out[i]["_order"] = i
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var at: Dictionary = a["tick"]
 		var bt: Dictionary = b["tick"]
-		return int(at.get("days_elapsed", 0)) < int(bt.get("days_elapsed", 0)))
+		var ad: int = int(at.get("days_elapsed", 0))
+		var bd: int = int(bt.get("days_elapsed", 0))
+		if ad != bd:
+			return ad < bd
+		return int(a.get("_order", 0)) < int(b.get("_order", 0)))
+	for e2 in out:
+		(e2 as Dictionary).erase("_order")
 	return out

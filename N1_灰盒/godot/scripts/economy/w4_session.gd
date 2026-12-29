@@ -18,6 +18,7 @@ const W4_KINDS_V1: Array = ["tax_policy_set", "tax_waiver_apply", "tax_defer_app
 const W4_EXT_MODULES: Dictionary = {
 	"officials": "res://godot/scripts/w4/w4_official_effect.gd",
 	"budget": "res://godot/scripts/w4/w4_budget_min.gd",
+	"destiny": "res://godot/scripts/w4/w4_destiny_effect.gd",
 }
 
 const _W4_SNAPSHOT_KEYS: Array = ["w4_schema_version", "w3", "w4_extra"]

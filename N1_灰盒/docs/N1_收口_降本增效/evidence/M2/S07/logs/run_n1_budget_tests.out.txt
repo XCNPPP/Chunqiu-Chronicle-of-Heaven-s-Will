@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[n1b] 1 模块创建与默认表
+[n1b] 2 budget_amend 边界
+[n1b] 3 预算窗口 1–15 日
+[n1b] 4 正追加超现金 INSUFFICIENT_FUNDS
+[n1b] 5 预备费释放
+[n1b] 6 正常年可付清 + 月结
+[n1b] 7 欠项固定种子 + 现金守恒 + extra 作废
+[n1b] 8 月结幂等
+[n1b] 9 公共工程认领
+[n1b] 10 只读模型 + 深拷贝
+[n1b] 11 ui_destiny 无预算意图
+[n1b] 12 旧档无预算状态
+[n1b] 13 JSON 往返续跑一致
+[n1b] 14 汇总
+N1-BUDGET RESULT passed=88 failed=0 total=88

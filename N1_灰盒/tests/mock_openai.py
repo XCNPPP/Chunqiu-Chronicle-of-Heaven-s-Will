@@ -22,6 +22,7 @@ S06 最小 AI 国君 —— 场景化 mock OpenAI/LM Studio 服务器（无真�
   error500     HTTP 500（模型不可用）
   timeout      sleep 30s 再响应（客户端先超时）
   endless      永远只返回 observe_state（触发客户端 STEP_LIMIT）
+  dream        S07：返回纯文本国君回应（choices[0].message.content），供托梦密谈状态机调用
 """
 import argparse
 import json
@@ -90,6 +91,7 @@ BATCHES = {
     "error500": [],
     "timeout": [],
     "endless": None,  # 特殊：永远 observe_state
+    "dream": None,  # 特殊：S07 托梦密谈——返回纯文本 content 作为国君回应
 }
 
 
@@ -151,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
         if scenario == "endless":
             self._send(200, _resp([observe()]))
             return
+        if scenario == "dream":
+            self._send(200, _text_resp("寡人闻天命之言，不敢轻慢。愿以德承之，再示一段。"))
+            return
         batches = BATCHES.get(scenario, [[end_period()]])
         idx = STATE["count"] - 1
         if idx < len(batches):
@@ -170,6 +175,21 @@ def _resp(tool_calls):
             "index": 0,
             "message": {"role": "assistant", "content": None, "tool_calls": tool_calls},
             "finish_reason": "tool_calls",
+        }],
+        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
+    }
+
+
+def _text_resp(content):
+    return {
+        "id": "chatcmpl-mock-dream",
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": "mock",
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": content},
+            "finish_reason": "stop",
         }],
         "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
     }

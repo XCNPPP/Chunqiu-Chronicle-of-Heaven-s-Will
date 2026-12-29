@@ -30,6 +30,12 @@ const N1_PAGE_SUMMARIES := {
 	"granary": "真实规则只读投影（N1ReadModel.granary · W3 仓储账本）；未提供字段保留字段位并标注原因。",
 	"finance": "真实规则只读投影（N1ReadModel.finance · W4-01 赋役）；未提供字段保留字段位并标注原因。",
 }
+## S07：天意（W7）模块在会话中可用时，council / history 两页改由真实规则投影（天意闭环 / 因果时间线）。
+## 文本保留 W2-04 契约关键词（国策与议政/纪要/W6/W7/占位；国史/秘录/W6/W7/占位），占位声明仍明示未接项。
+const DESTINY_PAGE_SUMMARIES := {
+	"council": "国策与议政：国策包 / 议政纪要待 W6 接入（占位）；天意占卜 / 托梦 / 封存 / 批注 / 四祭（W7）为真实规则投影 —— 写入只经网关（ui_destiny），不改 W3/W4 数值。",
+	"history": "国史与秘录：编年与因果时间线（W7 真实规则投影）；人物列传 / 议政卷宗待 W5→W6 接入（占位）—— 纪要引用与四时祭祀逐条可溯源。",
+}
 const PAGE_SCRIPTS := {
 	"overview": OverviewPage,
 	"map": MapPage,
@@ -91,6 +97,8 @@ var _n1_view: Dictionary = {}
 var _n1_ok: bool = false
 var _n1_error: String = ""
 var _page_data_raw: Dictionary = {}
+var _page_fixture_summary: Dictionary = {}
+var _n1_destiny_ok: bool = false
 
 
 func _ready() -> void:
@@ -158,13 +166,26 @@ func get_diagnostics() -> Dictionary:
 
 ## 默认入口：用共享装配器构建真实 N1 会话（失败时三页显示未接 + 原因）。
 func _init_n1_default() -> void:
-	var result_v: Variant = SessionFactory.build_wired_default()
+	# 默认入口保持 M1 口径（build_wired_default）：三页真实投影 + W2 其余页占位；旧 M1/W2 UI 门禁以该装配为基线。
+	# M2 全量试看（W4-min + 官员 + 预算 + 天意 + AI 模块，含 council/history 真实投影与天意交互）用命令行用户参数显式开启：
+	#   godot --path N1_灰盒 -- --n1-m2
+	var want_m2: bool = OS.get_cmdline_user_args().has("--n1-m2")
+	var result_v: Variant = null
+	if want_m2:
+		result_v = SessionFactory.build_wired_m2_full_default()
+		if typeof(result_v) != TYPE_DICTIONARY or not bool((result_v as Dictionary).get("ok", false)):
+			var fail_msg: String = str((result_v as Dictionary).get("message", "")) if result_v is Dictionary else ""
+			push_warning("N1 全量 M2 装配失败，退回 M1 最小装配: " + fail_msg)
+			result_v = SessionFactory.build_wired_default()
+	else:
+		result_v = SessionFactory.build_wired_default()
 	var result: Dictionary = (result_v as Dictionary) if result_v is Dictionary else {}
 	if bool(result.get("ok", false)) and result.get("session") != null:
 		_n1_session = result.get("session")
 		_rebuild_n1_view()
 		return
 	_n1_session = null
+	_n1_destiny_ok = false
 	var code: String = str(result.get("code", ""))
 	var message: String = str(result.get("message", "N1SessionFactory.build_wired_default 未返回 ok"))
 	if message.strip_edges().is_empty():
@@ -178,11 +199,13 @@ func _init_n1_default() -> void:
 func _rebuild_n1_view() -> void:
 	if _n1_session == null or not is_instance_valid(_n1_session):
 		_n1_ok = false
+		_n1_destiny_ok = false
 		_n1_error = "未注入 N1 会话（N1ReadModel 不可用）"
 		_n1_view = N1UiReader.unavailable(_n1_error)
 		return
 	if not _n1_session.has_method("read_model"):
 		_n1_ok = false
+		_n1_destiny_ok = false
 		_n1_error = "注入对象未提供 read_model()（ReadModel 快照无数据）"
 		_n1_view = N1UiReader.unavailable(_n1_error)
 		return
@@ -191,6 +214,24 @@ func _rebuild_n1_view() -> void:
 	_n1_view = projected
 	_n1_ok = bool(projected.get("ok", false))
 	_n1_error = "" if _n1_ok else str(projected.get("reason", "ReadModel 投影不可用"))
+	_n1_destiny_ok = _probe_destiny_available()
+
+
+## S07：只读探测会话是否有天意（W7）模块可用（不写任何状态）。
+func _probe_destiny_available() -> bool:
+	if _n1_session == null or not is_instance_valid(_n1_session):
+		return false
+	if not _n1_session.has_method("read_model"):
+		return false
+	var ok_call: Variant = null
+	# read_model(sections) 失败时可能返回 null 或非字典；这里完全容错。
+	ok_call = _n1_session.call("read_model", ["destiny"])
+	if typeof(ok_call) != TYPE_DICTIONARY:
+		return false
+	var d_v: Variant = (ok_call as Dictionary).get("destiny", {})
+	if typeof(d_v) != TYPE_DICTIONARY:
+		return false
+	return bool((d_v as Dictionary).get("available", false))
 
 
 ## 测试/宿主注入会话（session 对象只留在 shell；页面只拿投影后的纯数据）。
@@ -199,6 +240,7 @@ func set_n1_session(session: Variant, error_message: String = "") -> void:
 	if session == null:
 		_n1_session = null
 		_n1_ok = false
+		_n1_destiny_ok = false
 		_n1_error = error_message.strip_edges() if not error_message.strip_edges().is_empty() else "未注入 N1 会话（N1ReadModel 不可用）"
 		_n1_view = N1UiReader.unavailable(_n1_error)
 	else:
@@ -243,6 +285,23 @@ func _apply_n1_to_pages() -> void:
 		if pid == "overview":
 			data_copy["status_strip"] = (_fixture_data.get("status_strip", {}) as Dictionary).duplicate(true)
 		page.set_page_data(data_copy, _make_context())
+	# S07：council（天意闭环）/ history（因果时间线）两页——session 只留在页面实例内部，不进 shell_context。
+	for pid2 in ["council", "history"]:
+		if not _pages.has(pid2):
+			continue
+		var page2: Control = _pages[pid2] as Control
+		if page2 == null or not is_instance_valid(page2):
+			continue
+		if page2.has_method("set_n1_runtime"):
+			page2.call("set_n1_runtime", _n1_session)
+		var raw_v2: Variant = _page_data_raw.get(pid2, {})
+		var raw2: Dictionary = (raw_v2 as Dictionary) if raw_v2 is Dictionary else {}
+		var data_copy2: Dictionary = raw2.duplicate(true)
+		if _n1_destiny_ok and _n1_ok:
+			data_copy2["summary"] = str(DESTINY_PAGE_SUMMARIES.get(pid2, data_copy2.get("summary", "")))
+		elif _page_fixture_summary.has(pid2):
+			data_copy2["summary"] = str(_page_fixture_summary[pid2])
+		page2.set_page_data(data_copy2, _make_context())
 
 
 ## S03：三页页首摘要改由真实 N1 投影状态决定（不再沿用 W2 夹具的「数据未接入」占位文案）。
@@ -414,14 +473,19 @@ func _build_pages() -> void:
 	for pid in PAGE_IDS:
 		var raw_page: Dictionary = items_by_id.get(pid, {}) as Dictionary
 		var data_copy: Dictionary = raw_page.duplicate(true)
+		_page_fixture_summary[pid] = str(raw_page.get("summary", ""))
 		if N1_PAGE_SUMMARIES.has(pid):
 			data_copy["summary"] = _n1_page_summary(pid)
 		if pid == "overview":
 			data_copy["status_strip"] = (_fixture_data.get("status_strip", {}) as Dictionary).duplicate(true)
+		if (pid == "council" or pid == "history") and _n1_destiny_ok and _n1_ok:
+			data_copy["summary"] = str(DESTINY_PAGE_SUMMARIES.get(pid, data_copy.get("summary", "")))
 		_page_data_raw[pid] = data_copy.duplicate(true)
 		var page: Control = (PAGE_SCRIPTS[pid] as Script).new() as Control
 		page.name = "Page_" + pid
 		page.visible = false
+		if (pid == "council" or pid == "history") and page.has_method("set_n1_runtime"):
+			page.call("set_n1_runtime", _n1_session)
 		page.set_page_data(data_copy, context)
 		_page_host.add_child(page)
 		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
