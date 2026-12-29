@@ -1,0 +1,10 @@
+test: run_w2_06_tests.gd
+command: "D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\AI做游戏\春秋战略游戏\N1_灰盒" --script "res://tests/run_w2_06_tests.gd"
+exit_code: 0
+timed_out: False
+duration_s: 0.84
+passed: 64
+failed: 0
+category: pass
+summary_line: == W2-06 合计：64 通过，0 失败 ==
+log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_182553

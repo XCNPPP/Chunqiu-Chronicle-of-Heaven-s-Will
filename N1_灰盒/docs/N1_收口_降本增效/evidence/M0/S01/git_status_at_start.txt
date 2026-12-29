@@ -1,0 +1,28 @@
+# S01 仓库状态摘要（2026-12-29，n1-lean 已从 main 切出；开工时工作树干净，仅未跟踪 *.gd.uid 与 后续修改方向参考/）
+# 说明：untracked_other 里 run_lean_smoke.gd 与 tools/run_lean_baseline.ps1 是 S01 本步新建、尚未提交的文件；不是开工前已有的改动。
+branch: n1-lean
+head: 4cce1a03cd55e1ec1c5be496a0ea219a8f903342
+# git status --short（摘要；*.gd.uid 逐项列名）
+tracked_modified_or_staged: 0
+untracked_gd_uid: 17
+?? N1_灰盒/godot/scripts/economy/economy_v6.gd.uid
+?? N1_灰盒/godot/scripts/economy/granary_v4.gd.uid
+?? N1_灰盒/godot/scripts/economy/report_builder.gd.uid
+?? N1_灰盒/godot/scripts/economy/scenario_runner.gd.uid
+?? N1_灰盒/godot/scripts/economy/waterworks_v7.gd.uid
+?? N1_灰盒/tests/capture_w3_03_evidence.gd.uid
+?? N1_灰盒/tests/capture_w3_04_evidence.gd.uid
+?? N1_灰盒/tests/capture_w3_07_evidence.gd.uid
+?? N1_灰盒/tests/capture_w3_08_evidence.gd.uid
+?? N1_灰盒/tests/capture_w3_09_evidence.gd.uid
+?? N1_灰盒/tests/run_w3_03_tests.gd.uid
+?? N1_灰盒/tests/run_w3_04_tests.gd.uid
+?? N1_灰盒/tests/run_w3_05_tests.gd.uid
+?? N1_灰盒/tests/run_w3_06_tests.gd.uid
+?? N1_灰盒/tests/run_w3_07_tests.gd.uid
+?? N1_灰盒/tests/run_w3_08_tests.gd.uid
+?? N1_灰盒/tests/run_w3_09_tests.gd.uid
+untracked_other:
+?? N1_灰盒/tests/run_lean_smoke.gd
+?? N1_灰盒/tools/run_lean_baseline.ps1
+?? N1_灰盒/后续修改方向参考/

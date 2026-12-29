@@ -1,0 +1,10 @@
+test: run_w3_04_tests.gd
+command: "D:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\AI做游戏\春秋战略游戏\N1_灰盒" --script "res://tests/run_w3_04_tests.gd"
+exit_code: 0
+timed_out: False
+duration_s: 22.3
+passed: 334
+failed: 0
+category: pass
+summary_line: W3-04 TESTS passed=334 failed=0
+log_dir: C:\Users\tez\AppData\Local\Temp\n1_lean_baseline_20261229_182553
