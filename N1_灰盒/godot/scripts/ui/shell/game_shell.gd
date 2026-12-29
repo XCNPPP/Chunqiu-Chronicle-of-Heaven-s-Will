@@ -15,12 +15,21 @@ const OfficialsPage = preload("res://godot/scripts/ui/pages/officials_page.gd")
 const CouncilPage = preload("res://godot/scripts/ui/pages/council_page.gd")
 const HistoryPage = preload("res://godot/scripts/ui/pages/history_page.gd")
 const SettingsPage = preload("res://godot/scripts/ui/pages/settings_page.gd")
+## S03：N1 真实只读会话装配器与纯数据投影 helper（页面只拿纯数据，不拿会话对象）。
+const SessionFactory = preload("res://godot/scripts/readmodel/n1_session_factory.gd")
+const N1UiReader = preload("res://godot/scripts/readmodel/n1_ui_reader.gd")
 
 signal page_changed(page_id: String)
 signal fixture_reloaded(ok: bool)
 
 const DEFAULT_PAGE_ID := "map"
 const PAGE_IDS: Array[String] = ["overview", "map", "granary", "finance", "officials", "council", "history", "settings"]
+## S03：真实规则投影三页的页首摘要（N1 未接时前面拼「未接 / 不可用 + 原因」）。
+const N1_PAGE_SUMMARIES := {
+	"overview": "真实规则只读投影（N1ReadModel · W4-01 财政 + W3 仓储）；顶栏与侧栏保留 W2 壳层占位，不是真实读数。",
+	"granary": "真实规则只读投影（N1ReadModel.granary · W3 仓储账本）；未提供字段保留字段位并标注原因。",
+	"finance": "真实规则只读投影（N1ReadModel.finance · W4-01 赋役）；未提供字段保留字段位并标注原因。",
+}
 const PAGE_SCRIPTS := {
 	"overview": OverviewPage,
 	"map": MapPage,
@@ -76,12 +85,20 @@ var _page_host: Control
 var _error_overlay: Control
 var _error_text: Label
 var _retry_button: Button
+## S03：真实 N1 只读会话（仅 shell 持有）与其纯数据投影（下发给三页）。
+var _n1_session: Variant = null
+var _n1_view: Dictionary = {}
+var _n1_ok: bool = false
+var _n1_error: String = ""
+var _page_data_raw: Dictionary = {}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UI.make_theme()
 	_diagnostics = BootReadout.collect()
+	if _n1_session == null and _n1_view.is_empty():
+		_init_n1_default()
 	_build_shell()
 	_load_fixture()
 
@@ -134,6 +151,108 @@ func get_map_page() -> Control:
 
 func get_diagnostics() -> Dictionary:
 	return _diagnostics.duplicate(true)
+
+
+# ---------------------------------------------------------------- S03 真实只读投影注入 / 刷新
+
+
+## 默认入口：用共享装配器构建真实 N1 会话（失败时三页显示未接 + 原因）。
+func _init_n1_default() -> void:
+	var result_v: Variant = SessionFactory.build_wired_default()
+	var result: Dictionary = (result_v as Dictionary) if result_v is Dictionary else {}
+	if bool(result.get("ok", false)) and result.get("session") != null:
+		_n1_session = result.get("session")
+		_rebuild_n1_view()
+		return
+	_n1_session = null
+	var code: String = str(result.get("code", ""))
+	var message: String = str(result.get("message", "N1SessionFactory.build_wired_default 未返回 ok"))
+	if message.strip_edges().is_empty():
+		message = "未提供原因"
+	var code_part: String = ("[%s] " % code) if not code.is_empty() else ""
+	_n1_error = "N1 会话装配失败（factory）%s%s" % [code_part, message]
+	_n1_view = N1UiReader.unavailable(_n1_error)
+	_n1_ok = false
+
+
+func _rebuild_n1_view() -> void:
+	if _n1_session == null or not is_instance_valid(_n1_session):
+		_n1_ok = false
+		_n1_error = "未注入 N1 会话（N1ReadModel 不可用）"
+		_n1_view = N1UiReader.unavailable(_n1_error)
+		return
+	if not _n1_session.has_method("read_model"):
+		_n1_ok = false
+		_n1_error = "注入对象未提供 read_model()（ReadModel 快照无数据）"
+		_n1_view = N1UiReader.unavailable(_n1_error)
+		return
+	var snap_v: Variant = _n1_session.call("read_model")
+	var projected: Dictionary = N1UiReader.project(snap_v)
+	_n1_view = projected
+	_n1_ok = bool(projected.get("ok", false))
+	_n1_error = "" if _n1_ok else str(projected.get("reason", "ReadModel 投影不可用"))
+
+
+## 测试/宿主注入会话（session 对象只留在 shell；页面只拿投影后的纯数据）。
+## session=null 时 error_message 作为未接原因显示在三页。
+func set_n1_session(session: Variant, error_message: String = "") -> void:
+	if session == null:
+		_n1_session = null
+		_n1_ok = false
+		_n1_error = error_message.strip_edges() if not error_message.strip_edges().is_empty() else "未注入 N1 会话（N1ReadModel 不可用）"
+		_n1_view = N1UiReader.unavailable(_n1_error)
+	else:
+		_n1_session = session
+		_rebuild_n1_view()
+	_apply_n1_to_pages()
+
+
+## 重新读取 session.read_model() 并刷新三页（只读，不推进时钟、不写规则）。
+func refresh_n1_view() -> void:
+	_rebuild_n1_view()
+	_apply_n1_to_pages()
+
+
+func is_n1_ok() -> bool:
+	return _n1_ok
+
+
+func get_n1_error() -> String:
+	return _n1_error
+
+
+func get_n1_view() -> Dictionary:
+	return _n1_view.duplicate(true)
+
+
+func get_n1_session() -> Variant:
+	return _n1_session
+
+
+func _apply_n1_to_pages() -> void:
+	for pid in ["overview", "granary", "finance"]:
+		if not _pages.has(pid):
+			continue
+		var page: Control = _pages[pid] as Control
+		if page == null or not is_instance_valid(page):
+			continue
+		var raw_v: Variant = _page_data_raw.get(pid, {})
+		var raw: Dictionary = (raw_v as Dictionary) if raw_v is Dictionary else {}
+		var data_copy: Dictionary = raw.duplicate(true)
+		data_copy["summary"] = _n1_page_summary(pid)
+		if pid == "overview":
+			data_copy["status_strip"] = (_fixture_data.get("status_strip", {}) as Dictionary).duplicate(true)
+		page.set_page_data(data_copy, _make_context())
+
+
+## S03：三页页首摘要改由真实 N1 投影状态决定（不再沿用 W2 夹具的「数据未接入」占位文案）。
+func _n1_page_summary(pid: String) -> String:
+	var base: String = str(N1_PAGE_SUMMARIES.get(pid, ""))
+	if base.is_empty():
+		return ""
+	if _n1_ok:
+		return base
+	return "未接 / 不可用：%s（%s）" % [base, _n1_error]
 
 
 func get_topbar_texts() -> Dictionary:
@@ -195,6 +314,7 @@ func _default_loader() -> Dictionary:
 
 func _load_fixture() -> void:
 	_dispose_pages()
+	_page_data_raw.clear()
 	_fixture_ok = false
 	_fixture_error = ""
 	_fixture_result = {}
@@ -294,8 +414,11 @@ func _build_pages() -> void:
 	for pid in PAGE_IDS:
 		var raw_page: Dictionary = items_by_id.get(pid, {}) as Dictionary
 		var data_copy: Dictionary = raw_page.duplicate(true)
+		if N1_PAGE_SUMMARIES.has(pid):
+			data_copy["summary"] = _n1_page_summary(pid)
 		if pid == "overview":
 			data_copy["status_strip"] = (_fixture_data.get("status_strip", {}) as Dictionary).duplicate(true)
+		_page_data_raw[pid] = data_copy.duplicate(true)
 		var page: Control = (PAGE_SCRIPTS[pid] as Script).new() as Control
 		page.name = "Page_" + pid
 		page.visible = false
@@ -336,6 +459,7 @@ func _make_context() -> Dictionary:
 		"source_path": _fixture_source,
 		"diagnostics": _diagnostics.duplicate(true),
 		"status_strip": (data.get("status_strip", {}) as Dictionary).duplicate(true),
+		"n1": _n1_view.duplicate(true),
 	}
 
 
