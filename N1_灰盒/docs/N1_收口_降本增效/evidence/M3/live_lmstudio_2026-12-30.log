@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== N1 AI 真实 LM Studio 端到端（base_url=http://127.0.0.1:1234/v1 model=qwen3vl-4b-instruct） ==
+[PASS] L0 真实夹具加载 ok
+[PASS] L1 全量 M2 装配 ok（含 ai/destiny/officials/budget）
+  protocol.health_check=OK
+[PASS] L2 LM Studio 服务可达（/health）
+  before: poll=1 household=5 treasury_cash=200000
+  run_quarter elapsed_ms=4449
+  ---- LLM rounds (4) ----
+  R1 ms=414 ok=true code=OK finish=tool_calls prompt_chars=4084
+     call: observe_state({})
+  R2 ms=1963 ok=true code=OK finish=tool_calls prompt_chars=5199
+     call: submit_intent({"kind":"tax_policy_set","payload":{"land_rent_bp":0,"poll_per_adult_qian":0,"household_qian":0,"collection_cost_bp":0,"corvee_days_per_adult_male":0,"corvee_month_cap_days":0,"people_per_household":5,"busy_months":[1,2,3,4,5,6,7,8,9,10,11,12],"corvee_months":[]},"reason":"春耕季将至，暂免田租、口赋与户赋以缓解民困，避免因税负过重导致农事受阻。同时取消徭役与征收成本，保障民生基础稳定。"})
+  R3 ms=943 ok=true code=OK finish=tool_calls prompt_chars=6216
+     call: submit_intent({"kind":"budget_amend","payload":{"region_id":"chu_jianghan","category":"relief","amount_qian":5000,"client_key":"m1_budget_1"},"reason":"为缓解江汉地区民生压力，拨款五千钱用于赈济或临时补助，以稳定民心与生产。"})
+  R4 ms=1125 ok=true code=OK finish=tool_calls prompt_chars=7177
+     call: end_period({"goals":"春耕季前减税免赋，稳定民生；拨款赈济江汉地区。","judgment":"政策有效缓解民困，为春耕奠定基础。","mood":"谨慎乐观，民心初稳。","next_plan":"夏季度查粮仓与税收执行情况，调整后续政策。","tradeoffs":"虽减税可能影响财政收入，但保障民生是首要目标。"})
+  ---- end rounds ----
+  source=llm:qwen3vl-4b-instruct fallback_reason= fallback_detail=
+  llm_calls=4 tool_rounds=4 receipt_refs=["rcpt-000001", "rcpt-000002"]
+  goals=春耕季前减税免赋，稳定民生；拨款赈济江汉地区。
+  judgment=政策有效缓解民困，为春耕奠定基础。
+  mood=谨慎乐观，民心初稳。
+  next_plan=夏季度查粮仓与税收执行情况，调整后续政策。
+  rejections_count=0
+[PASS] L3 真实模型完成本季（source == llm:<model>，未走离线兜底）
+[PASS] L4 至少发生 1 次真实 LLM 调用
+[PASS] L5 至少执行 1 个工具回合
+[PASS] L6 真实决策产生了网关回执（receipt_refs 非空）
+[PASS] L7 ai.model_source == lmstudio
+[PASS] L8 headline.ai_model_source == lmstudio
+[PASS] L9 季度纪要写入 ai 投影
+[PASS] L10 本次决策未发生兜底（fallback_this_year == 0）
+[PASS] L11 最后一条纪要 source 与模型一致
+  ai receipts kinds=["tax_policy_set", "budget_amend"]
+  after: poll=0 household=0 treasury_cash=200000
+
+N1-AI-LIVE-LMSTUDIO RESULT passed=12 failed=0 total=12 elapsed_ms=4833
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
