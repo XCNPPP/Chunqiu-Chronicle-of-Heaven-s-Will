@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "constants": {
+    "base_unit_price_qian_per_he": 4,
+    "initial_price_bp": 10000,
+    "price_floor_bp": 5000,
+    "price_ceiling_bp": 20000,
+    "max_monthly_step_bp": 2000,
+    "buy_trigger_max_bp": 9000,
+    "sell_trigger_min_bp": 11500,
+    "quantity_min": 1,
+    "quantity_max": 200,
+    "window_day_min": 1,
+    "window_day_max": 29,
+    "fee_bp": 200,
+    "monthly_net_limit_he": 200,
+    "stock_ref_grain_he": 1000,
+    "initial_market_stock_he": 1000,
+    "demand_base_bp": 10000,
+    "harvest_elasticity_bp": 1000,
+    "unit_official_impulse_bp_per_he": 1,
+    "impulse_clamp_bp": 500,
+    "stock_pressure_clamp_bp": 500,
+    "history_max_entries": 96,
+    "grain_harvest_index_bp_by_month": [11000, 11000, 8000, 8000, 8000, 8000, 8000, 11000, 11000, 11000, 11000, 11000]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "constants": {
+    "cost_budget_qian_per_level": 200,
+    "cost_grain_he_per_level": 120,
+    "workdays_per_level": 60,
+    "capacity_bonus_he_per_level": 600,
+    "max_level": 3,
+    "window_day_min": 1,
+    "window_day_max": 15
+  },
+  "supported_project_types": ["granary"]
+}

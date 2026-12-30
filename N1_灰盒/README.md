@@ -7,6 +7,12 @@
 >
 > **收口执行版计划（2026-12-29 已生效）**：从 W4-01 之后按 [`docs/中期自检调整/01_调整后开发计划.md`](docs/中期自检调整/01_调整后开发计划.md) 执行 S01–S11（步骤细则见 [`docs/N1_收口_降本增效/README.md`](docs/N1_收口_降本增效/README.md)，已校正路径/链接）；先建 `n1-lean`，不直接改 `main`。W4-03/W4-06 延后，W4-02/W4-04/W4-05 仅按 `03_W4最小范围变更单.md` 缩裁；旧 37 步全量清单让位给本计划。**S01 已完成（2026-12-29，`n1-lean` 分支）：快测 `tests/run_lean_smoke.gd` 26/0（1.15s）；全量 `tools/run_lean_baseline.ps1 -All` 实测 20 个脚本 / 断言 4345 过 / 0 失败（全部 pass，281.77s；修复 W2 夹具哈希期望后复测，修复前 4342/3 留档于 `evidence/M0/S01/pre_fix_baseline_manifest.json`）；证据 `docs/N1_收口_降本增效/evidence/M0/S01_report.md`；**S02 已完成**（统一门面 + 最小 adapter，独立契约门禁 `tests/run_n1_contract_tests.gd` 89/89，报告 `docs/N1_收口_降本增效/evidence/M0/S02_report.md`）；**S03 已完成**（`9ff1e53`，三页真实只读投影，UI 门禁 `tests/run_lean_m1_ui_tests.gd` 122/0，截图 22 张，报告 `docs/N1_收口_降本增效/evidence/M1/S03_report.md`）、**S04 已完成**（`0143347`，离线规则脑真实一年 + 摘要/时间线，门禁 `tests/run_n1_offline_year_tests.gd` 112/0，报告 `docs/N1_收口_降本增效/evidence/M1/S04_report.md`）；M1 用户门已于 2026-12-29 通过（用户「M1验收通过，进入M2」，标签 n1-lean-m1→890bba4，记录 evidence/M1/user_acceptance.md）；M2 批 S05–S08 已全部完成并通过 M2 用户门验收（2026-12-30，记录 docs/N1_收口_降本增效/evidence/M2/user_acceptance.md）：S05（0952de9，最小官员+执行力效果，tests/run_n1_officials_tests.gd 83/0，模块宿主契约 tests/run_n1_module_host_tests.gd 41/0）、S08（0458aec，最小预算+欠项+预备费，tests/run_n1_budget_tests.gd 88/0）、S06（aeacce9，最小 AI 国君+回执/纪要/离线兜底，tests/run_n1_ai_tests.gd 79/0，mock/脚本化）、S07（a0b0e5b，最小天意闭环+因果时间线，tests/run_n1_destiny_tests.gd 142/0）；M2 全量接线门禁 tests/run_n1_m2_full_wiring_tests.gd 40/0、M2 集成门禁 tests/run_n1_m2_integration_tests.gd 79/0（证据 evidence/M2/integration_m2_full.md、evidence/M2/S07_report.md）；真实 LM Studio 2026-12-30 返修后实测通过 12/12（qwen3vl-4b-instruct，证据 docs/N1_收口_降本增效/evidence/M2/live_lmstudio_2026-12-30.md）；M2 用户门通过（标签 n1-lean-m2 已打）；用户确定先做 M3（S09 ∥ S10 → S11，步骤卡见 docs/N1_收口_降本增效/steps/）。**
 
+> **M3 收口状态（2026-12-30，工作区改动未 commit）**：M3 三项开发与测试已完成，**技术门禁全过**——S09 最小仓廪工程（`godot/scripts/w4/w4_works_min.gd`，`tests/run_n1_works_tests.gd` 429/0）、S10 最小粮价与官市（`godot/scripts/w4/w4_market_min.gd`，`tests/run_n1_market_tests.gd` 495/0）、S11 三年集成与收口（`tests/run_n1_three_year_tests.gd`：`N1-THREE-YEAR RESULT passed=180 failed=0 total=180`、`N1-S11 RESULT passed=180 failed=0 total=180`，exit 0，墙钟约 1186s）。**A3 总验收（lead）已完成**：独立复跑三年门禁（180/0/180 exit 0，run_day 累计 194811ms，wall_ms=1185500）与 works 429/0、market 495/0、W4-01 621/0、lean_smoke 26/0，diff 无越界；S11 报告已定稿。**M3 用户验收（是否接受、是否合并 main、是否打标签）待用户裁决**，未自动合并/打标签。
+>
+> **M3 未达项与披露（待用户裁决/知情）**：① 性能未达 S11 卡建议目标 30s：实测 `run_day` 累计 194811ms（avg 180.38ms/日，max 6274ms @-768/12/29），两条性能断言经 lead 按 S11 卡 §6「实测/记录」口径裁定为记录项（断言计数 180 不变），**列为「未达建议目标·待用户裁决接受或另开优化任务」**；总墙钟约 1186s 仅记录。② 初始夹具两处 `initial_treasury_grain_he=3000`（合法夹具，不改 data）。③ 回归矩阵 32/33 exit 0：`run_n1_offline_year_tests` 在采集器内超时 exit -1，单独重跑 112/0/112、exit 0（约 57s）。④ 读档续跑切点 720 日（建议 540）。⑤ headless 环境无页面截图（S11 卡建议 ≥6 页 1280×720）与人工目视。⑥ 真实 LM Studio 只读运行未验证（离线/mock，`model_source=offline`、`llm_calls=0`）。⑦ 范围外未做：W2-03/W4-03/W4-06、完整 W5/W6/W7、地图新层、正式美术、生产链、外交/军事/礼制深度。
+>
+> **M3 证据与后续**：汇总 [`evidence/M3/S11_report.md`](docs/N1_收口_降本增效/evidence/M3/S11_report.md)、机器结果汇编 [`evidence/M3/S11/RESULTS.md`](docs/N1_收口_降本增效/evidence/M3/S11/RESULTS.md)，S09/S10 验收见 [`S09_report.md`](docs/N1_收口_降本增效/evidence/M3/S09_report.md) / [`S10_report.md`](docs/N1_收口_降本增效/evidence/M3/S10_report.md)；候选项见 [`backlog_after_lean.md`](docs/N1_收口_降本增效/backlog_after_lean.md)。
+
 ## N1 要验证什么
 
 依据 [`06_定案修订`](../正式版规划/06_定案修订_AI时代放置大战略.md)：N1 不是完整 Demo，更不是正式版；它是一版**全占位美术的灰盒可玩核心**，先验证一件事：
@@ -25,7 +31,7 @@ N1 出口是「3 个游戏年可看、规则不崩、经济与官员确实在互
 
 | 目录 | 用途 | 当前状态（W1 后） |
 |---|---|---|
-| [`docs/`](docs/) | 任务清单、确认表、验收标准、W1/W2/W3 文档包与验收记录、W4 设计文档包与 W4-01 实现记录、收口/中期调整计划、决策记录 | W1、W2、W3 全部验收关闭；W3 标签 `n1-w3` 已合并 `main`；W3 v8 桥与 W4-01 赋役已实现并提交（W4-01 待用户抽检）；**W4-02～06 未实现；收口按 `docs/中期自检调整/` 执行，S01–S04 已完成，M1 待用户试看/批准** |
+| [`docs/`](docs/) | 任务清单、确认表、验收标准、W1/W2/W3 文档包与验收记录、W4 设计文档包与 W4-01 实现记录、收口/中期调整计划、决策记录 | W1、W2、W3 全部验收关闭；W3 标签 `n1-w3` 已合并 `main`；W3 v8 桥与 W4-01 赋役已实现并提交（W4-01 待用户抽检）；**W4-02～06 未实现；收口按 `docs/中期自检调整/` 执行，S01–S04 已完成，M1/M2 用户门已通过，M3（S09–S11）开发与测试完成（S11 门禁 180/0/180，未 commit），M3 用户验收待裁决** |
 | `project.godot` + `godot/` | N1 独立 Godot 工程与场景/脚本；工程根是 `N1_灰盒/`（让 `res://` 覆盖 data/ 与 art/） | W1 核心；`godot/main.tscn` 为 W2-04 GameShell 只读入口（默认地图页）；W2-03 独立预览保留；W1 启动页归档；**W3-01 新增 `economy_{core,loader,session}.gd`；W3-02 新增 `economy_agronomy.gd` 并扩展 core/loader/session（规则层无 UI 接入）** |
 | [`data/`](data/) | `config/`、`schema/`、`fixtures/`、`w3/`（W3 数据） | 配置 2 份、schema 20 份 + `manifest.json`（W1 14 + W2 只读视图 1 + W3-01 参数/地区 2 + W3-02 作物/土壤/初始地块 3）、W2 占位夹具 2 份；W3 新增 `w3_population_params.json`、`w3_regions.json`（旧两表未改）及 `w3_crops.json`、`w3_soil_params.json`、`w3_initial_lands.json` |
 | [`art/source/aseprite/`](art/source/aseprite/) | Aseprite 母版 `.aseprite`，由 MCP 读写 | 仍空；W2-01 的占位图是代码绘制的，不是正式素材；正式占位像素包留 W8 |
@@ -84,6 +90,15 @@ $n1 = 'D:\AI做游戏\春秋战略游戏\N1_灰盒'
 
 # 14) 重新生成 W3-01 证据（非 headless；只重写 evidence/ 的 W3-01 JSON 与日志，不改夹具）
 # & $godot --path $n1 --script res://tests/capture_w3_01_evidence.gd
+
+# 15) N1 收口 M3 门禁：S09 仓廪工程（预期 429 通过 / 0 失败；退出码 0）
+& $godot --headless --path $n1 --script res://tests/run_n1_works_tests.gd
+
+# 16) N1 收口 M3 门禁：S10 粮价官市（预期 495 通过 / 0 失败；退出码 0）
+& $godot --headless --path $n1 --script res://tests/run_n1_market_tests.gd
+
+# 17) N1 收口 M3 门禁：S11 三年主链集成（预期 180 通过 / 0 失败；exit 0；墙钟约 20 分钟）
+& $godot --headless --path $n1 --script res://tests/run_n1_three_year_tests.gd
 ```
 
 W2-04 证据（28 张 PNG = 12 张 1280×720 + 16 张 960×540、自测/真实桌面路径、QA 状态）见 [`W2-04 evidence/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/evidence/README.md) 与 [`06_QA与验收记录.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-04_只读主界面骨架/06_QA与验收记录.md)。W2-06 证据（26 张最终 1280×720 PNG 全部 Git LFS、性能 JSON/MD、可读性/全量测试/只读红线/最终验证、独立 QA 报告）见 [`W2-06 evidence/README.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/evidence/README.md) 与 [`w2_qa.md`](docs/W2_2D灰盒地图与只读界面/steps/W2-06_性能可读性与验收证据/evidence/w2_qa.md)。W2-03 证据（25 张 PNG、两轮 QA）与 W2-01/W2-02 证据保留在原 W2 目录；W1 启动页证据仍在 [`docs/evidence/w1_boot.png`](docs/evidence/w1_boot.png)。N1 存档目录是 `user://n1_greybox/`（W1 起；W2 只读壳不读写游戏档），与 v0.2 的 `user://meow_chunqiu_save.json` 隔离。**W2-06 性能/可见口径提示**：平均 60.001 FPS、P95 16.759ms、长帧 0、内存 +0.681%；≥220 为 W2-02 参考视口 1214×556 的 236，GameShell 1280×720 实际地图视口 1026×517 实显 196（真实外壳压测，未改夹具/窗口/图层），独立 QA 列为 P2-1 口径须用户验收时知情确认。
@@ -104,4 +119,4 @@ W2-04 证据（28 张 PNG = 12 张 1280×720 + 16 张 960×540、自测/真实�
 
 ## 下一步
 
-**W1、W2、W3 均已由用户验收通过并关闭；W3 九步实现、证据与说明书全部落盘，标签 `n1-w3` 已创建并合并到 `main`（不推送）。** 现状（2026-12-30）：N1 收口执行版计划已推进到 M2 验收通过（标签 `n1-lean-m2`），**下一步先做 M3**（S09 最小仓廪工程 ∥ S10 最小粮价与官市 → S11 三年集成与收口），M3 通过后再做玩家入口与打包；执行计划见 [`docs/中期自检调整/01_调整后开发计划.md`](docs/中期自检调整/01_调整后开发计划.md)，进度见 [`docs/中期自检调整/README.md`](docs/中期自检调整/README.md)。W3 入口：[`W3 README`](docs/W3_经济核心A_人地粮畜/README.md)，常识讲解：[`经济系统小白说明`](docs/经济系统小白说明.md)。
+**W1、W2、W3 均已由用户验收通过并关闭；W3 九步实现、证据与说明书全部落盘，标签 `n1-w3` 已创建并合并到 `main`（不推送）。** 现状（2026-12-30）：N1 收口执行版计划已推进到 M2 验收通过（标签 `n1-lean-m2`）；**M3（S09 最小仓廪工程 → S10 最小粮价与官市 → S11 三年集成与收口）三项开发与测试已完成，S11 三年门禁 `passed=180 failed=0 total=180`（exit 0，墙钟约 1186s），工作区改动未 commit，M3 用户验收待用户裁决**——性能未达 30s 建议目标已列为未达项（待用户裁决接受或另开优化任务），其余披露项见文首 M3 状态段，候选项见 [`backlog_after_lean.md`](docs/N1_收口_降本增效/backlog_after_lean.md)，证据入口 [`evidence/M3/S11_report.md`](docs/N1_收口_降本增效/evidence/M3/S11_report.md)。M3 用户验收通过后再做玩家入口与打包；执行计划见 [`docs/中期自检调整/01_调整后开发计划.md`](docs/中期自检调整/01_调整后开发计划.md)，进度见 [`docs/中期自检调整/README.md`](docs/中期自检调整/README.md)。W3 入口：[`W3 README`](docs/W3_经济核心A_人地粮畜/README.md)，常识讲解：[`经济系统小白说明`](docs/经济系统小白说明.md)。

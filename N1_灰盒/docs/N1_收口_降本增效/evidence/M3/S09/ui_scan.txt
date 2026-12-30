@@ -1,0 +1,33 @@
+# S09 仓廪工程 UI 只读静态扫描
+# 日期: 2026-12-30
+# 扫描目录: godot/scripts/ui (递归, 排除 *.uid)
+# 禁止 token: works_start, works_v1, gateway.submit(, claim_public_works, corvee_consume, call_handler(
+# 说明: 仅证明 tests/run_n1_works_tests.gd t26 的静态扫描结果（grep 等价实现，逐行 contains 匹配）
+
+FILE godot/scripts/ui/boot_screen.gd
+FILE godot/scripts/ui/destiny_ui_controller.gd
+FILE godot/scripts/ui/map_preview_screen.gd
+FILE godot/scripts/ui/map/map_camera.gd
+FILE godot/scripts/ui/map/map_layer_renderer.gd
+FILE godot/scripts/ui/map/map_picker.gd
+FILE godot/scripts/ui/map/map_view.gd
+FILE godot/scripts/ui/pages/ai_policy_page.gd
+FILE godot/scripts/ui/pages/chronicle_page.gd
+FILE godot/scripts/ui/pages/council_page.gd
+FILE godot/scripts/ui/pages/destiny_page.gd
+FILE godot/scripts/ui/pages/finance_page.gd
+FILE godot/scripts/ui/pages/granary_page.gd
+FILE godot/scripts/ui/pages/history_page.gd
+FILE godot/scripts/ui/pages/map_page.gd
+FILE godot/scripts/ui/pages/officials_page.gd
+FILE godot/scripts/ui/pages/overview_page.gd
+FILE godot/scripts/ui/pages/page_base.gd
+FILE godot/scripts/ui/pages/settings_page.gd
+FILE godot/scripts/ui/pages/structure_page_base.gd
+FILE godot/scripts/ui/shell/game_shell.gd
+FILE godot/scripts/ui/shell/nav_button.gd
+FILE godot/scripts/ui/theme/n1_theme.gd
+
+SCANNED_FILES=23
+HITS=0
+RESULT=OK (ui 无 works 写入口/无直接会话写调用)

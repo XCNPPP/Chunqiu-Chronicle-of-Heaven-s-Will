@@ -21,13 +21,21 @@ static func build(view: Dictionary, sections: Array = []) -> Dictionary:
 		"clock": _build_clock(view),
 		"available": _build_available(mods),
 		"headline": _build_headline(view, mods),
-		"granary": _build_granary(view),
+		"granary": _build_granary(view, mods),
 		"finance": _build_finance(view, mods),
 		"officials": _module_section(mods, ["officials"], "officials", "S05 未接官员模块"),
 		"destiny": _module_section(mods, ["destiny", "n1_destiny"], "destiny", "S02 未接天意模块"),
 		"ai": _module_section(mods, ["ai", "n1_ai"], "ai", "S02 未接 AI 国君模块"),
 		"timeline": _build_timeline(view, mods),
 	}
+	# M3 W1：仅当 works 模块片段存在时才加入顶层 works 段（未接线 → 旧形状不变）
+	var works_sec: Dictionary = _find_section(mods, ["works"], "works")
+	if not works_sec.is_empty():
+		full["works"] = _module_section(mods, ["works"], "works", "S09 未接仓廪工程模块")
+	# M3 W2：仅当 market 模块片段存在时才加入顶层 market 段（未接线 → 旧形状不变）
+	var market_sec: Dictionary = _find_section(mods, ["market"], "market")
+	if not market_sec.is_empty():
+		full["market"] = _module_section(mods, ["market"], "market", "S10 未接粮价官市模块")
 	if sections.is_empty():
 		return full
 	var out: Dictionary = {"schema_version": SCHEMA_VERSION}
@@ -155,18 +163,27 @@ static func _build_headline(view: Dictionary, mods: Dictionary) -> Dictionary:
 	return h
 
 
-static func _build_granary(view: Dictionary) -> Dictionary:
+static func _build_granary(view: Dictionary, mods: Dictionary = {}) -> Dictionary:
 	var g: Dictionary = view.get("granary", {})
 	var regions: Array = []
 	for r in g.get("regions", []):
 		if typeof(r) == TYPE_DICTIONARY:
 			regions.append((r as Dictionary).duplicate(true))
-	return {
+	var out: Dictionary = {
 		"available": true,
 		"source": SOURCE,
 		"total_stock": int(g.get("total_stock", 0)),
 		"regions": regions,
 	}
+	# M3 W1：works 可用时投影容量加成（不改 regions[].capacity 原值）
+	if _module_available(mods, ["works"], "works"):
+		var cb = _find_section(mods, ["works"], "works").get("capacity_bonus_by_region", null)
+		if typeof(cb) == TYPE_DICTIONARY:
+			var bonus: Dictionary = {}
+			for k in (cb as Dictionary).keys():
+				bonus[str(k)] = int((cb as Dictionary)[k])
+			out["granary_capacity_bonus_by_region"] = bonus
+	return out
 
 
 static func _build_finance(view: Dictionary, mods: Dictionary) -> Dictionary:
@@ -180,6 +197,14 @@ static func _build_finance(view: Dictionary, mods: Dictionary) -> Dictionary:
 	var budget_sec: Dictionary = _find_section(mods, ["budget"], "budget")
 	if not budget_sec.is_empty():
 		out["budget"] = budget_sec.duplicate(true) if bool(budget_sec.get("available", false)) else _unavailable(str(budget_sec.get("not_available_reason", "预算模块不可用")))
+	# M3 W1：works 模块提供 finance 子块（模块未接入时不加此键）
+	var works_sec: Dictionary = _find_section(mods, ["works"], "works")
+	if not works_sec.is_empty():
+		out["works"] = works_sec.duplicate(true) if bool(works_sec.get("available", false)) else _unavailable(str(works_sec.get("not_available_reason", "仓廪工程模块不可用")))
+	# M3 W2：market 模块提供 finance 子块（模块未接入时不加此键）
+	var market_sec: Dictionary = _find_section(mods, ["market"], "market")
+	if not market_sec.is_empty():
+		out["market"] = market_sec.duplicate(true) if bool(market_sec.get("available", false)) else _unavailable(str(market_sec.get("not_available_reason", "粮价官市模块不可用")))
 	return out
 
 

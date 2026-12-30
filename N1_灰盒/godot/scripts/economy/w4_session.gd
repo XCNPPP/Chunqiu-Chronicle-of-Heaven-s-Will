@@ -18,6 +18,8 @@ const W4_KINDS_V1: Array = ["tax_policy_set", "tax_waiver_apply", "tax_defer_app
 const W4_EXT_MODULES: Dictionary = {
 	"officials": "res://godot/scripts/w4/w4_official_effect.gd",
 	"budget": "res://godot/scripts/w4/w4_budget_min.gd",
+	"works": "res://godot/scripts/w4/w4_works_min.gd",
+	"market": "res://godot/scripts/w4/w4_market_min.gd",
 	"destiny": "res://godot/scripts/w4/w4_destiny_effect.gd",
 }
 
@@ -110,6 +112,14 @@ static func create_w4(seed_value, clock_config: Dictionary, raw_registry: Dictio
 	s._clock_config = clock_config
 	s._w4_tables = w4_tables_raw.duplicate(true)
 	s._params = (s._w4_tables["w4_fiscal_params"] as Dictionary).duplicate(true)
+	# 契约 §5「快照数值归一化不得把 int 变成 float」：Godot JSON 把整数面值解析成 float（200→200.0），
+	# 这里把 POLICY_KEYS 里的标量（非数组）归一为 int，使 build_initial_state 存入 policy 的
+	# land_rent_bp / collection_cost_bp 等为 int（符合 schema 的 integer 类型），
+	# 与 from_snapshot 恢复路径的 _deep_intify 归一化结果一致；busy_months / corvee_months 两数组在
+	# build_initial_state 内已逐项 int 化，无需在此处理。
+	for _pk in FiscalV1.POLICY_KEYS:
+		if typeof(s._params.get(_pk)) != TYPE_ARRAY and ValueUtils.is_integral(s._params.get(_pk)):
+			s._params[_pk] = int(s._params[_pk])
 	s._initial = (s._w4_tables["w4_initial_treasury"] as Dictionary).duplicate(true)
 	s._region_ids = (rids["region_ids"] as Array).duplicate()
 

@@ -60,9 +60,13 @@ static func create(p_session) -> Dictionary:
 	var data := m._load_data()
 	if not data.get("ok", false):
 		return {"ok": false, "code": str(data.get("code", "DATA_LOAD_FAILED")), "message": str(data.get("message", "")), "module": null}
-	m._offices = (data["offices"] as Array).duplicate(true)
-	m._factions = (data["factions"] as Array).duplicate(true)
-	m._officials = (data["officials"] as Array).duplicate(true)
+	# 契约 §5「快照数值归一化不得把 int 变成 float」：Godot JSON 把整数面值解析成 float（44→44.0），
+	# 这里与 restore_state 同用 _deep_intify，使连续运行载入的 officials/offices/factions 里 age 等整值字段为 int，
+	# 与读档续跑路径（restore_state 已 _deep_intify）类型保真一致。官员数据表无真 float 字段（能力/特质/健康/薪资全整数），
+	# 不会误伤分数型数值。
+	m._offices = _deep_intify((data["offices"] as Array).duplicate(true))
+	m._factions = _deep_intify((data["factions"] as Array).duplicate(true))
+	m._officials = _deep_intify((data["officials"] as Array).duplicate(true))
 	m._appointments = {}
 	for o in m._officials:
 		var od: Dictionary = o

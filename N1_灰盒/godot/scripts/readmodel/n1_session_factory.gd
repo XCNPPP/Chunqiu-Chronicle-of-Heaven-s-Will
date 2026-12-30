@@ -17,6 +17,8 @@ const DEFAULT_SEED := 42
 const DEFAULT_NATION_ID := "QIN"
 const OFFICIALS_MODULE_PATH := "res://godot/scripts/w5/w5_min_session.gd"
 const BUDGET_MODULE_PATH := "res://godot/scripts/w4/w4_budget_min.gd"
+const WORKS_MODULE_PATH := "res://godot/scripts/w4/w4_works_min.gd"
+const MARKET_MODULE_PATH := "res://godot/scripts/w4/w4_market_min.gd"
 const DESTINY_MODULE_PATH := "res://godot/scripts/core/n1_destiny_state.gd"
 const AI_MODULE_PATH := "res://godot/scripts/ai/n1_ai_session.gd"
 
@@ -92,7 +94,7 @@ static func build_wired_default(seed: int = DEFAULT_SEED, nation_id: String = DE
 
 ## 把 W4MinSession + 官员模块 + 预算模块 + Gateway 依次挂到已建好的会话上（新建或恢复共用）。
 ## 恢复路径由 attach_module 触发各模块 restore_state（模块状态来自快照 modules 键）。
-static func _wire_m2(session, seed: int, nation_id: String, full: bool = false) -> Dictionary:
+static func _wire_m2(session, seed: int, nation_id: String, full: bool = false, m3: bool = false) -> Dictionary:
 	var mm: Dictionary = W4MinSession.create(session)
 	if not bool(mm.get("ok", false)):
 		return {"ok": false, "code": "W4_MIN_CREATE_FAILED", "message": str(mm.get("message", ""))}
@@ -105,6 +107,9 @@ static func _wire_m2(session, seed: int, nation_id: String, full: bool = false) 
 		{"name": "officials", "path": OFFICIALS_MODULE_PATH, "key": "officials_module", "code": "OFFICIALS_MODULE_FAILED", "arg": "session"},
 		{"name": "budget", "path": BUDGET_MODULE_PATH, "key": "budget_module", "code": "BUDGET_MODULE_FAILED", "arg": "session"},
 	]
+	if m3:
+		defs.append({"name": "works", "path": WORKS_MODULE_PATH, "key": "works_module", "code": "WORKS_MODULE_FAILED", "arg": "session"})
+		defs.append({"name": "market", "path": MARKET_MODULE_PATH, "key": "market_module", "code": "MARKET_MODULE_FAILED", "arg": "session"})
 	if full:
 		defs.append({"name": "destiny", "path": DESTINY_MODULE_PATH, "key": "destiny_module", "code": "DESTINY_MODULE_FAILED", "arg": "session"})
 		defs.append({"name": "ai", "path": AI_MODULE_PATH, "key": "ai_module", "code": "AI_MODULE_FAILED", "arg": "config"})
@@ -128,6 +133,10 @@ static func _wire_m2(session, seed: int, nation_id: String, full: bool = false) 
 			if not bool(ah.get("ok", false)):
 				return {"ok": false, "code": "ATTACH_FAILED", "message": str(ah.get("message", ""))}
 		out[str(def["key"])] = mod
+		if str(def["name"]) == "works" and mod.has_method("bind_deps"):
+			var bd: Dictionary = mod.bind_deps({"session": session, "budget": out.get("budget_module")})
+			if not bool(bd.get("ok", false)):
+				return {"ok": false, "code": str(bd.get("code", "WORKS_BIND_FAILED")), "message": str(bd.get("message", ""))}
 	var gw: Dictionary = N1IntentGateway.create(session)
 	if not bool(gw.get("ok", false)):
 		return {"ok": false, "code": "GATEWAY_CREATE_FAILED", "message": str(gw.get("message", ""))}
@@ -203,3 +212,62 @@ static func restore_wired_m2_full_default(snapshot: Dictionary) -> Dictionary:
 	if not bool(fx.get("ok", false)):
 		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
 	return restore_wired_m2_full(snapshot, fx)
+
+
+## ---- M3 批装配（S05 官员 + S08 预算 + S09 仓廪工程；full 时再加天意 + AI）：与 M2 入口分开，M2 旧入口语义不变。 ----
+
+## 用已加载夹具构造已接线 M3 会话。返回 {ok, session, gateway, module, officials_module, budget_module, works_module, seed, nation_id}。
+static func build_wired_m3(fx: Dictionary, seed: int = DEFAULT_SEED, nation_id: String = DEFAULT_NATION_ID, full: bool = false) -> Dictionary:
+	if not bool(fx.get("ok", false)):
+		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
+	var sc: Dictionary = N1LiveSession.create(make_config(fx, seed, nation_id))
+	if not bool(sc.get("ok", false)):
+		return {"ok": false, "code": str(sc.get("code", "SESSION_CREATE_FAILED")), "message": str(sc.get("message", ""))}
+	return _wire_m2(sc["session"], seed, nation_id, full, true)
+
+
+## 读取真实夹具并构造默认 M3 会话（不传夹具）。
+static func build_wired_m3_default(seed: int = DEFAULT_SEED, nation_id: String = DEFAULT_NATION_ID) -> Dictionary:
+	var fx: Dictionary = load_fixtures()
+	if not bool(fx.get("ok", false)):
+		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
+	return build_wired_m3(fx, seed, nation_id)
+
+
+## 用已加载夹具构造 M3 全量会话（追加天意 + AI 模块）。
+static func build_wired_m3_full(fx: Dictionary, seed: int = DEFAULT_SEED, nation_id: String = DEFAULT_NATION_ID) -> Dictionary:
+	return build_wired_m3(fx, seed, nation_id, true)
+
+
+static func build_wired_m3_full_default(seed: int = DEFAULT_SEED, nation_id: String = DEFAULT_NATION_ID) -> Dictionary:
+	var fx: Dictionary = load_fixtures()
+	if not bool(fx.get("ok", false)):
+		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
+	return build_wired_m3_full(fx, seed, nation_id)
+
+
+## 从 N1 快照恢复已接线 M3 会话（快照可为 JSON 往返后的字典；seed/nation 取自快照并校验）。
+static func restore_wired_m3(snapshot: Dictionary, fx: Dictionary, full: bool = false) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "BAD_SNAPSHOT", "message": "snapshot 必须为 Dictionary"}
+	if not bool(fx.get("ok", false)):
+		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
+	if not snapshot.has("seed") or not snapshot.has("nation_id"):
+		return {"ok": false, "code": "BAD_SNAPSHOT", "message": "snapshot 缺少 seed/nation_id"}
+	var seed_value = snapshot["seed"]
+	if typeof(seed_value) != TYPE_INT and typeof(seed_value) != TYPE_FLOAT:
+		return {"ok": false, "code": "BAD_SNAPSHOT", "message": "snapshot.seed 必须为数值"}
+	var seed_int: int = int(seed_value)
+	var nation: String = str(snapshot["nation_id"])
+	var cfgr: Dictionary = N1SessionRestore.restore_session(snapshot, make_config(fx, seed_int, nation))
+	if not bool(cfgr.get("ok", false)):
+		return {"ok": false, "code": str(cfgr.get("code", "SNAPSHOT_RESTORE_FAILED")), "message": str(cfgr.get("message", ""))}
+	return _wire_m2(cfgr["session"], seed_int, nation, full, true)
+
+
+## 读取真实夹具并恢复默认 M3 会话。
+static func restore_wired_m3_default(snapshot: Dictionary, full: bool = false) -> Dictionary:
+	var fx: Dictionary = load_fixtures()
+	if not bool(fx.get("ok", false)):
+		return {"ok": false, "code": "FIXTURE_LOAD_FAILED", "message": str(fx.get("error", "夹具加载失败"))}
+	return restore_wired_m3(snapshot, fx, full)

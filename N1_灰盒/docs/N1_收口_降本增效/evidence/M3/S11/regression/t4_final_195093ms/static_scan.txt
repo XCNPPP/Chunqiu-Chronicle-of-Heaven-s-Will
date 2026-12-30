@@ -1,0 +1,7 @@
+S11 STATIC SCAN (only-read / fixture red lines)
+ui_files_scanned=22 forbidden_hits=0 submit_files=0
+destiny_controller_w3_w4_write_hits=0 (asserted in PART 5)
+new_modules_rand_net_llm_hits=0
+three_year_test_self_hits_after_strip=0
+patterns_ui=["gateway\\.submit", "N1IntentGateway\\.submit", "\\.submit\\(", "\\.call\\(\\s*\"submit\"", "w4_request\\s*\\(", "w3_request\\s*\\(", "w4_ext\\s*\\(", "_fiscal\\s*\\(", "run_day\\s*\\(", "from_snapshot_w4\\s*\\(", "apply_ext\\s*\\(", "_append_ledger\\s*\\(", "treasury_cash_qian\\s*=", "private_cash_qian_by_region\\s*=", "_w4_extra", "_w3\\.", "create_w4\\s*\\(", "create_v8\\s*\\(", "load_fixtures\\s*\\("]
+patterns_new_module=["randi", "randf", "RandomNumberGenerator", "HTTPRequest", "HTTPClient", "llmstudio", "OS.execute", "StreamPeerTCP", "WebSocketPeer"]

@@ -1,0 +1,8 @@
+S11 PERF (machine: godot=4.7.2-stable (official) os=Windows cpu=AMD Ryzen 5 9600X 6-Core Processor cores=12)
+seed=42 three_year: run_day_total_ms=194811 avg_day_ms=180.38 max_day_ms=6274 max_day_at=-768/12/29 wall_ms=199272
+snapshot(mid,2y): json_bytes=2687036 restore_ms=169147
+read_model(full,3y): json_bytes=284052
+seed=7 three_year_run_day_total_ms=194798 snapshot_sha256=4905559220112d282e876a2741b95c55e0a8d8f2c1d4f3da98ceead9186e6815
+seed=2025 three_year_run_day_total_ms=197214 snapshot_sha256=ffeca2f1549086101a855ba8d48715a6fdcbb8dbcd5b1842062fdae7c0396d04
+seed=42 three_year_run_day_total_ms=194811 snapshot_sha256=b30aa90c0b502d06f134ab86212241094ba421c86c852901d4d574efc26440fb
+total_test_wall_ms_so_far=1185357
